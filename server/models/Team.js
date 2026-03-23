@@ -8,12 +8,11 @@ const teamSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 
-teamSchema.pre('save', function (next) {
+teamSchema.pre('save', async function () {
     if (!this.inviteCode) {
         const random = Math.random().toString(36).substring(2, 6).toUpperCase();
         this.inviteCode = `CC-${random}`;
     }
-    next();
 });
 
 module.exports = mongoose.model('Team', teamSchema);
