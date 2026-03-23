@@ -14,7 +14,7 @@ const TournamentDetails = () => {
     const user = JSON.parse(localStorage.getItem('user'));
     const isOrganizer = user && (user.role === 'organizer' || user.role === 'admin');
 
-    // Check if current user is already registered
+    
     const isRegistered = tournament?.participants.includes(user?._id);
 
     const fetchTournament = async () => {
@@ -47,7 +47,7 @@ const TournamentDetails = () => {
             });
 
             if (response.ok) {
-                fetchTournament(); // Refresh data
+                fetchTournament(); 
             } else {
                 const data = await response.json();
                 alert(data.message);
@@ -146,7 +146,7 @@ const TournamentDetails = () => {
                                     ></div>
                                 </div>
 
-                                {/* Actions */}
+                                {}
                                 {tournament.status === 'open' ? (
                                     <>
                                         {isOrganizer ? (
@@ -177,10 +177,10 @@ const TournamentDetails = () => {
                                 )}
                             </div>
 
-                            {/* Participant List Preview - simplified */}
+                            {}
                             <div className="bg-slate-800/50 rounded-lg p-6 border border-slate-700">
                                 <h4 className="text-white font-bold mb-4">Confirmed Players</h4>
-                                {/* In a real app we'd map participant names here if populated */}
+                                {}
                                 <div className="text-sm text-gray-400">
                                     {tournament.participants.length > 0 ? 'Participants hidden for privacy' : 'No players yet'}
                                 </div>
@@ -188,7 +188,7 @@ const TournamentDetails = () => {
                         </div>
                     </div>
 
-                    {/* Bracket Section */}
+                    {}
                     {(tournament.status === 'ongoing' || tournament.status === 'completed') && (
                         <div className="mt-12 border-t border-slate-700 pt-8">
                             <BracketView tournament={tournament} />

@@ -1,5 +1,5 @@
-// Hit the temporary debug route to reset admin
-const fetch = require('node-fetch').default || require('node-fetch'); // Handle ESM/CJS if needed locally, but pure node fetch native in 18+
+
+const fetch = require('node-fetch').default || require('node-fetch'); 
 
 async function triggerReset() {
     try {
@@ -12,7 +12,7 @@ async function triggerReset() {
     }
 }
 
-// Check native fetch availability (Node 18+)
+
 if (typeof fetch === 'undefined') {
     import('node-fetch').then(({ default: fetch }) => {
         global.fetch = fetch;

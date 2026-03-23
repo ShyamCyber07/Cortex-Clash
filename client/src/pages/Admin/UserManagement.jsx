@@ -44,7 +44,7 @@ const UserManagement = () => {
     const handleRoleUpdate = async (userId, newRole) => {
         if (!window.confirm(`Change user role to ${newRole}?`)) return;
 
-        // Optimistic UI Update
+        
         const originalUsers = [...users];
         setUsers(users.map(u => u._id === userId ? { ...u, role: newRole } : u));
 
@@ -52,7 +52,7 @@ const UserManagement = () => {
             await adminService.updateUserRole(userId, newRole);
         } catch (error) {
             alert('Failed to update role');
-            setUsers(originalUsers); // Revert
+            setUsers(originalUsers); 
         }
     };
 
@@ -67,7 +67,7 @@ const UserManagement = () => {
                 </div>
             </div>
 
-            {/* Filters */}
+            {}
             <div className="glass-card p-4 mb-6 flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
@@ -153,7 +153,7 @@ const UserManagement = () => {
                                     <MoreVertical className="h-4 w-4" />
                                 </button>
                             )}
-                            {/* Ban button placeholder - API needs Ban endpoint */}
+                            {}
                             <button className="p-2 hover:bg-slate-700 rounded-lg text-red-500" title="Ban User">
                                 <Ban className="h-4 w-4" />
                             </button>

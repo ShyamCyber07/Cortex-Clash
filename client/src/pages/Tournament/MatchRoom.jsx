@@ -11,12 +11,12 @@ const MatchRoom = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
-    // Form State
+    
     const [winnerId, setWinnerId] = useState('');
-    const [score, setScore] = useState({}); // Stores structured data or string
+    const [score, setScore] = useState({}); 
     const [replayLink, setReplayLink] = useState('');
 
-    // Prediction State
+    
     const [prediction, setPrediction] = useState(null);
     const [loadingPrediction, setLoadingPrediction] = useState(false);
 
@@ -24,7 +24,7 @@ const MatchRoom = () => {
     const socket = useSocket();
 
     const fetchMatch = async () => {
-        setLoading(prev => !match ? true : prev); // Only load full screen first time
+        setLoading(prev => !match ? true : prev); 
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/matches/${id}`, {
                 headers: {
@@ -37,7 +37,7 @@ const MatchRoom = () => {
                 if (data.status === 'completed') {
                     setWinnerId(data.winner?._id || data.winner);
                 }
-                // Fetch Prediction only if match is active or scheduled
+                
                 if (data.status !== 'completed' && data.participants?.length === 2) {
                     fetchPrediction();
                 }
@@ -66,14 +66,14 @@ const MatchRoom = () => {
         }
     };
 
-    // Socket Connection with Reconnection Logic
+    
     useEffect(() => {
         if (!socket || !id) return;
 
         const handleConnect = () => {
             console.log('Socket connected/reconnected. Joining room...');
             socket.emit('join_match', id);
-            // Re-fetch authoritative state on reconnect to sync missed events
+            
             fetchMatch();
         };
 
@@ -88,7 +88,7 @@ const MatchRoom = () => {
         socket.on('connect', handleConnect);
         socket.on('match_update', handleMatchUpdate);
 
-        // Initial join if already connected
+        
         if (socket.connected) {
             handleConnect();
         }
@@ -100,7 +100,7 @@ const MatchRoom = () => {
         };
     }, [socket, id]);
 
-    // Initial Fetch
+    
     useEffect(() => {
         fetchMatch();
     }, [id]);
@@ -117,7 +117,7 @@ const MatchRoom = () => {
             if (scoringType === 'win-loss') {
                 payload.winnerId = winnerId;
             } else if (scoringType === 'round-based' || scoringType === 'points-based') {
-                payload.result = { scores: score }; // score state holds the object
+                payload.result = { scores: score }; 
             }
 
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/matches/${id}/result`, {
@@ -130,7 +130,7 @@ const MatchRoom = () => {
             });
 
             if (response.ok) {
-                // Socket will update the UI
+                
             } else {
                 const data = await response.json();
                 alert(data.message || 'Failed to submit result');
@@ -169,7 +169,7 @@ const MatchRoom = () => {
 
     const isCompleted = match.status === 'completed';
     const isPending = match.verificationStatus === 'pending';
-    // Check if the current user can confirm (must be participant, NOT the submitter)
+    
     const canConfirm = isPending && user && match.participants.some(p => p._id === user._id) && match.submittedBy !== user._id;
 
 
@@ -180,7 +180,7 @@ const MatchRoom = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="glass-card p-8"
             >
-                {/* Header */}
+                {}
                 <div className="text-center mb-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-sm text-gray-400 mb-4 border border-slate-700">
                         <Trophy className="h-4 w-4 text-indigo-400" />
@@ -196,9 +196,9 @@ const MatchRoom = () => {
                     </div>
                 </div>
 
-                {/* Players VS */}
+                {}
                 <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 mb-12">
-                    {/* Player 1 */}
+                    {}
                     <div className={`text-center transition-all ${match.winner && (match.winner._id === match.participants[0]?._id || match.winner === match.participants[0]?._id) ? 'scale-110' : ''}`}>
                         <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4 border-4 
                             ${match.winner && (match.winner._id === match.participants[0]?._id || match.winner === match.participants[0]?._id) ? 'border-emerald-500 bg-emerald-500/20' : 'border-slate-700 bg-slate-800'}`}>
@@ -213,7 +213,7 @@ const MatchRoom = () => {
 
                     <div className="text-4xl font-display font-bold text-slate-600">VS</div>
 
-                    {/* Player 2 */}
+                    {}
                     <div className={`text-center transition-all ${match.winner && (match.winner._id === match.participants[1]?._id || match.winner === match.participants[1]?._id) ? 'scale-110' : ''}`}>
                         <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4 border-4 
                             ${match.winner && (match.winner._id === match.participants[1]?._id || match.winner === match.participants[1]?._id) ? 'border-emerald-500 bg-emerald-500/20' : 'border-slate-700 bg-slate-800'}`}>
@@ -227,7 +227,7 @@ const MatchRoom = () => {
                     </div>
                 </div>
 
-                {/* AI Prediction Card */}
+                {}
                 {prediction && !isCompleted && match.participants?.length === 2 && (
                     <AIPredictionCard
                         prediction={prediction}
@@ -236,7 +236,7 @@ const MatchRoom = () => {
                     />
                 )}
 
-                {/* Result Submission / Display */}
+                {}
                 <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700">
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                         {isCompleted ? 'Match Results' : 'Submit Result'}
@@ -274,10 +274,10 @@ const MatchRoom = () => {
                         </div>
                     ) : (
                         <form onSubmit={handleSubmitResult} className="space-y-6">
-                            {/* Only show to organizer/admin or participants */}
+                            {}
                             {user && (match.participants.some(p => p._id === user._id) || user.role === 'organizer' || user.role === 'admin') ? (
                                 <>
-                                    {/* Dynamic Form based on Scoring Type */}
+                                    {}
                                     {(() => {
                                         const scoringType = match.tournament?.game?.scoringType || 'win-loss';
 

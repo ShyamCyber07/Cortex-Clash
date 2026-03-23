@@ -6,7 +6,7 @@ const TeamDashboard = () => {
     const [team, setTeam] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [view, setView] = useState('none'); // 'none', 'create', 'join', 'dashboard'
+    const [view, setView] = useState('none'); 
 
     const [createData, setCreateData] = useState({ name: '', maxMembers: 4 });
     const [joinData, setJoinData] = useState({ inviteCode: '' });

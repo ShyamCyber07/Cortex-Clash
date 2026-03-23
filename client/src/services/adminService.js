@@ -18,7 +18,7 @@ const handleResponse = async (response) => {
 };
 
 export const adminService = {
-    // Users
+    
     getUsers: async () => {
         const response = await fetch(`${API_URL}/api/v1/users`, {
             headers: getHeaders()
@@ -34,10 +34,10 @@ export const adminService = {
         return handleResponse(response);
     },
 
-    // Games
+    
     getGames: async () => {
         const response = await fetch(`${API_URL}/api/v1/games`, {
-            headers: getHeaders() // Though public, admins might see disabled games later
+            headers: getHeaders() 
         });
         return handleResponse(response);
     },
@@ -65,7 +65,7 @@ export const adminService = {
         return handleResponse(response);
     },
 
-    // Seasons
+    
     getSeasons: async () => {
         const response = await fetch(`${API_URL}/api/v1/seasons`, {
             headers: getHeaders()

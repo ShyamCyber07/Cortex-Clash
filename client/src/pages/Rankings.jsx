@@ -10,7 +10,7 @@ const Rankings = () => {
     const [gameName, setGameName] = useState('Global');
 
     useEffect(() => {
-        // Fetch Games for tabs
+        
         const fetchGames = async () => {
             try {
                 const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/games`);
@@ -66,7 +66,7 @@ const Rankings = () => {
                     <span className="text-indigo-500">Cortex</span> Rankings
                 </h1>
 
-                {/* Season Indicator */}
+                {}
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-indigo-500/50 rounded-full mb-4">
                     <Trophy className="h-4 w-4 text-yello-400" />
                     <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider">Season 1: Genesis Active</span>
@@ -77,7 +77,7 @@ const Rankings = () => {
                 </p>
             </div>
 
-            {/* Game Tabs */}
+            {}
             <div className="flex flex-wrap justify-center gap-4 mb-10">
                 <button
                     onClick={() => setActiveGameId('global')}
@@ -103,11 +103,11 @@ const Rankings = () => {
                 ))}
             </div>
 
-            {/* Leaderboard Table */}
+            {}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                key={activeGameId} // Re-animate on toggle
+                key={activeGameId} 
                 className="glass-card overflow-hidden"
             >
                 <div className="p-6 border-b border-slate-700 bg-slate-800/50 flex justify-between items-center">

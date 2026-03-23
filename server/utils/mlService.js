@@ -2,18 +2,18 @@ const axios = require('axios');
 const User = require('../models/User');
 const config = require('../config');
 
-/**
- * Reusable ML utility to fetch prediction from FastAPI microservice
- * with fallback to Elo probability if the service fails or times out.
- * 
- * Architecture:
- * - Microservice URL initialized via ENV var (default to Prod render URL).
- * - Implements a 3000ms timeout so a ML service failure doesn't hang the primary Node backend.
- * - Fails open: If ML is unavailable, a pure Elo fallback calculates generic probabilities so 
- *   matches can still be created and processed.
- */
 
-// Use config.mlServiceUrl if it exists, otherwise fall back to environment variable, then hardcoded string
+
+
+
+
+
+
+
+
+
+
+
 const ML_SERVICE_URL = (config && config.mlServiceUrl) ? config.mlServiceUrl : (process.env.ML_SERVICE_URL || 'https://cortex-clash-1.onrender.com');
 
 const calculateRiskLevel = (confidence_score) => {
@@ -22,9 +22,9 @@ const calculateRiskLevel = (confidence_score) => {
     return 'HIGH';
 };
 
-/**
- * Explicit core prediction logic
- */
+
+
+
 const getMLPredictionRaw = async (p1_rating, p2_rating, p1_win_rate, p2_win_rate) => {
     try {
         const response = await axios.post(`${ML_SERVICE_URL}/predict`, {
@@ -32,9 +32,9 @@ const getMLPredictionRaw = async (p1_rating, p2_rating, p1_win_rate, p2_win_rate
             p2_rating: Number(p2_rating),
             p1_win_rate: Number(p1_win_rate),
             p2_win_rate: Number(p2_win_rate)
-        }, { timeout: 3000 }); // 3 sec execution limit
+        }, { timeout: 3000 }); 
 
-        const predictionData = response.data; // { win_probability, confidence_score, predicted_winner }
+        const predictionData = response.data; 
 
         return {
             ...predictionData,
@@ -42,17 +42,17 @@ const getMLPredictionRaw = async (p1_rating, p2_rating, p1_win_rate, p2_win_rate
             is_fallback: false
         };
     } catch (error) {
-        // Log failure but don't crash returning thread
+        
         console.error(`[ML SERVICE ERROR] Fetch prediction failed. Falling back to Elo logic: ${error.message}`);
 
-        // --- Fallback Mechanism: Standard Elo Probability Formula ---
-        // PA = 1 / (1 + 10^((RB - RA)/400))
+        
+        
         const p1_prob = 1 / (1 + Math.pow(10, (p2_rating - p1_rating) / 400));
         const p2_prob = 1 - p1_prob;
 
         const predicted_winner = p1_prob >= 0.5 ? 'p1' : 'p2';
         const win_probability = Math.max(p1_prob, p2_prob);
-        // Map [0.5, 1.0] prob to [0, 1] confidence linearly
+        
         const confidence_score = Math.abs(p1_prob - 0.5) * 2;
 
         return {
@@ -65,9 +65,9 @@ const getMLPredictionRaw = async (p1_rating, p2_rating, p1_win_rate, p2_win_rate
     }
 };
 
-/**
- * Wrapper for database entities. Fetches users from MongoDB and applies prediction in one clean await.
- */
+
+
+
 const getPredictionForUsers = async (p1Id, p2Id) => {
     try {
         const p1 = await User.findById(p1Id).lean();
@@ -90,7 +90,7 @@ const getPredictionForUsers = async (p1Id, p2Id) => {
 
     } catch (err) {
         console.error(`[ML SERVICE WARNING] DB user fetch failed during prediction setup: ${err.message}`);
-        // Ultimate fallback
+        
         return {
             win_probability: 0.5,
             confidence_score: 0.0,

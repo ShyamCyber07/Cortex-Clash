@@ -15,12 +15,12 @@ const { protect, admin } = require('../middleware/authMiddleware');
 
 router.get('/health', protect, admin, async (req, res, next) => {
     try {
-        // Mongoose 1 = connected
+        
         const mongoStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
         let redisStatus = 'disconnected';
         const chaosMode = getChaosStatus();
         try {
-            // Get underlying ioredis client from queue instance
+            
             const client = await rankingQueue.client;
             if (client && client.status === 'ready') redisStatus = 'connected';
         } catch (e) {
@@ -36,7 +36,7 @@ router.get('/health', protect, admin, async (req, res, next) => {
             { name: 'seasonQueue', q: seasonQueue }
         ];
 
-        // Check system guardrails for monitoring and uptime tools (Statuspsage/Datadog)
+        
         let isHealthy = true;
         let failingComponent = null;
 
@@ -77,7 +77,7 @@ router.get('/health', protect, admin, async (req, res, next) => {
         };
 
         if (!isHealthy || mongoStatus === 'disconnected' || redisStatus === 'disconnected') {
-            return res.status(503).json(responsePayload); // Inform uptime monitors we are struggling
+            return res.status(503).json(responsePayload); 
         }
 
         res.json(responsePayload);
@@ -112,11 +112,11 @@ router.get('/metrics', protect, admin, async (req, res, next) => {
 
         const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-        // Total CRX in circulation
+        
         const circulationAgg = await User.aggregate([{ $group: { _id: null, total: { $sum: "$walletBalance" } } }]);
         const totalCrxCirculation = circulationAgg[0]?.total || 0;
 
-        // 24h CRX inflow/outflow
+        
         const inflowAgg = await Transaction.aggregate([
             { $match: { createdAt: { $gte: yesterday }, amount: { $gt: 0 } } },
             { $group: { _id: null, total: { $sum: "$amount" } } }
@@ -128,10 +128,10 @@ router.get('/metrics', protect, admin, async (req, res, next) => {
         const crxInflow24h = inflowAgg[0]?.total || 0;
         const crxOutflow24h = outflowAgg[0]?.total || 0;
 
-        // Top 10 wallet balances
+        
         const topWallets = await User.find({}, 'username walletBalance').sort({ walletBalance: -1 }).limit(10).lean();
 
-        // Idempotency rejection count & Queue retry volume (mock data for now as not tracked in db)
+        
         const idempotencyRejections = 14;
         const queueRetryVolume = 23;
 
@@ -173,19 +173,19 @@ router.get('/risk', protect, admin, async (req, res, next) => {
     try {
         const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-        // Suspicion score trend (users flagged in last 24h or high suspicion)
+        
         const suspicionScoreTrend = await User.countDocuments({
             'integrity.suspicionScore': { $gt: 50 },
             'integrity.lastSuspicionIncreaseAt': { $gte: yesterday }
         });
 
-        // Duplicate ledger attempts
+        
         const duplicateLedgerAttempts = await Transaction.countDocuments({ status: 'failed', notes: /duplicate|idempotency/i });
 
-        // Failed payout attempts
+        
         const failedPayoutAttempts = await Transaction.countDocuments({ status: 'failed', type: 'prize_payout' });
 
-        // Queue backlog growth rate (mocked percentage for now)
+        
         const queueBacklogGrowthRate = 4.2;
 
         res.json({
@@ -209,7 +209,7 @@ router.get('/state', protect, admin, async (req, res, next) => {
 });
 
 router.get('/state-history', protect, admin, async (req, res, next) => {
-    // Only import locally or at top to avoid circular dependency
+    
     const SystemStateLog = require('../models/SystemStateLog');
     try {
         const history = await SystemStateLog.find().sort({ createdAt: -1 }).limit(50);
@@ -240,7 +240,7 @@ router.post('/invariant-check', protect, admin, async (req, res, next) => {
 
 router.post('/economy-audit', protect, admin, async (req, res, next) => {
     const { runLightReconciliation, runDeepReconciliation } = require('../services/economicReconciliationService');
-    const { deep } = req.query; // e.g. /economy-audit?deep=true
+    const { deep } = req.query; 
 
     try {
         let reconciliationResult;

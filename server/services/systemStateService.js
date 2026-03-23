@@ -7,7 +7,7 @@ const GUARDRAILS = require('../config/guardrails');
 
 const REDIS_STATE_KEY = 'cortex:system_state';
 
-// Using the bullmq underlying redis client
+
 let redisClient;
 const getRedisClient = async () => {
     if (!redisClient) {
@@ -42,7 +42,7 @@ const evaluateSystemState = async () => {
                 if (depth > maxDepth) maxDepth = depth;
                 totalFailed += counts.failed;
             } catch (e) {
-                // Ignore queue fetch errors
+                
             }
         }
 
@@ -61,7 +61,7 @@ const evaluateSystemState = async () => {
         let newState = currentContext.state;
         let lastReason = currentContext.reason;
 
-        // Static Checks (immediate trigger if exceeded)
+        
         let staticCrit = false;
         let staticDeg = false;
 
@@ -79,7 +79,7 @@ const evaluateSystemState = async () => {
             staticDeg = true;
         }
 
-        // Hysteresis calculation over Queue Depth and Failed Jobs
+        
         if (newState === 'NORMAL') {
             if (staticCrit || totalFailed >= THRESHOLDS.CRITICAL_FAILED_JOBS_ENTER) {
                 newState = 'CRITICAL';
@@ -108,7 +108,7 @@ const evaluateSystemState = async () => {
                 newState = 'DEGRADED';
                 lastReason = 'Critical conditions resolved, operating in degraded mode.';
 
-                // If also meets normal bounds, fall completely to NORMAL
+                
                 if (!staticDeg && maxDepth < THRESHOLDS.NORMAL_QUEUE_DEPTH_RETURN) {
                     newState = 'NORMAL';
                     lastReason = 'All systems returned to nominal.';
@@ -119,7 +119,7 @@ const evaluateSystemState = async () => {
         const metricsSnapshot = { maxDepth, totalFailed, suspicionScoreTrend, duplicateLedgerAttempts, failedPayoutAttempts };
 
         if (newState !== currentContext.state) {
-            // Log transition
+            
             await SystemStateLog.create({
                 previousState: currentContext.state,
                 newState,
@@ -131,7 +131,7 @@ const evaluateSystemState = async () => {
 
         const stateObj = { state: newState, reason: lastReason, lastChecked: Date.now(), metrics: metricsSnapshot };
 
-        // Save to redis
+        
         const client = await getRedisClient();
         await client.set(REDIS_STATE_KEY, JSON.stringify(stateObj));
 
@@ -180,12 +180,12 @@ const systemStateWorker = new Worker('system-state', async (job) => {
     }
 }, { connection: redisConnection });
 
-// Initialize repeatable job pattern safely
+
 (async () => {
     try {
         await systemQueue.add('evaluate-state', {}, {
             repeat: {
-                every: 15000 // every 15s evaluate state
+                every: 15000 
             },
             removeOnComplete: true,
             removeOnFail: true,
@@ -194,7 +194,7 @@ const systemStateWorker = new Worker('system-state', async (job) => {
 
         await systemQueue.add('invariant-audit', {}, {
             repeat: {
-                pattern: '0 0 * * *' // daily at midnight
+                pattern: '0 0 * * *' 
             },
             removeOnComplete: true,
             removeOnFail: true,
@@ -203,7 +203,7 @@ const systemStateWorker = new Worker('system-state', async (job) => {
 
         await systemQueue.add('economy-audit-light', {}, {
             repeat: {
-                pattern: '0 */6 * * *' // every 6 hours
+                pattern: '0 */6 * * *' 
             },
             removeOnComplete: true,
             removeOnFail: true,
@@ -212,7 +212,7 @@ const systemStateWorker = new Worker('system-state', async (job) => {
 
         await systemQueue.add('economy-audit-deep', {}, {
             repeat: {
-                pattern: '0 2 * * *' // daily at 2:00 AM
+                pattern: '0 2 * * *' 
             },
             removeOnComplete: true,
             removeOnFail: true,

@@ -12,7 +12,7 @@ const AdminDashboard = () => {
     });
 
     useEffect(() => {
-        // Optional: Fetch platform stats
+        
     }, []);
 
     const actions = [
@@ -27,7 +27,7 @@ const AdminDashboard = () => {
             title: 'Manage Seasons',
             description: 'Start or end competitive seasons.',
             icon: Calendar,
-            link: '/admin/seasons', // We might need to build this or just a placeholder
+            link: '/admin/seasons', 
             color: 'bg-emerald-500'
         },
         {
@@ -106,7 +106,7 @@ const AdminDashboard = () => {
                 ))}
             </div>
 
-            {/* Quick Stats Placeholder */}
+            {}
             <div className="mt-12">
                 <h2 className="text-xl font-bold text-white mb-6">Platform Overview</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -124,7 +124,7 @@ const AdminDashboard = () => {
                     </div>
                 </div>
             </div>
-            {/* Integrity Alert Section */}
+            {}
             {flaggedUsers.length > 0 && (
                 <div className="mt-12">
                     <div className="flex justify-between items-center mb-6">

@@ -5,33 +5,33 @@ const Match = require('../models/Match');
 const Tournament = require('../models/Tournament');
 const { protect } = require('../middleware/authMiddleware');
 
-// @desc    Get Player Analytics
-// @route   GET /api/analytics/player/:id
-// @access  Private
+
+
+
 router.get('/player/:id', protect, async (req, res, next) => {
     try {
         const user = await User.findById(req.params.id)
             .populate({
                 path: 'matchHistory',
                 populate: { path: 'participants winner tournament', select: 'username name' },
-                options: { sort: { createdAt: -1 }, limit: 10 } // Last 10 matches
+                options: { sort: { createdAt: -1 }, limit: 10 } 
             });
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
-        // Calculate Win Rate
+        
         const totalMatches = user.stats.matchesPlayed;
         const winRate = totalMatches > 0 ? ((user.stats.wins / totalMatches) * 100).toFixed(1) : 0;
 
-        // Process Elo History for Chart (Dates formatted)
+        
         const eloChartData = user.stats.eloHistory.map(entry => ({
             date: new Date(entry.date).toLocaleDateString(),
             rating: entry.rating
         }));
 
-        // Resolve Game Stats with Names
+        
         const gameStatsObj = {};
         if (user.gameStats && user.gameStats.size > 0) {
             const Game = require('../models/Game');
@@ -60,7 +60,7 @@ router.get('/player/:id', protect, async (req, res, next) => {
                 consistency: user.stats.consistency,
                 matchesPlayed: totalMatches
             },
-            gameStats: gameStatsObj, // structured game stats
+            gameStats: gameStatsObj, 
             eloHistory: eloChartData,
             recentMatches: user.matchHistory
         });
@@ -69,9 +69,9 @@ router.get('/player/:id', protect, async (req, res, next) => {
     }
 });
 
-// @desc    Get Tournament Analytics
-// @route   GET /api/analytics/tournament/:id
-// @access  Private
+
+
+
 router.get('/tournament/:id', protect, async (req, res, next) => {
     try {
         const tournament = await Tournament.findById(req.params.id)
@@ -89,7 +89,7 @@ router.get('/tournament/:id', protect, async (req, res, next) => {
         const completedMatches = matches.filter(m => m.status === 'completed').length;
         const completionPercentage = totalMatches > 0 ? ((completedMatches / totalMatches) * 100).toFixed(1) : 0;
 
-        // Calculate Competitiveness (Avg Elo Diff)
+        
         let totalEloDiff = 0;
         let diffCount = 0;
 
@@ -103,8 +103,8 @@ router.get('/tournament/:id', protect, async (req, res, next) => {
 
         const avgEloDiff = diffCount > 0 ? (totalEloDiff / diffCount).toFixed(0) : 0;
 
-        // Competitiveness Score (Inverse of Diff, normalized roughly)
-        // e.g. Diff 0 = 100%, Diff 400 = 0%
+        
+        
         let competitivenessScore = Math.max(0, 100 - (avgEloDiff / 4));
 
         res.json({

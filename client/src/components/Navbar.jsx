@@ -79,7 +79,7 @@ const Navbar = () => {
                     </div>
                 </div>
             </div>
-            {/* Mobile menu */}
+            {}
             {isOpen && (
                 <div className="md:hidden glass border-t border-white/10 animate-in slide-in-from-top-5 fade-in duration-200">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">

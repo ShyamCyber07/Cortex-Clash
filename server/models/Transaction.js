@@ -6,7 +6,7 @@ const transactionSchema = new mongoose.Schema({
     amount: { type: Number, required: true },
     currency: { type: String, default: 'CRX' },
     status: { type: String, enum: ['pending', 'completed', 'failed'], default: 'completed' },
-    referenceId: { type: mongoose.Schema.Types.ObjectId }, // e.g., Tournament ID or External Payment ID
+    referenceId: { type: mongoose.Schema.Types.ObjectId }, 
     referenceModel: { type: String, enum: ['Tournament', 'Match', 'External'] },
     previousBalance: { type: Number },
     newBalance: { type: Number },
@@ -16,7 +16,7 @@ const transactionSchema = new mongoose.Schema({
 
 transactionSchema.index({ user: 1, createdAt: -1 });
 
-// Ensure only one prize payout transaction is created per tournament 
+
 transactionSchema.index(
     { referenceId: 1, type: 1 },
     { unique: true, partialFilterExpression: { type: 'prize_payout' } }

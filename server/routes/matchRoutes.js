@@ -8,9 +8,9 @@ const { getPrediction, recordMatchPredictionResult } = require('../services/aiSe
 const AuditLog = require('../models/AuditLog');
 const { integrityQueue, aiMetricsQueue, tournamentQueue } = require('../config/queue');
 
-// @desc    Get match by ID
-// @route   GET /api/matches/:id
-// @access  Public
+
+
+
 router.get('/:id', async (req, res, next) => {
     try {
         const match = await Match.findById(req.params.id)
@@ -26,7 +26,7 @@ router.get('/:id', async (req, res, next) => {
 
         let responseObj = match.toJSON();
 
-        // Flatten ML predictions onto root response object
+        
         if (responseObj.mlPrediction) {
             responseObj = {
                 ...responseObj,
@@ -44,9 +44,9 @@ router.get('/:id', async (req, res, next) => {
     }
 });
 
-// @desc    Get match prediction
-// @route   GET /api/matches/:id/prediction
-// @access  Public (or Protected)
+
+
+
 router.get('/:id/prediction', async (req, res, next) => {
     try {
         const match = await Match.findById(req.params.id)
@@ -58,7 +58,7 @@ router.get('/:id/prediction', async (req, res, next) => {
 
         if (!match) return res.status(404).json({ message: 'Match not found' });
 
-        // Ensure we have enough participants (usually 2 for prediction)
+        
         if (match.participants.length < 2) {
             return res.status(400).json({ message: 'Not enough players for prediction' });
         }
@@ -81,7 +81,7 @@ router.get('/:id/prediction', async (req, res, next) => {
         const p1WinRate = (p1Stats.wins / (p1Stats.matchesPlayed || 1));
         const p2WinRate = (p2Stats.wins / (p2Stats.matchesPlayed || 1));
 
-        // Call our unified ML Service
+        
         const { getMLPredictionRaw } = require('../utils/mlService');
         const prediction = await getMLPredictionRaw(
             p1Stats.rankPoints || 1000,
@@ -104,11 +104,11 @@ router.get('/:id/prediction', async (req, res, next) => {
             playerB: { id: p2._id, winRate: p2WinRate, rating: p2Stats.rankPoints }
         };
 
-        // Cache the prediction on the Match Model
+        
         match.mlPrediction = predictionData;
         await match.save();
 
-        // Log Prediction for Analytics
+        
         if (req.user) {
             await AuditLog.create({
                 user: req.user._id,
@@ -128,12 +128,12 @@ router.get('/:id/prediction', async (req, res, next) => {
     }
 });
 
-// Import Validation Service
+
 const { validateMatchResult } = require('../services/matchValidationService');
 
-// @desc    Submit Match Result
-// @route   POST /api/matches/:id/result
-// @access  Private
+
+
+
 router.post('/:id/result', protect, async (req, res, next) => {
     try {
         const { winnerTeamId } = req.body;
@@ -161,9 +161,9 @@ router.post('/:id/result', protect, async (req, res, next) => {
     }
 });
 
-// @desc    Confirm Match Result (Step 2)
-// @route   POST /api/matches/:id/confirm
-// @access  Private (Opponent Only)
+
+
+
 router.post('/:id/confirm', protect, async (req, res, next) => {
     const io = require('../socket').getIO();
     console.log(`[MATCH] Confirmation attempt for ${req.params.id} by ${req.user.username}`);
@@ -173,14 +173,14 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
         if (!match) return res.status(404).json({ message: 'Match not found' });
 
         if (match.verificationStatus === 'verified' || match.status === 'completed') {
-            return res.status(200).json(match); // Idempotent success
+            return res.status(200).json(match); 
         }
 
         if (match.verificationStatus !== 'pending') {
             return res.status(400).json({ message: 'Match is not pending confirmation' });
         }
 
-        // Must be the OTHER participant
+        
         const isOpponent = match.participants.includes(req.user._id) && String(match.submittedBy) !== String(req.user._id);
         const isOrganizer = req.user.role === 'organizer' || req.user.role === 'admin';
 
@@ -197,13 +197,13 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
 
         await match.save();
         await updateRankings(match._id);
-        // Run Integrity & Analytics & Automation (Dispatched to BullMQ)
+        
         await integrityQueue.add('analyze-match', { matchId: match._id });
         await aiMetricsQueue.add('record-prediction', { matchId: match._id });
         await tournamentQueue.add('advance-bracket', { matchId: match._id });
         console.log(`[MATCH] Match ${match._id} verified and completed`);
 
-        // Create Audit Log
+        
         await AuditLog.create({
             user: req.user._id,
             action: 'MATCH_CONFIRMATION',
@@ -222,9 +222,9 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
     }
 });
 
-// @desc    Dispute Match Result
-// @route   POST /api/matches/:id/dispute
-// @access  Private
+
+
+
 router.post('/:id/dispute', protect, async (req, res, next) => {
     const io = require('../socket').getIO();
     try {

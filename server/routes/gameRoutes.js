@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Game = require('../models/Game');
 
-// Get all games
+
 router.get('/', async (req, res, next) => {
     try {
         const games = await Game.find({ enabled: true }).sort({ name: 1 });
@@ -14,7 +14,7 @@ router.get('/', async (req, res, next) => {
 
 const { protect, admin } = require('../middleware/authMiddleware');
 
-// Seed games (optional, good for dev setup)
+
 router.post('/seed', protect, admin, async (req, res, next) => {
     try {
         const games = [
@@ -74,7 +74,7 @@ router.post('/seed', protect, admin, async (req, res, next) => {
             }
         ];
 
-        // Upsert logic
+        
         for (const game of games) {
             await Game.findOneAndUpdate({ slug: game.slug }, game, { upsert: true, new: true });
         }
@@ -85,9 +85,9 @@ router.post('/seed', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Create a new game
-// @route   POST /api/v1/games
-// @access  Private/Admin
+
+
+
 router.post('/', protect, admin, async (req, res, next) => {
     try {
         const { name, slug, description, supportedFormats, maxPlayersPerTeam, scoringType, defaultRules, icon, banner } = req.body;
@@ -108,9 +108,9 @@ router.post('/', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Update a game
-// @route   PUT /api/v1/games/:id
-// @access  Private/Admin
+
+
+
 router.put('/:id', protect, admin, async (req, res, next) => {
     try {
         const game = await Game.findById(req.params.id);
@@ -124,9 +124,9 @@ router.put('/:id', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Delete a game
-// @route   DELETE /api/v1/games/:id
-// @access  Private/Admin
+
+
+
 router.delete('/:id', protect, admin, async (req, res, next) => {
     try {
         const game = await Game.findById(req.params.id);

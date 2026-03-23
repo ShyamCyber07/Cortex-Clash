@@ -4,16 +4,16 @@ const User = require('../models/User');
 const { redlock } = require('../config/lock');
 const { injectChaos } = require('../utils/chaos');
 
-/**
- * Handle auto-advancing the bracket when a match completes.
- * @param {string} matchId The ID of the match that just finished
- */
+
+
+
+
 const advanceTournamentBracket = async (matchId) => {
     try {
         const match = await Match.findById(matchId);
         if (!match || !match.tournament) return;
 
-        // Obtain strict distributed lock so multiple instances responding to 10 simultaneous match completions don't duplicate
+        
         let lock;
         try {
             lock = await redlock.acquire([`lock:tournament:${match.tournament}`], 5000);
@@ -28,11 +28,11 @@ const advanceTournamentBracket = async (matchId) => {
 
             await injectChaos('Tournament: Bracket Advance', tournament._id.toString());
 
-            // Find all matches in the same round
+            
             const currentRound = match.round;
             const roundMatches = tournament.matches.filter(m => m.round === currentRound);
 
-            // Check if all matches in this round are completed
+            
             const allCompleted = roundMatches.every(m => m.status === 'completed');
             if (!allCompleted) {
                 console.log(`[TOURNAMENT ${tournament._id}] Round ${currentRound} still has pending matches.`);
@@ -41,15 +41,15 @@ const advanceTournamentBracket = async (matchId) => {
 
             console.log(`[TOURNAMENT ${tournament._id}] Round ${currentRound} is complete. Checking progression...`);
 
-            // If this round only had 1 match, the tournament is OVER.
+            
             if (roundMatches.length === 1) {
                 console.log(`[TOURNAMENT ${tournament._id}] Final complete! Distributing rewards.`);
                 await finalizeTournament(tournament, match.winner);
                 return;
             }
 
-            // Bracket advancement: pair up the winners
-            // Since matches are saved in order (e.g., Match 1, Match 2...), we sort them by createdAt to ensure consistent bracket structure
+            
+            
             const sortedRoundMatches = roundMatches.sort((a, b) => a.createdAt - b.createdAt);
 
             const winners = sortedRoundMatches.map(m => m.winner);
@@ -63,20 +63,20 @@ const advanceTournamentBracket = async (matchId) => {
             const newMatches = [];
             const matchPromises = [];
 
-            // Pair winners: 1v2, 3v4, etc.
+            
             for (let i = 0; i < winners.length; i += 2) {
                 const p1 = winners[i];
                 const p2 = winners[i + 1];
 
-                // If an odd number of players advance (e.g. from bye), p2 might be undefined
-                // If p2 is undefined, p1 gets a bye (advances automatically to next round)
+                
+                
                 if (!p2) {
                     console.log(`[TOURNAMENT ${tournament._id}] Player ${p1} gets a bye in Round ${nextRound}`);
                     const nextRoundMatch = new Match({
                         tournament: tournament._id,
                         round: nextRound,
                         participants: [p1],
-                        winner: p1, // Auto-advance
+                        winner: p1, 
                         status: 'completed',
                         verificationStatus: 'verified',
                         score: 'Bye',
@@ -86,7 +86,7 @@ const advanceTournamentBracket = async (matchId) => {
                     newMatches.push(nextRoundMatch);
                     matchPromises.push(nextRoundMatch.save());
 
-                    // Keep the chain going checking automation recursively
+                    
                 } else {
                     const { getPredictionForUsers } = require('../utils/mlService');
                     let mlPred = { win_probability: 0.5, confidence_score: 0.0, predicted_winner: 'p1', risk_level: 'LOW', is_fallback: true };
@@ -122,14 +122,14 @@ const advanceTournamentBracket = async (matchId) => {
 
             console.log(`[TOURNAMENT ${tournament._id}] Advanced to Round ${nextRound}. Created ${savedMatches.length} matches.`);
 
-            // Require socket to notify clients
+            
             const io = require('../socket').getIO();
             io.emit('tournament_update', { tournamentId: tournament._id, event: 'bracket_advanced', round: nextRound });
 
-            // Trigger recursive check in case a Bye instantly completed the final round
+            
             const newlyCompletedMatches = savedMatches.filter(m => m.status === 'completed');
             if (newlyCompletedMatches.length > 0 && newMatches.length === 1) {
-                // Only 1 match in next round and it instantly completed = tournament over
+                
                 await advanceTournamentBracket(newlyCompletedMatches[0]._id);
             }
         } finally {
@@ -141,11 +141,11 @@ const advanceTournamentBracket = async (matchId) => {
     }
 };
 
-/**
- * Handle tournament completion and reward distribution.
- */
+
+
+
 const finalizeTournament = async (tournament, winnerId) => {
-    if (tournament.status === 'completed') return; // Already done
+    if (tournament.status === 'completed') return; 
 
     try {
         tournament.status = 'completed';
@@ -154,17 +154,17 @@ const finalizeTournament = async (tournament, winnerId) => {
 
         const winner = await User.findById(winnerId);
         if (winner) {
-            // Reward: Badge and Rank Points Boost
+            
             const tournamentBadge = {
                 name: `${tournament.name} Champion`,
                 description: `Won the ${tournament.name} tournament playing ${tournament.game?.name || 'an esports title'}.`,
-                icon: '👑', // Gold crown
+                icon: '👑', 
                 date: new Date()
             };
 
             winner.badges.push(tournamentBadge);
 
-            // Big boost in stats
+            
             if (!winner.stats) winner.stats = {};
             winner.stats.rankPoints = (winner.stats.rankPoints || 1000) + 100;
 
@@ -172,13 +172,13 @@ const finalizeTournament = async (tournament, winnerId) => {
             console.log(`[TOURNAMENT REWARDS] Distributed champion badge to ${winner.username} for ${tournament.name}`);
         }
 
-        // --- NEW: MONETIZATION LAYER ---
+        
         const { distributeTournamentPrize } = require('./escrowService');
         await distributeTournamentPrize(tournament._id, winnerId);
 
         await injectChaos('Tournament: Reward Finalization Payload', tournament._id.toString());
 
-        // Emit final update
+        
         const io = require('../socket').getIO();
         io.emit('tournament_update', { tournamentId: tournament._id, event: 'tournament_completed', winner: winnerId });
 

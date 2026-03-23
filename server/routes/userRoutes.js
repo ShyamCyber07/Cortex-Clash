@@ -4,7 +4,7 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-// Register User
+
 router.post('/register', async (req, res, next) => {
     const { username, email, password } = req.body;
     try {
@@ -14,7 +14,7 @@ router.post('/register', async (req, res, next) => {
 
         const user = await User.create({ username, email: emailLower, password });
 
-        // Generate Token
+        
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 
         res.status(201).json({
@@ -30,7 +30,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-// Login User
+
 router.post('/login', async (req, res, next) => {
     const { email, password } = req.body;
     try {
@@ -71,9 +71,9 @@ router.post('/login', async (req, res, next) => {
 
 const { protect, admin } = require('../middleware/authMiddleware');
 
-// @desc    Get all users (Admin)
-// @route   GET /api/v1/users
-// @access  Private/Admin
+
+
+
 router.get('/', protect, admin, async (req, res, next) => {
     try {
         const users = await User.find({}).select('-password');
@@ -83,9 +83,9 @@ router.get('/', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Update user role (Admin)
-// @route   PUT /api/v1/users/:id/role
-// @access  Private/Admin
+
+
+
 router.put('/:id/role', protect, admin, async (req, res, next) => {
     try {
         const user = await User.findById(req.params.id);
@@ -99,16 +99,16 @@ router.put('/:id/role', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Get Flagged Users (Integrity)
-// @route   GET /api/v1/users/flagged
-// @access  Private/Admin
+
+
+
 router.get('/flagged', protect, admin, async (req, res, next) => {
     try {
-        // Find users where integrity.isFlagged is true OR integrity.suspicionScore > 0
+        
         const users = await User.find({
             $or: [
                 { 'integrity.isFlagged': true },
-                { 'integrity.suspicionScore': { $gt: 20 } } // Show those approaching threshold too
+                { 'integrity.suspicionScore': { $gt: 20 } } 
             ]
         }).select('-password').sort({ 'integrity.suspicionScore': -1 });
 

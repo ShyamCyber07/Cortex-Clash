@@ -10,7 +10,7 @@ const seedAdmin = async () => {
 
         if (!userExists) {
             console.log('Seed: Admin user not found. Creating...');
-            // The User model hashes the password in pre-save hook
+            
             await User.create({
                 username: 'admin',
                 email: email,
@@ -21,7 +21,7 @@ const seedAdmin = async () => {
             console.log(`Seed: Login with ${email} / ${password}`);
         } else {
             console.log('Seed: Admin user already exists.');
-            // Optionally verify role
+            
             if (userExists.role !== 'admin') {
                 userExists.role = 'admin';
                 await userExists.save();

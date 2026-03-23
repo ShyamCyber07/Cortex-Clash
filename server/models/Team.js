@@ -7,7 +7,7 @@ const teamSchema = new mongoose.Schema({
     maxMembers: { type: Number, default: 4 }
 }, { timestamps: true });
 
-// Pre-save hook to generate invite code automatically
+
 teamSchema.pre('save', function (next) {
     if (!this.inviteCode) {
         const random = Math.random().toString(36).substring(2, 6).toUpperCase();

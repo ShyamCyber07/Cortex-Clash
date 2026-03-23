@@ -18,7 +18,7 @@ const executeReconciliation = async (isDeep) => {
     try {
         console.log(`[ECONOMY AUDIT] Starting ${isDeep ? 'DEEP' : 'LIGHT'} reconciliation...`);
 
-        // 1. Total CRX supply conservation
+        
         const userAgg = await User.aggregate([{ $group: { _id: null, totalBalance: { $sum: "$walletBalance" } } }]);
         const txAgg = await Transaction.aggregate([
             { $match: { status: 'completed' } },
@@ -28,7 +28,7 @@ const executeReconciliation = async (isDeep) => {
         const totalWalletSum = userAgg[0]?.totalBalance || 0;
         const totalTxSum = txAgg[0]?.totalTx || 0;
 
-        // Note: Javascript float precision issues might cause slight mismatches, so we'll round to 4 decimals
+        
         const roundedWalletSum = Math.round(totalWalletSum * 10000) / 10000;
         const roundedTxSum = Math.round(totalTxSum * 10000) / 10000;
 
@@ -37,10 +37,10 @@ const executeReconciliation = async (isDeep) => {
             snapshot.supplyConservation = { wallets: roundedWalletSum, transactions: roundedTxSum };
         }
 
-        // 2. Orphaned Transactions Checks
-        // Check for transactions with non-existent users
+        
+        
         const ghostUserTxs = await Transaction.aggregate([
-            { $limit: isDeep ? 1000000 : 10000 }, // limit strictly for light, full table scan for deep
+            { $limit: isDeep ? 1000000 : 10000 }, 
             { $lookup: { from: "users", localField: "user", foreignField: "_id", as: "userDoc" } },
             { $match: { userDoc: { $size: 0 } } }
         ]);
@@ -50,7 +50,7 @@ const executeReconciliation = async (isDeep) => {
             snapshot.orphanedUsers = ghostUserTxs.length;
         }
 
-        // Check for transactions with non-existent tournaments
+        
         const ghostTournamentTxs = await Transaction.aggregate([
             { $match: { referenceModel: 'Tournament' } },
             { $lookup: { from: "tournaments", localField: "referenceId", foreignField: "_id", as: "tournamentDoc" } },
@@ -62,8 +62,8 @@ const executeReconciliation = async (isDeep) => {
             snapshot.orphanedTournaments = ghostTournamentTxs.length;
         }
 
-        // 3. Duplicate referenceId across specific types
-        // A user shouldn't have duplicate entry_fees or refunds for the same tournament
+        
+        
         const duplicateTxs = await Transaction.aggregate([
             { $match: { referenceId: { $ne: null }, type: { $in: ['entry_fee', 'prize_payout', 'refund'] } } },
             { $group: { _id: { user: "$user", referenceId: "$referenceId", type: "$type" }, count: { $sum: 1 } } },
@@ -75,7 +75,7 @@ const executeReconciliation = async (isDeep) => {
             snapshot.duplicateTxs = duplicateTxs;
         }
 
-        // 4. Wallet delta equals sum of transaction entries (DEEP ONLY)
+        
         if (isDeep) {
             const mismatches = await User.aggregate([
                 {
@@ -91,7 +91,7 @@ const executeReconciliation = async (isDeep) => {
                     $addFields: { calculatedBalance: { $sum: "$txs.amount" } }
                 },
                 {
-                    // Round to avoid float precision false positives
+                    
                     $addFields: {
                         roundedWallet: { $round: ["$walletBalance", 4] },
                         roundedCalc: { $round: ["$calculatedBalance", 4] }

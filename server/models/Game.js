@@ -4,8 +4,8 @@ const gameSchema = new mongoose.Schema({
     name: { type: String, required: true, unique: true },
     slug: { type: String, required: true, unique: true, lowercase: true },
     description: { type: String },
-    icon: { type: String }, // URL or identifier for the frontend
-    banner: { type: String }, // Hero image for tournament pages
+    icon: { type: String }, 
+    banner: { type: String }, 
     supportedFormats: [{
         type: String,
         enum: ['1v1', '2v2', '3v3', '4v4', '5v5', 'Battle Royale']

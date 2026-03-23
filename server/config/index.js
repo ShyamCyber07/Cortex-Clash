@@ -1,6 +1,6 @@
 const dotenv = require('dotenv');
 
-// Load env vars if not already loaded
+
 dotenv.config();
 
 const config = {
@@ -13,7 +13,7 @@ const config = {
     apiVersion: 'v1'
 };
 
-// Validation
+
 if (!config.mongoUri) {
     console.error('FATAL: MONGO_URI is not defined.');
     process.exit(1);

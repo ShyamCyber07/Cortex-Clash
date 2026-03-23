@@ -7,7 +7,7 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
 
     const { win_probability = 0.5, confidence_score = 0, risk_level = 'LOW', is_fallback = false, predicted_winner } = prediction;
 
-    // Determine colors based on risk
+    
     const riskColors = {
         LOW: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
         MEDIUM: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
@@ -16,7 +16,7 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
 
     const riskColorClass = riskColors[risk_level] || riskColors.LOW;
 
-    // Derived values
+    
     const winPercentage = (win_probability * 100).toFixed(1);
     const p2Percentage = ((1 - win_probability) * 100).toFixed(1);
     const confidencePercentage = (confidence_score * 100).toFixed(0);
@@ -28,7 +28,7 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
             animate={{ opacity: 1, y: 0 }}
             className="mb-10 bg-slate-900/50 backdrop-blur-sm rounded-xl border border-indigo-500/20 overflow-hidden"
         >
-            {/* Header Area */}
+            {}
             <div className="p-4 border-b border-white/5 bg-white/5 flex items-center justify-between flex-wrap gap-2">
                 <h3 className="text-indigo-300 font-bold flex items-center gap-2">
                     <Activity className="w-4 h-4" />
@@ -48,9 +48,9 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
                 </div>
             </div>
 
-            {/* Content Area */}
+            {}
             <div className="p-6 relative">
-                {/* Names and Probabilities */}
+                {}
                 <div className="flex justify-between items-end mb-2 text-sm font-medium">
                     <div className="text-slate-300">
                         {player1Name} <span className="text-slate-500">({winPercentage}%)</span>
@@ -60,9 +60,9 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
                     </div>
                 </div>
 
-                {/* Probability Bar */}
+                {}
                 <div className="h-4 bg-slate-800 rounded-full overflow-hidden flex relative mb-6 border border-slate-700">
-                    {/* Separator Line for exactly 50% */}
+                    {}
                     <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-900 z-10" />
 
                     <motion.div
@@ -79,7 +79,7 @@ const AIPredictionCard = ({ prediction, player1Name, player2Name }) => {
                     />
                 </div>
 
-                {/* Extra Stats Layer */}
+                {}
                 <div className="flex flex-col sm:flex-row justify-between text-sm text-slate-400 gap-4 mt-2">
                     <div className="flex items-center gap-3 bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-700/50">
                         <span className="font-semibold text-slate-300">Confidence:</span>

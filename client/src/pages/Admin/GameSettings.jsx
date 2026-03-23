@@ -25,7 +25,7 @@ const GameSettings = () => {
     const handleEdit = (game) => {
         setEditingGame(game._id);
         const { _id, __v, createdAt, updatedAt, ...editableData } = game;
-        // Flatten arrays for simple input (comma separated)
+        
         setFormData({
             ...editableData,
             supportedFormats: editableData.supportedFormats.join(', '),
@@ -73,7 +73,7 @@ const GameSettings = () => {
         }
     };
 
-    // Columns for the table
+    
     const columns = ['Name', 'Slug', 'Type', 'Formats', 'Status'];
 
     return (
@@ -91,7 +91,7 @@ const GameSettings = () => {
                 </button>
             </div>
 
-            {/* Editor Modal / Form (Inline for simplicity) */}
+            {}
             {editingGame && (
                 <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
                     <div className="bg-slate-900 border border-slate-700 rounded-xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">

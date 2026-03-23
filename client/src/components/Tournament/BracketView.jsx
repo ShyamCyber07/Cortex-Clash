@@ -19,7 +19,7 @@ const MatchCard = ({ match, isLast }) => {
                     </div>
 
                     <div className="space-y-2">
-                        {/* Team A */}
+                        {}
                         <div className={`p-2 rounded flex justify-between items-center 
                             ${match.winner === (match.teamA?._id || match.teamA) ? 'bg-indigo-600/20 text-indigo-200' : 'bg-slate-900'}`}>
                             <span className="truncate text-sm font-medium">
@@ -28,7 +28,7 @@ const MatchCard = ({ match, isLast }) => {
                             {match.score && <span className="text-xs font-mono">{match.score.split('-')[0]}</span>}
                         </div>
 
-                        {/* Team B */}
+                        {}
                         <div className={`p-2 rounded flex justify-between items-center 
                             ${match.winner === (match.teamB?._id || match.teamB) ? 'bg-indigo-600/20 text-indigo-200' : 'bg-slate-900'}`}>
                             <span className="truncate text-sm font-medium">
@@ -52,7 +52,7 @@ const BracketView = ({ tournament }) => {
     const { scrollXProgress } = useScroll({ container: scrollRef });
     const opacity = useTransform(scrollXProgress, [0, 0.1], [0, 1]);
 
-    // Local state for socket updates
+    
     const [matches, setMatches] = useState(tournament.matches || []);
     const socket = useSocket();
 
@@ -63,8 +63,8 @@ const BracketView = ({ tournament }) => {
                     prevMatches.map(m => m._id === updatedMatch._id ? updatedMatch : m)
                 );
             });
-            // We could also listen for 'tournament_update' to refetch everything, 
-            // but for match status updates this is enough.
+            
+            
         }
         return () => {
             if (socket) socket.off('match_update');
@@ -72,7 +72,7 @@ const BracketView = ({ tournament }) => {
     }, [socket]);
 
 
-    // Group matches by round
+    
     const rounds = {};
     if (matches) {
         matches.forEach(match => {

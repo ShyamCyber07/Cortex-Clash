@@ -13,7 +13,7 @@ let snapshots = {};
 const takeSnapshots = async () => {
     console.log('📸 [PHASE 1] Taking Pre-Chaos System Snapshots...');
 
-    // 1. Economic Health
+    
     const users = await User.find({}, 'walletBalance stats gameStats');
     let totalEconomyCRX = 0;
     let usersWithBalances = {};
@@ -22,10 +22,10 @@ const takeSnapshots = async () => {
         usersWithBalances[u._id.toString()] = u.walletBalance;
     });
 
-    // 2. Transaction Logs
+    
     const txCount = await Transaction.countDocuments();
 
-    // 3. Match Ranking Ledgers
+    
     const rankingCount = await RankingLedger.countDocuments();
 
     snapshots = {
@@ -52,7 +52,7 @@ const assertValidation = (condition, errorMessage, correlationId) => {
 const runValidations = async () => {
     console.log('\n🔎 [PHASE 3] Running Post-Chaos Integrity Validations...');
 
-    // 1. Validate No Negative Balances
+    
     const negativeUsers = await User.find({ walletBalance: { $lt: 0 } });
     assertValidation(
         negativeUsers.length === 0,
@@ -60,9 +60,9 @@ const runValidations = async () => {
         'ASSERT_ECONOMY_NEGATIVE_CRX'
     );
 
-    // 2. Validate Duplicate Ranking Rejection (Ranking Flood Simulation check)
-    // We flooded 1000 identical jobs in the simulation. Exactly 1 ranking should have been parsed globally
-    // IF the system was completely empty beforehand. But since we just want to verify the ledger:
+    
+    
+    
     const newRankingCount = await RankingLedger.countDocuments();
     const rankDelta = newRankingCount - snapshots.rankingCount;
     assertValidation(
@@ -71,7 +71,7 @@ const runValidations = async () => {
         'ASSERT_RANKING_IDEMPOTENCY'
     );
 
-    // 3. Validate Transaction Idempotency
+    
     const duplicateTxs = await Transaction.aggregate([
         { $match: { type: 'prize_payout' } },
         { $group: { _id: "$referenceId", count: { $sum: 1 } } },
@@ -95,14 +95,14 @@ const executeCertification = async () => {
 
     console.log('\n🔥 [PHASE 2] Initiating Global Chaos Simulations...');
 
-    // Turn on Chaos via module directly since we're in the same process
-    toggleChaos(true, 2); // 2 minute TTL
+    
+    toggleChaos(true, 2); 
 
-    // Run Simulators
+    
     await simulateRankingFlood();
     await simulateBracketContention();
 
-    // Wait 10 seconds for queues to chew through failures and let Mongo rollbacks resolve
+    
     console.log('\n⏳ Waiting 10s for BullMQ queues and Mongo Distributed Locks to settle state...');
     await new Promise(resolve => setTimeout(resolve, 10000));
 

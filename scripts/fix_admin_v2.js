@@ -3,14 +3,14 @@ const mongoose = require(path.resolve(__dirname, '../server/node_modules/mongoos
 const dotenv = require(path.resolve(__dirname, '../server/node_modules/dotenv'));
 const User = require(path.resolve(__dirname, '../server/models/User'));
 
-// Load environment variables from server/.env
+
 dotenv.config({ path: path.resolve(__dirname, '../server/.env') });
 
 const resetAdmin = async () => {
     try {
         console.log('Using MONGO_URI:', process.env.MONGO_URI);
 
-        // Ensure connection to 127.0.0.1 (fixes typical localhost lookup issues)
+        
         const uri = process.env.MONGO_URI.replace('localhost', '127.0.0.1');
 
         console.log('Connecting to MongoDB at:', uri);
@@ -20,14 +20,14 @@ const resetAdmin = async () => {
         const adminEmail = 'admin@cortexclash.com';
         const newPassword = 'adminpassword123';
 
-        // Find existing admin user
+        
         let admin = await User.findOne({ email: adminEmail });
 
         if (admin) {
             console.log('Existing admin user found. Updating password...');
-            // Directly set password to trigger pre-save hook
+            
             admin.password = newPassword;
-            // Ensure other fields are correct
+            
             admin.role = 'admin';
             admin.username = 'SystemAdmin';
 
@@ -45,7 +45,7 @@ const resetAdmin = async () => {
             console.log('Admin user created.');
         }
 
-        // Verification step
+        
         console.log('Verifying password...');
         const verifyUser = await User.findOne({ email: adminEmail });
         if (verifyUser) {

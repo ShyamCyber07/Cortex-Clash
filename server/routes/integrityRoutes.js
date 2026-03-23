@@ -7,9 +7,9 @@ const { protect, admin } = require('../middleware/authMiddleware');
 
 const { getIntegrityCache, setIntegrityCache, invalidateIntegrityCache } = require('../utils/cache');
 
-// @desc    Get Integrity Overview
-// @route   GET /api/v1/integrity/overview
-// @access  Private/Admin
+
+
+
 router.get('/overview', protect, admin, async (req, res, next) => {
     try {
         const now = Date.now();
@@ -20,7 +20,7 @@ router.get('/overview', protect, admin, async (req, res, next) => {
 
         const { startDate, endDate } = req.query;
 
-        // Base filters
+        
         let logFilter = {};
         let matchFilter = { status: 'completed', prediction: { $exists: true } };
 
@@ -31,7 +31,7 @@ router.get('/overview', protect, admin, async (req, res, next) => {
             matchFilter.endTime = { $gte: start, $lte: end };
         }
 
-        // 1. Summaries
+        
         const [totalFlagged, activeInvestigations, avgStats] = await Promise.all([
             User.countDocuments({ 'integrity.isFlagged': true }),
             User.countDocuments({ 'integrity.status': 'under_review' }),
@@ -40,20 +40,20 @@ router.get('/overview', protect, admin, async (req, res, next) => {
             ])
         ]);
 
-        // 2. Highest Suspicion Scores
+        
         const topSuspected = await User.find({})
             .sort({ 'integrity.suspicionScore': -1 })
             .limit(10)
             .select('username integrity stats');
 
-        // 3. Recent 20 Logs
+        
         const recentLogs = await IntegrityLog.find(logFilter)
             .sort({ createdAt: -1 })
             .limit(20)
             .populate('user', 'username email integrity')
             .populate('match', 'score tournament');
 
-        // 4. Average Upset Probability (last 50 matches)
+        
         const recentMatches = await Match.find(matchFilter)
             .sort({ endTime: -1 })
             .limit(50);
@@ -83,7 +83,7 @@ router.get('/overview', protect, admin, async (req, res, next) => {
             recentLogs
         };
 
-        // Cache only if no filters
+        
         if (Object.keys(req.query).length === 0) {
             setIntegrityCache(result, 60000);
         }
@@ -94,9 +94,9 @@ router.get('/overview', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Update Integrity Status
-// @route   PUT /api/v1/integrity/status/:userId
-// @access  Private/Admin
+
+
+
 router.put('/status/:userId', protect, admin, async (req, res, next) => {
     try {
         const { status, suspicionScore } = req.body;
@@ -107,7 +107,7 @@ router.put('/status/:userId', protect, admin, async (req, res, next) => {
         if (status) user.integrity.status = status;
         if (suspicionScore !== undefined) user.integrity.suspicionScore = suspicionScore;
 
-        // Auto-sync isFlagged
+        
         if (status === 'flagged') {
             user.integrity.isFlagged = true;
         } else if (status === 'cleared' || status === 'none') {
@@ -116,7 +116,7 @@ router.put('/status/:userId', protect, admin, async (req, res, next) => {
 
         await user.save();
 
-        // Invalidate cache
+        
         invalidateIntegrityCache();
 
         res.json(user.integrity);

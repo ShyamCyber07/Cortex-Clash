@@ -39,7 +39,7 @@ const Signup = () => {
             const data = await response.json();
 
             if (response.ok) {
-                // If invite code exists, try to join team before navigating
+                
                 if (formData.inviteCode) {
                     try {
                         const joinRes = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/join`, {
@@ -54,7 +54,7 @@ const Signup = () => {
                         if (!joinRes.ok) {
                             const joinData = await joinRes.json();
                             console.error('Failed to join team:', joinData.message);
-                            // We don't stop signup process, the user is registered
+                            
                         }
                     } catch (err) {
                         console.error('Server error when joining team:', err);

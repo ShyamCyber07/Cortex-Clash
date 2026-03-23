@@ -3,9 +3,9 @@ const router = express.Router();
 const User = require('../models/User');
 const Game = require('../models/Game');
 
-// @desc    Get Global Leaderboard
-// @route   GET /api/v1/leaderboard
-// @access  Public
+
+
+
 router.get('/', async (req, res, next) => {
     try {
         const users = await User.find()
@@ -33,9 +33,9 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// @desc    Get Game-Specific Leaderboard
-// @route   GET /api/v1/leaderboard/:gameId
-// @access  Public
+
+
+
 router.get('/:gameId', async (req, res, next) => {
     try {
         const { gameId } = req.params;
@@ -45,17 +45,17 @@ router.get('/:gameId', async (req, res, next) => {
             return res.status(404).json({ message: 'Game not found' });
         }
 
-        // Fetch users who have stats for this game
-        // Note: Querying Maps in Mongo can be tricky.
-        // We look for documents where the specific map key exists.
-        // Also need to project just what we need.
+        
+        
+        
+        
         const users = await User.find({
             [`gameStats.${gameId}`]: { $exists: true }
-        }).lean(); // Use lean for performance and easier map access
+        }).lean(); 
 
-        // Manually process and sort in memory (since Map values inside Mixed type are hard to sort in Mongo without Aggregation)
-        // For a large scale app, Aggregation Pipeline $objectToArray is needed.
-        // For now, in-memory sort is fine for MVP ~1000 users.
+        
+        
+        
 
         const leaderboard = users
             .map(user => {
@@ -74,7 +74,7 @@ router.get('/:gameId', async (req, res, next) => {
                 };
             })
             .sort((a, b) => b.rating - a.rating)
-            .slice(0, 100) // Top 100
+            .slice(0, 100) 
             .map((entry, index) => ({ ...entry, rank: index + 1 }));
 
         res.json({

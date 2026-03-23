@@ -7,7 +7,7 @@ import PlayerAnalytics from '../components/Analytics/PlayerAnalytics';
 const Dashboard = () => {
     const user = JSON.parse(localStorage.getItem('user'));
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState('overview'); // For future tabs if needed
+    const [activeTab, setActiveTab] = useState('overview'); 
 
     const [team, setTeam] = useState(null);
     const [teamLoading, setTeamLoading] = useState(true);
@@ -27,7 +27,7 @@ const Dashboard = () => {
                         setTeam(data);
                     }
                 } else if (response.status === 404) {
-                    setTeam(null); // Explicitly handle 404 and don't log an error
+                    setTeam(null); 
                 } else {
                     console.error('Failed to fetch team data:', response.status);
                 }
@@ -52,7 +52,7 @@ const Dashboard = () => {
         ? Math.round((user.stats.wins / user.stats.matchesPlayed) * 100)
         : 0;
 
-    // Safe access helpers
+    
     const rankPoints = user?.stats?.rankPoints || 0;
     const consistency = user?.stats?.consistency || 0;
 
@@ -68,14 +68,14 @@ const Dashboard = () => {
                 </h1>
             </motion.div>
 
-            {/* Analytics Section */}
+            {}
             <div className="mt-8 mb-8">
                 <h2 className="text-2xl font-bold text-white mb-6">Your Performance</h2>
                 <PlayerAnalytics />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
-                {/* Stats Card */}
+                {}
                 <div className="glass-card">
                     <h3 className="text-gray-400 text-sm font-medium uppercase tracking-wider mb-2">Rank Rating</h3>
                     <div className="text-4xl font-bold font-display text-white">{rankPoints}</div>
@@ -99,7 +99,7 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* Team Section */}
+            {}
             <div className="mt-8 glass-card">
                 <div className="flex items-center gap-3 mb-6">
                     <Shield className="h-6 w-6 text-indigo-500" />
@@ -137,7 +137,7 @@ const Dashboard = () => {
                 )}
             </div>
 
-            {/* Recent Matches */}
+            {}
             <div className="mt-8 glass-card">
                 <h3 className="text-xl font-bold text-white mb-6">Recent Match History</h3>
                 <div className="overflow-x-auto">

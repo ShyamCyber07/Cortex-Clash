@@ -46,7 +46,7 @@ const SeasonManagement = () => {
     const handleEdit = (season) => {
         setEditingId(season._id);
         const { _id, __v, createdAt, updatedAt, ...data } = season;
-        // Format dates for input
+        
         data.startDate = new Date(data.startDate).toISOString().split('T')[0];
         data.endDate = new Date(data.endDate).toISOString().split('T')[0];
         setFormData(data);
@@ -78,7 +78,7 @@ const SeasonManagement = () => {
                 </button>
             </div>
 
-            {/* Form Modal */}
+            {}
             {showForm && (
                 <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
                     <motion.div

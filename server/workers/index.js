@@ -14,7 +14,7 @@ const WorkerStatus = require('../models/WorkerStatus');
 const os = require('os');
 const mongoose = require('mongoose');
 
-// Initialize MongoDB connection for worker instance specifically
+
 connectDB();
 
 const workerId = `worker-${os.hostname()}-${process.pid}`;
@@ -22,7 +22,7 @@ console.log(`[BOOT] Spinning up Worker Node: ${workerId}`);
 
 setInterval(async () => {
     try {
-        if (mongoose.connection.readyState === 1) { // 1 = connected
+        if (mongoose.connection.readyState === 1) { 
             await WorkerStatus.findOneAndUpdate(
                 { workerId },
                 {
@@ -37,11 +37,11 @@ setInterval(async () => {
     } catch (err) {
         console.error(`[WORKER HEARTBEAT FAULT] ${err.message}`);
     }
-}, 30000); // Pulse every 30 seconds
+}, 30000); 
 
-/**
- * Basic Observability Wrapper for Workers
- */
+
+
+
 const bindWorkerEvents = (worker, name) => {
     worker.on('completed', job => {
         console.log(`[BULLMQ][${name}] Job ${job.id} completed successfully`);
@@ -49,8 +49,8 @@ const bindWorkerEvents = (worker, name) => {
 
     worker.on('failed', (job, err) => {
         console.error(`[BULLMQ][${name}] Job ${job?.id} FAILED | Dead Letter Queue Action | Reason: ${err.message}`);
-        // In a real-world scenario, you could route this payload into a 'FailedJobLedger' Mongo table 
-        // or emit an alert to Sentry/Datadog here.
+        
+        
     });
 
     worker.on('error', err => {
@@ -58,18 +58,18 @@ const bindWorkerEvents = (worker, name) => {
     });
 };
 
-// 1. Ranking Worker
+
 const rankingWorker = new Worker('ranking-updates', async job => {
     const { matchId } = job.data;
     try {
         await _runRankingsUpdate(matchId);
     } catch (err) {
-        throw err; // Trigger retry backoff
+        throw err; 
     }
 }, { connection: redisConnection });
 bindWorkerEvents(rankingWorker, 'Rankings');
 
-// 2. Integrity Analysis Worker
+
 const integrityWorker = new Worker('integrity-analysis', async job => {
     const { matchId } = job.data;
     try {
@@ -80,7 +80,7 @@ const integrityWorker = new Worker('integrity-analysis', async job => {
 }, { connection: redisConnection });
 bindWorkerEvents(integrityWorker, 'Integrity');
 
-// 3. AI Metrics Worker
+
 const aiMetricsWorker = new Worker('ai-metrics', async job => {
     const { matchId } = job.data;
     try {
@@ -94,7 +94,7 @@ const aiMetricsWorker = new Worker('ai-metrics', async job => {
 }, { connection: redisConnection });
 bindWorkerEvents(aiMetricsWorker, 'AI Tracking');
 
-// 4. Season Rollover Worker (Singleton Repeatable Job)
+
 const seasonWorker = new Worker('season-rollover', async job => {
     console.log(`[BULLMQ] Processing scheduled Season Rollover check...`);
     try {
@@ -105,7 +105,7 @@ const seasonWorker = new Worker('season-rollover', async job => {
 }, { connection: redisConnection });
 bindWorkerEvents(seasonWorker, 'Season');
 
-// 5. Tournament Automator Worker
+
 const tournamentWorker = new Worker('tournament-advancement', async job => {
     const { matchId } = job.data;
     try {
@@ -119,7 +119,7 @@ bindWorkerEvents(tournamentWorker, 'Tournament');
 
 console.log('✅ Scalable BullMQ Distributed Workers Initialized globally');
 
-// Graceful shutdown handling
+
 const shutdown = async () => {
     console.log('Shutting down BullMQ workers...');
     await Promise.all([

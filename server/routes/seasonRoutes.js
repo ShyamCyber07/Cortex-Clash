@@ -6,9 +6,9 @@ const { protect, admin } = require('../middleware/authMiddleware');
 const { invalidateIntegrityCache } = require('../utils/cache');
 const { applySeasonRollover } = require('../services/seasonAutomator');
 
-// @desc    Get All Seasons
-// @route   GET /api/v1/seasons
-// @access  Public
+
+
+
 router.get('/', async (req, res, next) => {
     try {
         const seasons = await Season.find().sort({ startDate: -1 });
@@ -18,9 +18,9 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// @desc    Get Active Season
-// @route   GET /api/v1/seasons/active
-// @access  Public
+
+
+
 router.get('/active', async (req, res, next) => {
     try {
         const season = await Season.findOne({ isActive: true });
@@ -31,9 +31,9 @@ router.get('/active', async (req, res, next) => {
     }
 });
 
-// @desc    Create Season
-// @route   POST /api/v1/seasons
-// @access  Private (Admin)
+
+
+
 router.post('/', protect, admin, async (req, res, next) => {
     const { name, startDate, endDate, isActive, games, rules } = req.body;
     try {
@@ -56,9 +56,9 @@ router.post('/', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Seed Initial Season
-// @route   POST /api/v1/seasons/seed
-// @access  Private (Admin)
+
+
+
 router.post('/seed', protect, admin, async (req, res, next) => {
     try {
         const existing = await Season.countDocuments();
@@ -85,9 +85,9 @@ router.post('/seed', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Update Season
-// @route   PUT /api/v1/seasons/:id
-// @access  Private/Admin
+
+
+
 router.put('/:id', protect, admin, async (req, res, next) => {
     try {
         const season = await Season.findById(req.params.id);
@@ -97,7 +97,7 @@ router.put('/:id', protect, admin, async (req, res, next) => {
         Object.assign(season, req.body);
         await season.save();
 
-        // If changed to active, treat as season rollover
+        
         if (req.body.isActive && !wasActive) {
             await applySeasonRollover();
         }
@@ -108,9 +108,9 @@ router.put('/:id', protect, admin, async (req, res, next) => {
     }
 });
 
-// @desc    Delete Season
-// @route   DELETE /api/v1/seasons/:id
-// @access  Private/Admin
+
+
+
 router.delete('/:id', protect, admin, async (req, res, next) => {
     try {
         const season = await Season.findById(req.params.id);

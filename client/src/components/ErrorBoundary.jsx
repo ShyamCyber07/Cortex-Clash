@@ -13,7 +13,7 @@ class ErrorBoundary extends Component {
     componentDidCatch(error, errorInfo) {
         this.setState({ error, errorInfo });
         console.error("Uncaught error:", error, errorInfo);
-        // Here you would log to a monitoring service (Sentry, LogRocket, etc.)
+        
     }
 
     render() {

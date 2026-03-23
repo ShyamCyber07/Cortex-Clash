@@ -6,11 +6,11 @@ const seasonSchema = new mongoose.Schema({
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
     isActive: { type: Boolean, default: false },
-    games: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Game' }], // Games included in this season
-    rules: { type: String } // General seasons rules
+    games: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Game' }], 
+    rules: { type: String } 
 }, { timestamps: true });
 
-// Ensure only one season is active at a time
+
 seasonSchema.pre('save', async function () {
     if (this.isActive) {
         const Season = this.constructor;

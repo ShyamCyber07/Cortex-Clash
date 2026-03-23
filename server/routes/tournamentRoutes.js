@@ -6,9 +6,9 @@ const { protect, organizer } = require('../middleware/authMiddleware');
 const { deductTournamentEntryFee } = require('../services/escrowService');
 const { blockNewTournaments, blockEntryFeeRegistration } = require('../middleware/protectionMiddleware');
 
-// @desc    Get all tournaments
-// @route   GET /api/tournaments
-// @access  Public
+
+
+
 router.get('/', async (req, res, next) => {
     try {
         const tournaments = await Tournament.find()
@@ -20,9 +20,9 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// @desc    Create a tournament
-// @route   POST /api/tournaments
-// @access  Organizer/Admin
+
+
+
 router.post('/', protect, organizer, blockNewTournaments, async (req, res, next) => {
     const { name, description, game, matchFormat, format, startDate, endDate, rules } = req.body;
 
@@ -48,14 +48,14 @@ router.post('/', protect, organizer, blockNewTournaments, async (req, res, next)
     }
 });
 
-// @desc    Get tournament by ID
-// @route   GET /api/tournaments/:id
-// @access  Public
+
+
+
 router.get('/:id', async (req, res, next) => {
     try {
         const tournament = await Tournament.findById(req.params.id)
             .populate('organizer', 'username email')
-            .populate('game') // Populate Game details
+            .populate('game') 
             .populate({
                 path: 'matches',
                 populate: { path: 'participants winner' }
@@ -72,9 +72,9 @@ router.get('/:id', async (req, res, next) => {
 });
 
 
-// @desc    Register for a tournament
-// @route   POST /api/tournaments/:id/register
-// @access  Private (Player)
+
+
+
 router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res, next) => {
     try {
         const tournament = await Tournament.findById(req.params.id);
@@ -103,7 +103,7 @@ router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res
             return res.status(400).json({ message: 'Tournament is full' });
         }
 
-        // Deduct entry fee via escrow service
+        
         try {
             await deductTournamentEntryFee(req.user._id, tournament._id);
         } catch (feeError) {
@@ -119,9 +119,9 @@ router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res
     }
 });
 
-// @desc    Start unique tournament (Generate Matches)
-// @route   POST /api/tournaments/:id/start
-// @access  Organizer/Admin
+
+
+
 const { generateMatches } = require('../services/matchmakingService');
 
 router.post('/:id/start', protect, organizer, async (req, res, next) => {

@@ -11,7 +11,7 @@ const CreateTournament = () => {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
-        game: '', // ObjectId
+        game: '', 
         matchFormat: '',
         format: 'single-elimination',
         startDate: '',
@@ -26,7 +26,7 @@ const CreateTournament = () => {
                 const data = await res.json();
                 setGames(data);
                 if (data.length > 0) {
-                    // pre-select first game ? No, force user choice or not.
+                    
                 }
             } catch (err) {
                 console.error('Failed to load games', err);
@@ -48,7 +48,7 @@ const CreateTournament = () => {
         setFormData({
             ...formData,
             game: gameId,
-            matchFormat: game?.supportedFormats[0] || '' // Default to first format
+            matchFormat: game?.supportedFormats[0] || '' 
         });
     };
 

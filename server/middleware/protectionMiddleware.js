@@ -1,17 +1,17 @@
 const { getSystemState } = require('../services/systemStateService');
 
 const globalMaintenanceCheck = async (req, res, next) => {
-    // Intercept mutation operations
+    
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
         const { state, reason } = await getSystemState();
 
-        // Let admins override this so they can toggle chaos OFF, fix system, login, etc
+        
         if (req.user && req.user.role === 'admin') {
             next();
             return;
         }
 
-        // Allow user login so people aren't entirely logged out during critical phase
+        
         if (req.path.includes('/login')) {
             next();
             return;

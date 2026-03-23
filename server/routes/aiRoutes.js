@@ -3,9 +3,9 @@ const router = express.Router();
 const AIPerformance = require('../models/AIPerformance');
 const { protect, admin } = require('../middleware/authMiddleware');
 
-// @desc    Get AI metrics over the last 100 matches
-// @route   GET /api/v1/ai/metrics
-// @access  Private/Admin
+
+
+
 router.get('/metrics', protect, admin, async (req, res, next) => {
     try {
         const historyLimit = 100;

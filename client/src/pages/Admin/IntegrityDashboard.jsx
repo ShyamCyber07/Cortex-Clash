@@ -40,7 +40,7 @@ const IntegrityDashboard = () => {
                 body: JSON.stringify({ status })
             });
             if (res.ok) {
-                fetchData(); // Refresh
+                fetchData(); 
             }
         } catch (err) {
             console.error(err);
@@ -86,7 +86,7 @@ const IntegrityDashboard = () => {
                 </button>
             </div>
 
-            {/* Summary Grid */}
+            {}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                 {summaryItems.map((item, id) => (
                     <motion.div
@@ -107,7 +107,7 @@ const IntegrityDashboard = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-                {/* Suspicion Trend (Mock data for visuals) */}
+                {}
                 <div className="lg:col-span-2 glass-card p-6">
                     <h3 className="text-lg font-bold text-white mb-6">Suspicion Distribution</h3>
                     <div className="h-64">
@@ -140,7 +140,7 @@ const IntegrityDashboard = () => {
                     </div>
                 </div>
 
-                {/* Top Suspected */}
+                {}
                 <div className="glass-card p-6 overflow-hidden">
                     <h3 className="text-lg font-bold text-white mb-6">High Risk Players</h3>
                     <div className="space-y-4">
@@ -164,7 +164,7 @@ const IntegrityDashboard = () => {
                 </div>
             </div>
 
-            {/* Logs Table */}
+            {}
             <div className="glass-card overflow-hidden">
                 <div className="p-6 border-b border-slate-800 flex justify-between items-center">
                     <h3 className="text-lg font-bold text-white">Integrity Logs</h3>

@@ -3,9 +3,9 @@ const router = express.Router();
 const Team = require('../models/Team');
 const { protect } = require('../middleware/authMiddleware');
 
-// @desc    Create a new team
-// @route   POST /api/v1/teams/create
-// @access  Private (Logged-in User)
+
+
+
 router.post('/create', protect, async (req, res, next) => {
     try {
         const { name, maxMembers } = req.body;
@@ -25,9 +25,9 @@ router.post('/create', protect, async (req, res, next) => {
     }
 });
 
-// @desc    Join an existing team via invite code
-// @route   POST /api/v1/teams/join
-// @access  Private
+
+
+
 router.post('/join', protect, async (req, res, next) => {
     try {
         const { inviteCode } = req.body;
@@ -57,9 +57,9 @@ router.post('/join', protect, async (req, res, next) => {
     }
 });
 
-// @desc    Get the current user's team
-// @route   GET /api/v1/teams/my-team
-// @access  Private
+
+
+
 router.get('/my-team', protect, async (req, res, next) => {
     try {
         const team = await Team.findOne({ members: req.user._id })

@@ -10,7 +10,7 @@ const aiPerformanceSchema = new mongoose.Schema({
     confidenceDifference: { type: Number, required: true }
 }, { timestamps: true });
 
-// Index for getting last 100 matches quickly
+
 aiPerformanceSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('AIPerformance', aiPerformanceSchema);

@@ -18,7 +18,7 @@ const resetAdmin = async () => {
         if (admin) {
             console.log('Admin user found. Updating password...');
             admin.password = 'adminpassword123';
-            admin.role = 'admin'; // Ensure role is correct
+            admin.role = 'admin'; 
             await admin.save();
             console.log('Admin updated: password reset and role confirmed.');
         } else {

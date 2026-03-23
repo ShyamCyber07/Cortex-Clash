@@ -4,11 +4,11 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { TrendingUp, Award, Activity, Swords } from 'lucide-react';
 
 const PlayerAnalytics = () => {
-    const { id } = useParams(); // User ID
+    const { id } = useParams(); 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // If no ID passed, use current user
+    
     const targetId = id || JSON.parse(localStorage.getItem('user'))?._id;
 
     useEffect(() => {
@@ -34,7 +34,7 @@ const PlayerAnalytics = () => {
 
     return (
         <div className="space-y-8">
-            {/* Stats Grid */}
+            {}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="glass-card p-4">
                     <div className="flex items-center gap-3 mb-2">
@@ -66,7 +66,7 @@ const PlayerAnalytics = () => {
                 </div>
             </div>
 
-            {/* Elo Chart */}
+            {}
             <div className="glass-card p-6">
                 <h3 className="text-lg font-bold text-white mb-6">Elo Progression</h3>
                 <div className="h-[300px] w-full">
@@ -91,7 +91,7 @@ const PlayerAnalytics = () => {
                 </div>
             </div>
 
-            {/* Recent Matches */}
+            {}
             <div className="glass-card p-6">
                 <h3 className="text-lg font-bold text-white mb-4">Recent Performance</h3>
                 <div className="space-y-3">

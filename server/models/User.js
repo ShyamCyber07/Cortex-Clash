@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['player', 'organizer', 'admin'], default: 'player' },
     avatar: { type: String, default: '' },
     bio: { type: String, default: '' },
-    walletBalance: { type: Number, default: 0 }, // New Monetization Currency (e.g., 'CRX' Coins)
+    walletBalance: { type: Number, default: 0 }, 
     stats: {
         wins: { type: Number, default: 0 },
         losses: { type: Number, default: 0 },
@@ -20,19 +20,19 @@ const userSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now }
         }]
     },
-    // Game-specific stats: { [gameId]: { rankPoints, wins, losses, matchesPlayed, ... } }
+    
     gameStats: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
-    // Season-specific stats: { [seasonId]: { [gameId]: { rankPoints, wins, ... } } }
+    
     seasonStats: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
     matchHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Match' }],
-    // Rewards System
+    
     badges: [{
         name: String,
         description: String,
-        icon: String, // e.g., 'tournament_winner'
+        icon: String, 
         date: { type: Date, default: Date.now }
     }],
-    // Integrity System
+    
     integrity: {
         suspicionScore: { type: Number, default: 0, index: true },
         isFlagged: { type: Boolean, default: false },
@@ -46,7 +46,7 @@ const userSchema = new mongoose.Schema({
 
 userSchema.index({ 'integrity.suspicionScore': -1 });
 
-// Password hash middleware
+
 userSchema.pre('save', async function (next) {
     if (!this.isModified('password')) {
         next();

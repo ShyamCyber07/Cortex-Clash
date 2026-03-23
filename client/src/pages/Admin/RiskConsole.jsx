@@ -37,7 +37,7 @@ const RiskConsole = () => {
         };
 
         fetchRiskData();
-        const interval = setInterval(fetchRiskData, 30000); // Poll every 30s
+        const interval = setInterval(fetchRiskData, 30000); 
         return () => clearInterval(interval);
     }, []);
 
@@ -61,9 +61,9 @@ const RiskConsole = () => {
         return <div className="min-h-screen flex items-center justify-center text-red-400 font-display">Failed to load risk data</div>;
     }
 
-    // Alert threshold constants
+    
     const THRESHOLDS = {
-        suspicionScore: { yellow: 5, red: 15 }, // suspicious users 
+        suspicionScore: { yellow: 5, red: 15 }, 
         duplicateLedgers: { yellow: 2, red: 10 },
         failedPayouts: { yellow: 1, red: 5 },
         queueRetries: { yellow: 15, red: 50 },
@@ -105,7 +105,7 @@ const RiskConsole = () => {
                 </div>
             )}
 
-            {/* Top Level Risk Indicators */}
+            {}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`p-6 rounded-xl border ${getSeverityColor(riskData.duplicateLedgerAttempts, THRESHOLDS.duplicateLedgers)}`}>
                     <div className="flex items-center gap-3 mb-2">
@@ -145,7 +145,7 @@ const RiskConsole = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                {/* Economic Health */}
+                {}
                 <div className="bg-slate-900 rounded-xl border border-slate-700 p-6">
                     <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
                         <TrendingUp className="h-5 w-5 text-indigo-400" /> Economic Health
@@ -190,7 +190,7 @@ const RiskConsole = () => {
                     </div>
                 </div>
 
-                {/* System Degradation */}
+                {}
                 <div className="bg-slate-900 rounded-xl border border-slate-700 p-6">
                     <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
                         <Zap className="h-5 w-5 text-indigo-400" /> System Degradation Markers

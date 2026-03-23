@@ -9,7 +9,7 @@ router.get('/health', async (req, res, next) => {
         timestamp: Date.now()
     };
     try {
-        // Check DB connection
+        
         if (mongoose.connection.readyState === 1) {
             healthcheck.database = 'OK';
         } else {
