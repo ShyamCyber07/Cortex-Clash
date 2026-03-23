@@ -1,16 +1,16 @@
 const mongoose = require('mongoose');
 
 const matchSchema = new mongoose.Schema({
-    tournament: { type: mongoose.Schema.Types.ObjectId, ref: 'Tournament' },
+    tournamentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tournament' },
     round: { type: Number },
     teamA: { type: mongoose.Schema.Types.ObjectId, ref: 'Team' },
     teamB: { type: mongoose.Schema.Types.ObjectId, ref: 'Team' },
-    winner: { type: mongoose.Schema.Types.ObjectId, ref: 'Team' },
+    winner: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', required: false },
     score: { type: String }, 
     result: { type: mongoose.Schema.Types.Mixed }, 
     submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     verificationStatus: { type: String, enum: ['pending', 'verified', 'disputed'], default: 'pending' },
-    status: { type: String, enum: ['scheduled', 'completed'], default: 'scheduled' }, 
+    status: { type: String, enum: ['pending', 'completed'], default: 'pending' }, 
     replayLink: { type: String },
     prediction: { type: mongoose.Schema.Types.Mixed }, 
     mlPrediction: {

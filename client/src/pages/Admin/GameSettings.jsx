@@ -9,10 +9,6 @@ const GameSettings = () => {
     const [isCreating, setIsCreating] = useState(false);
     const [formData, setFormData] = useState({});
 
-    useEffect(() => {
-        loadGames();
-    }, []);
-
     const loadGames = async () => {
         try {
             const data = await adminService.getGames();
@@ -21,6 +17,10 @@ const GameSettings = () => {
             console.error(error);
         }
     };
+
+    useEffect(() => {
+        loadGames();
+    }, []);
 
     const handleEdit = (game) => {
         setEditingGame(game._id);

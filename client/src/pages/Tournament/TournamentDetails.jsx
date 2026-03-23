@@ -84,6 +84,35 @@ const TournamentDetails = () => {
         }
     };
 
+    const submitMatchResult = async (matchId) => {
+        const winnerId = window.prompt('Enter Winner Team ID (Must be Team A or Team B):');
+        if (!winnerId) return;
+
+        setActionLoading(true);
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/matches/${matchId}/result`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ winnerId })
+            });
+
+            if (response.ok) {
+                fetchTournament();
+            } else {
+                const data = await response.json();
+                alert(data.message || 'Error submitting result');
+            }
+        } catch (error) {
+            console.error('Error submitting result:', error);
+            alert('Error submitting result');
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
     if (loading) return <div className="text-center text-white pt-24">Loading details...</div>;
     if (!tournament) return <div className="text-center text-white pt-24">Tournament not found</div>;
 
@@ -188,7 +217,46 @@ const TournamentDetails = () => {
                         </div>
                     </div>
 
-                    {}
+                    {/* Matches Section */}
+                    {tournament.matches && tournament.matches.length > 0 && (
+                        <div className="mt-12 border-t border-slate-700 pt-8">
+                            <h3 className="text-2xl font-bold text-white mb-6">Generated Matches</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                                {tournament.matches.map(match => (
+                                    <div key={match._id} className="bg-slate-800/50 rounded-lg p-6 border border-slate-700">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <div className="text-lg font-bold text-white">
+                                                Team {match.teamA?.name || match.teamA || 'A'} vs Team {match.teamB?.name || match.teamB || 'B'}
+                                            </div>
+                                            <span className={`px-3 py-1 rounded-full text-xs font-bold ${match.status === 'completed' ? 'bg-emerald-900 text-emerald-300' : 'bg-amber-900 text-amber-300'}`}>
+                                                {match.status?.toUpperCase() || 'PENDING'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs text-gray-500 mb-4 whitespace-nowrap overflow-auto flex flex-col gap-1">
+                                           <span>Team A ID: {match.teamA?._id || match.teamA}</span>
+                                           <span>Team B ID: {match.teamB?._id || match.teamB}</span>
+                                        </div>
+
+                                        {match.status !== 'completed' && isOrganizer && (
+                                            <button
+                                                onClick={() => submitMatchResult(match._id)}
+                                                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-medium transition"
+                                            >
+                                                Submit Result
+                                            </button>
+                                        )}
+                                        {match.status === 'completed' && match.winner && (
+                                            <div className="w-full bg-slate-700/50 text-emerald-400 py-2 rounded font-medium text-center border border-slate-600">
+                                                Winner: {match.winner?.name || match.winner}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Bracket View */}
                     {(tournament.status === 'ongoing' || tournament.status === 'completed') && (
                         <div className="mt-12 border-t border-slate-700 pt-8">
                             <BracketView tournament={tournament} />

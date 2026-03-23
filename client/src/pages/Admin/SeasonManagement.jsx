@@ -10,10 +10,6 @@ const SeasonManagement = () => {
     const [formData, setFormData] = useState({});
     const [editingId, setEditingId] = useState(null);
 
-    useEffect(() => {
-        loadSeasons();
-    }, []);
-
     const loadSeasons = async () => {
         try {
             const data = await adminService.getSeasons();
@@ -24,6 +20,10 @@ const SeasonManagement = () => {
             setLoading(false);
         }
     };
+    
+    useEffect(() => {
+        loadSeasons();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();

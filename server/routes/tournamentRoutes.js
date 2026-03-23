@@ -122,20 +122,41 @@ router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res
 
 
 
-const { generateMatches } = require('../services/matchmakingService');
+const Match = require('../models/Match');
 
-router.post('/:id/start', protect, organizer, async (req, res, next) => {
+const generateMatches = async (tournament) => {
+    const teams = tournament.participants;
+    const generatedMatches = [];
+    
+    for (let i = 0; i < teams.length; i += 2) {
+        if (i + 1 < teams.length) {
+            const match = new Match({
+                tournamentId: tournament._id,
+                teamA: teams[i],
+                teamB: teams[i + 1],
+                round: 1,
+                status: 'pending'
+            });
+            await match.save();
+            generatedMatches.push(match);
+        }
+    }
+    
+    tournament.matches = generatedMatches.map(m => m._id);
+    await tournament.save();
+    return generatedMatches;
+};
+
+router.post('/:id/generate-matches', protect, organizer, async (req, res, next) => {
     try {
         const tournament = await Tournament.findById(req.params.id);
         if (!tournament) {
             return res.status(404).json({ message: 'Tournament not found' });
         }
-        if (tournament.participants.length < 4) {
-            return res.status(400).json({ message: 'Not enough teams to start tournament' });
-        }
-
-        const matches = await generateMatches(req.params.id);
-        res.status(200).json({ message: 'Tournament started', matches });
+        
+        const matches = await generateMatches(tournament);
+        
+        res.status(200).json({ message: 'Matches generated successfully', matches });
     } catch (err) {
         next(err);
     }

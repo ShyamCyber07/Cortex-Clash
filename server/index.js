@@ -145,7 +145,7 @@ app.use(`${apiPrefix}/analytics`, analyticsRoutes);
 app.use(`${apiPrefix}/integrity`, integrityRoutes);
 app.use(`${apiPrefix}/ai`, aiRoutes);
 app.use(`${apiPrefix}/system`, systemRoutes);
-app.use('/api/v1/teams', teamRoutes);
+app.use(`${apiPrefix}/teams`, teamRoutes);
 
 
 app.get('/', (req, res) => {

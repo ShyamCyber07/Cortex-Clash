@@ -37,7 +37,7 @@ class ErrorBoundary extends Component {
                             Return Home
                         </button>
 
-                        {process.env.NODE_ENV !== 'production' && this.state.error && (
+                        {import.meta.env.MODE !== 'production' && this.state.error && (
                             <div className="mt-8 text-left text-xs text-red-300 bg-red-950/50 p-4 rounded overflow-auto max-h-48">
                                 <p className="font-bold mb-1">{this.state.error.toString()}</p>
                                 <pre>{this.state.errorInfo.componentStack}</pre>

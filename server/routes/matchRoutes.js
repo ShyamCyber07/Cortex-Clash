@@ -136,7 +136,7 @@ const { validateMatchResult } = require('../services/matchValidationService');
 
 router.post('/:id/result', protect, async (req, res, next) => {
     try {
-        const { winnerTeamId } = req.body;
+        const { winnerId } = req.body;
 
         const match = await Match.findById(req.params.id);
         if (!match) {
@@ -146,12 +146,12 @@ router.post('/:id/result', protect, async (req, res, next) => {
         const teamAId = match.teamA ? match.teamA.toString() : null;
         const teamBId = match.teamB ? match.teamB.toString() : null;
 
-        if (winnerTeamId !== teamAId && winnerTeamId !== teamBId) {
-            return res.status(400).json({ message: 'winnerTeamId must belong to either teamA or teamB of this match' });
+        if (winnerId !== teamAId && winnerId !== teamBId) {
+            return res.status(400).json({ message: 'winner must be teamA or teamB' });
         }
 
         match.status = 'completed';
-        match.winner = winnerTeamId;
+        match.winner = winnerId;
 
         await match.save();
 
