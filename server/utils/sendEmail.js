@@ -3,25 +3,30 @@ const nodemailer = require('nodemailer');
 const sendEmail = async (options) => {
     // Create a transporter using Gmail
     const transporter = nodemailer.createTransport({
-        service: 'gmail',
+        service: "gmail",
         auth: {
-            user: process.env.SMTP_EMAIL || process.env.EMAIL_USERNAME,
-            pass: process.env.SMTP_PASSWORD || process.env.EMAIL_PASSWORD,
+            user: process.env.SMTP_EMAIL,
+            pass: process.env.SMTP_PASSWORD,
         },
     });
 
+    console.log("Sending email to:", options.email);
+
     // Define the email options
-    const message = {
-        from: `${process.env.FROM_NAME || 'Cortex Clash Admin'} <${process.env.FROM_EMAIL || process.env.SMTP_EMAIL || process.env.EMAIL_USERNAME}>`,
+    const mailOptions = {
+        from: `"Cortex Clash Admin" <${process.env.SMTP_EMAIL}>`,
         to: options.email,
         subject: options.subject,
         text: options.message,
     };
 
     // Send the email
-    const info = await transporter.sendMail(message);
-
-    console.log('Message sent: %s', info.messageId);
+    try {
+        await transporter.sendMail(mailOptions);
+        console.log("Email sent");
+    } catch (error) {
+        console.error("Email error:", error);
+    }
 };
 
 module.exports = sendEmail;

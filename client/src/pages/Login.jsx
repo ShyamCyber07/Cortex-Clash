@@ -123,7 +123,7 @@ const Login = () => {
                     
                     <button
                         type="button"
-                        onClick={() => window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/v1/auth/google`}
+                        onClick={() => window.location.href = 'http://localhost:5000/api/v1/auth/google'}
                         className="w-full bg-white text-gray-900 border border-gray-300 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-50 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform"
                     >
                         <svg className="w-5 h-5" viewBox="0 0 24 24">

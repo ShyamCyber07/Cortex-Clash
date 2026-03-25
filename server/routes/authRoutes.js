@@ -94,6 +94,7 @@ router.get(
     '/google/callback',
     passport.authenticate('google', { session: false, failureRedirect: '/#/login?error=true' }),
     (req, res) => {
+        console.log("Google callback hit");
         // Generate token
         const token = jwt.sign({ id: req.user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
         
