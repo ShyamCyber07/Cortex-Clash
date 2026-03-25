@@ -5,6 +5,8 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import TournamentList from './pages/Tournament/TournamentList';
 import CreateTournament from './pages/Tournament/CreateTournament';
 import TournamentDetails from './pages/Tournament/TournamentDetails';
@@ -16,6 +18,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { SocketProvider } from './context/SocketContext';
 import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import AIChatbot from './components/AIChatbot';
 
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const UserManagement = lazy(() => import('./pages/Admin/UserManagement'));
@@ -38,6 +41,8 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<Signup />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password/:token" element={<ResetPassword />} />
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                     <Route path="/admin" element={<AdminDashboard />} />
@@ -61,6 +66,8 @@ function App() {
                   <Route path="/debug" element={<Debug />} />
                 </Routes>
               </Suspense>
+              
+              <AIChatbot />
             </div>
           </Router>
         </AuthProvider>

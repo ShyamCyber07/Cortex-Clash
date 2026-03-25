@@ -12,6 +12,9 @@ const hpp = require('hpp');
 const { RedisStore } = require('rate-limit-redis');
 const { logger, requestLogger } = require('./utils/logger');
 const mongoose = require('mongoose');
+const passport = require('passport');
+
+require('./config/passport');
 
 
 const connectDB = require('./config/db');
@@ -33,6 +36,8 @@ const healthRoutes = require('./routes/healthRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const systemRoutes = require('./routes/systemRoutes');
 const teamRoutes = require('./routes/teamRoutes');
+const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -46,15 +51,15 @@ app.use(helmet());
 
 const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : "";
 const allowedOrigins = [
-    "http://localhost:5173",            
-    "https://shyamcyber07.github.io",   
-    clientUrl                           
+    "http://localhost:5173",
+    "https://shyamcyber07.github.io",
+    clientUrl
 ].filter(Boolean);
 
 app.use(
     cors({
         origin: function (origin, callback) {
-            
+
             if (!origin) return callback(null, true);
 
             if (allowedOrigins.includes(origin)) {
@@ -73,10 +78,11 @@ app.use(
 
 app.use(requestLogger);
 app.use(express.json({ limit: '10kb' }));
+app.use(passport.initialize());
 
 
 app.use((req, res, next) => {
-    
+
     if (mongoose.connection.readyState !== 1 && mongoose.connection.readyState !== 2) {
         return res.status(503).json({ message: 'Service Unavailable: Database offline' });
     }
@@ -103,8 +109,8 @@ redisClient.on('error', (err) => logger.warn('[REDIS LIMITER ERROR] Non-fatal fa
 redisClient.connect().catch(err => logger.error('[REDIS LIMITER] Initial bind failed: ' + err.message));
 
 const limiter = rateLimit({
-    windowMs: 10 * 60 * 1000, 
-    max: 100, 
+    windowMs: 10 * 60 * 1000,
+    max: 100,
     standardHeaders: true,
     legacyHeaders: false,
     store: new RedisStore({
@@ -114,8 +120,8 @@ const limiter = rateLimit({
 app.use('/api', limiter);
 
 const authLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000, 
-    max: 10, 
+    windowMs: 60 * 60 * 1000,
+    max: 10,
     message: 'Too many attempts from this IP, please try again after an hour',
     store: new RedisStore({
         sendCommand: (...args) => redisClient.sendCommand(args),
@@ -145,6 +151,8 @@ app.use(`${apiPrefix}/analytics`, analyticsRoutes);
 app.use(`${apiPrefix}/integrity`, integrityRoutes);
 app.use(`${apiPrefix}/ai`, aiRoutes);
 app.use(`${apiPrefix}/system`, systemRoutes);
+app.use(`${apiPrefix}/auth`, authRoutes);
+app.use(`${apiPrefix}/admin`, adminRoutes);
 app.use('/api/v1/teams', teamRoutes);
 
 
@@ -184,7 +192,7 @@ process.on('uncaughtException', (err) => {
 
 connectDB()
     .then(async () => {
-        
+
         try {
             await seedAdmin();
         } catch (error) {
@@ -197,16 +205,16 @@ connectDB()
             logger.info(`Allowed Origins: ${allowedOrigins.join(', ')}`);
         });
 
-        
+
         seasonQueue.add('check-seasons', {}, {
             repeat: {
-                pattern: '0 * * * *' 
+                pattern: '0 * * * *'
             }
         });
 
-        
-        server.keepAliveTimeout = 120000; 
-        server.headersTimeout = 120000; 
+
+        server.keepAliveTimeout = 120000;
+        server.headersTimeout = 120000;
     })
     .catch((err) => {
         console.error("FATAL: Failed to connect to Database. Server startup aborted.");

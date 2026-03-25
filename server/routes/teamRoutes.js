@@ -76,3 +76,37 @@ router.get('/my-team', protect, async (req, res, next) => {
 });
 
 module.exports = router;
+
+// POST /api/v1/teams/remove-member
+router.post('/remove-member', protect, async (req, res, next) => {
+    try {
+        const { memberId } = req.body;
+        if (!memberId) {
+            return res.status(400).json({ message: 'Member ID is required' });
+        }
+
+        // Find the team where current user is captain
+        const team = await Team.findOne({ captain: req.user._id });
+
+        if (!team) {
+            return res.status(403).json({ message: 'Only team captains can remove members' });
+        }
+
+        if (memberId.toString() === req.user._id.toString()) {
+            return res.status(400).json({ message: 'Cannot remove yourself using this feature' });
+        }
+
+        const memberIndex = team.members.findIndex(m => m.toString() === memberId.toString());
+        
+        if (memberIndex === -1) {
+            return res.status(404).json({ message: 'Member not found in team' });
+        }
+
+        team.members.splice(memberIndex, 1);
+        await team.save();
+
+        res.status(200).json({ message: 'Member removed successfully', team });
+    } catch (err) {
+        next(err);
+    }
+});

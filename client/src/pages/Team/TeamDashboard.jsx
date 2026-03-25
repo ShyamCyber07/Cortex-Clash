@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Users, Shield, UserPlus, Copy, LogIn } from 'lucide-react';
+import { Users, Shield, UserPlus, Copy, LogIn, UserMinus } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
 
 const TeamDashboard = () => {
     const [team, setTeam] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [view, setView] = useState('none'); 
+    const { user } = useAuth();
 
     const [createData, setCreateData] = useState({ name: '', maxMembers: 4 });
     const [joinData, setJoinData] = useState({ inviteCode: '' });
@@ -98,6 +100,30 @@ const TeamDashboard = () => {
         if (team?.inviteCode) {
             navigator.clipboard.writeText(team.inviteCode);
             alert('Invite code copied to clipboard!');
+        }
+    };
+
+    const handleRemoveMember = async (memberId) => {
+        if (!window.confirm("Are you sure you want to remove this member?")) return;
+        
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/remove-member`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ memberId })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                fetchTeam();
+            } else {
+                setError(data.message || 'Failed to remove member');
+            }
+        } catch (err) {
+            setError('Server error');
         }
     };
 
@@ -242,6 +268,15 @@ const TeamDashboard = () => {
                                                 <span className="text-xs text-indigo-400 font-medium uppercase tracking-wider">Captain</span>
                                             )}
                                         </div>
+                                        {user && user._id === team.captain?._id && member._id !== team.captain?._id && (
+                                            <button 
+                                                onClick={() => handleRemoveMember(member._id)}
+                                                className="ml-auto p-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg transition-colors"
+                                                title="Remove Member"
+                                            >
+                                                <UserMinus className="h-4 w-4" />
+                                            </button>
+                                        )}
                                     </div>
                                 ))}
                             </div>

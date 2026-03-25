@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, MoreVertical, Shield, Ban, CheckCircle } from 'lucide-react';
+import { Search, Filter, MoreVertical, Shield, Ban, CheckCircle, Trash2 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import Table from '../../components/Admin/Table';
 
@@ -53,6 +53,27 @@ const UserManagement = () => {
         } catch (error) {
             alert('Failed to update role');
             setUsers(originalUsers); 
+        }
+    };
+
+    const handleDeleteUser = async (userId) => {
+        if (!window.confirm("Are you sure you want to permanently delete this user?")) return;
+        
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/admin/users/${userId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            
+            if (response.ok) {
+                setUsers(users.filter(u => u._id !== userId));
+                setFilteredUsers(filteredUsers.filter(u => u._id !== userId));
+            } else {
+                const data = await response.json();
+                alert(data.message || 'Failed to delete user');
+            }
+        } catch (err) {
+            alert('Server error');
         }
     };
 
@@ -153,9 +174,12 @@ const UserManagement = () => {
                                     <MoreVertical className="h-4 w-4" />
                                 </button>
                             )}
-                            {}
-                            <button className="p-2 hover:bg-slate-700 rounded-lg text-red-500" title="Ban User">
+                            {/* Commented out Ban
+                            <button className="p-2 hover:bg-slate-700 rounded-lg text-red-300" title="Ban User">
                                 <Ban className="h-4 w-4" />
+                            </button> */}
+                            <button onClick={() => handleDeleteUser(user._id)} className="p-2 hover:bg-slate-700 rounded-lg text-red-500" title="Delete User">
+                                <Trash2 className="h-4 w-4" />
                             </button>
                         </div>
                     )}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Calendar, Users, Trophy, ArrowRight } from 'lucide-react';
+import { Calendar, Users, Trophy, ArrowRight, Trash2 } from 'lucide-react';
 
 const TournamentList = () => {
     const [tournaments, setTournaments] = useState([]);
@@ -25,6 +25,29 @@ const TournamentList = () => {
 
     const user = JSON.parse(localStorage.getItem('user'));
     const isOrganizer = user && (user.role === 'organizer' || user.role === 'admin');
+    const isAdmin = user && user.role === 'admin';
+
+    const handleDeleteTournament = async (e, tournamentId) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!window.confirm("Are you sure you want to permanently delete this tournament?")) return;
+        
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/admin/tournaments/${tournamentId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            
+            if (response.ok) {
+                setTournaments(tournaments.filter(t => t._id !== tournamentId));
+            } else {
+                const data = await response.json();
+                alert(data.message || 'Failed to delete tournament');
+            }
+        } catch (err) {
+            alert('Server error');
+        }
+    };
 
     if (loading) return <div className="text-center text-white pt-24">Loading Tournaments...</div>;
 
@@ -56,11 +79,23 @@ const TournamentList = () => {
                                     tournament.status === 'ongoing' ? 'bg-amber-500/20 text-amber-400' : 'bg-gray-700 text-gray-400'}`}>
                                 {tournament.status}
                             </span>
-                            {tournament.game?.icon ? (
-                                <img src={tournament.game.icon} alt={tournament.game.name} className="w-6 h-6 rounded-md" title={tournament.game.name} />
-                            ) : (
-                                <Trophy className="h-5 w-5 text-indigo-400" />
-                            )}
+                            
+                            <div className="flex gap-2">
+                                {isAdmin && (
+                                    <button 
+                                        onClick={(e) => handleDeleteTournament(e, tournament._id)} 
+                                        className="p-1 rounded bg-red-500/10 hover:bg-red-500/30 text-red-500 transition-colors"
+                                        title="Delete Tournament"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                )}
+                                {tournament.game?.icon ? (
+                                    <img src={tournament.game.icon} alt={tournament.game.name} className="w-6 h-6 rounded-md" title={tournament.game.name} />
+                                ) : (
+                                    <Trophy className="h-5 w-5 text-indigo-400" />
+                                )}
+                            </div>
                         </div>
 
                         <h3 className="text-xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">{tournament.name}</h3>
