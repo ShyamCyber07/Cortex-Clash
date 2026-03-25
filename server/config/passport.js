@@ -3,12 +3,15 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
 const crypto = require('crypto');
 
+console.log("Google Callback URL:", process.env.GOOGLE_CALLBACK_URL);
+console.log("Google Client ID:", process.env.GOOGLE_CLIENT_ID ? "Loaded" : "Missing");
+
 passport.use(
     new GoogleStrategy(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: "/api/v1/auth/google/callback",
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || "http://localhost:5000/api/v1/auth/google/callback",
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
