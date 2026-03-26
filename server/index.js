@@ -77,9 +77,9 @@ app.use(
 
 
 app.use(requestLogger);
-app.use(express.json({ limit: '10kb' }));
-// Game routes need larger limit for base64 icon uploads
-app.use(`/api/v1/games`, express.json({ limit: '5mb' }));
+// Use 5mb limit globally to support base64 icon uploads in game settings
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ limit: '5mb', extended: true }));
 app.use(passport.initialize());
 
 

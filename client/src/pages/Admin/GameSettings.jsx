@@ -3,32 +3,48 @@ import { Plus, Edit2, Trash2, Upload, ImageIcon } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import Table from '../../components/Admin/Table';
 
-// Upload image to Cloudinary unsigned upload preset
+// Compress and convert image to base64 (max 400px, quality 0.7) — keeps payload small
+const compressImageToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+            const MAX = 400;
+            const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+            const canvas = document.createElement('canvas');
+            canvas.width  = Math.round(img.width  * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(objectUrl);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        img.onerror = reject;
+        img.src = objectUrl;
+    });
+};
+
+// Upload image — tries Cloudinary first, falls back to compressed base64
 const uploadImageToCloudinary = async (file) => {
     const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
     const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
-    if (!CLOUD_NAME || !UPLOAD_PRESET) {
-        // Fallback: convert to base64 data URL if Cloudinary not configured
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
+    if (CLOUD_NAME && UPLOAD_PRESET) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', UPLOAD_PRESET);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+            method: 'POST',
+            body: formData,
         });
+        if (res.ok) {
+            const data = await res.json();
+            return data.secure_url;
+        }
     }
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', UPLOAD_PRESET);
-
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-        method: 'POST',
-        body: formData,
-    });
-    if (!res.ok) throw new Error('Image upload failed');
-    const data = await res.json();
-    return data.secure_url;
+    // Fallback: compress to base64
+    return compressImageToBase64(file);
 };
 
 const GameSettings = () => {
