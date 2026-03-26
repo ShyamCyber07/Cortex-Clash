@@ -18,6 +18,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { SocketProvider } from './context/SocketContext';
 import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import AuthCallback from './pages/AuthCallback';
 import AIChatbot from './components/AIChatbot';
 
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
@@ -41,6 +42,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<Signup />} />
+                  <Route path="/auth/callback" element={<AuthCallback />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password/:token" element={<ResetPassword />} />
                   <Route path="/dashboard" element={<Dashboard />} />

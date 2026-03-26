@@ -17,19 +17,12 @@ const Login = () => {
   const { login } = useAuth();
   const [searchParams] = useSearchParams();
 
+  // Show error if Google auth failed
   useEffect(() => {
-    const token = searchParams.get('token');
-    const userStr = searchParams.get('user');
-    if (token && userStr) {
-      try {
-        const userData = JSON.parse(decodeURIComponent(userStr));
-        login(userData, token);
-        navigate('/dashboard');
-      } catch (e) {
-        console.error('Failed to parse user data from Google login', e);
-      }
+    if (searchParams.get('error') === 'google') {
+      setError('Google sign-in failed. Please try again.');
     }
-  }, [searchParams, login, navigate]);
+  }, [searchParams]);
 
   const handleLogin = async (e) => {
     e.preventDefault();

@@ -164,22 +164,23 @@ router.get(
 // GET /api/v1/auth/google/callback
 router.get(
     '/google/callback',
-    passport.authenticate('google', { session: false, failureRedirect: '/#/login?error=true' }),
+    passport.authenticate('google', { session: false, failureRedirect: `${process.env.FRONTEND_URL}/#/login?error=google` }),
     (req, res) => {
-        console.log("Google callback hit");
-        // Generate token
+        console.log("Google callback hit for user:", req.user?.email);
+
         const token = jwt.sign({ id: req.user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
-        
-        const userData = {
+
+        const userData = encodeURIComponent(JSON.stringify({
             _id: req.user._id,
             username: req.user.username,
             email: req.user.email,
             role: req.user.role,
             stats: req.user.stats,
             avatar: req.user.avatar
-        };
+        }));
 
-        res.redirect(`${process.env.FRONTEND_URL}/dashboard?token=${token}`);
+        // HashRouter requires /#/ prefix — pass both token and user data as query params
+        res.redirect(`${process.env.FRONTEND_URL}/#/auth/callback?token=${token}&user=${userData}`);
     }
 );
 
