@@ -5,23 +5,24 @@ import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [visible, setVisible] = useState(true);
+    const [hidden, setHidden] = useState(false);
     const lastScrollY = useRef(0);
+    const menuRef = useRef(null);
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Auto-hide on scroll down, show on scroll up
+    // Auto-hide on scroll down, reveal on scroll up
     useEffect(() => {
         const handleScroll = () => {
             const currentY = window.scrollY;
-            if (currentY < 10) {
-                setVisible(true);
-            } else if (currentY > lastScrollY.current + 5) {
-                setVisible(false);
+            if (currentY < 60) {
+                setHidden(false);
+            } else if (currentY > lastScrollY.current + 8) {
+                setHidden(true);
                 setIsOpen(false);
-            } else if (currentY < lastScrollY.current - 5) {
-                setVisible(true);
+            } else if (currentY < lastScrollY.current - 8) {
+                setHidden(false);
             }
             lastScrollY.current = currentY;
         };
@@ -34,6 +35,22 @@ const Navbar = () => {
         setIsOpen(false);
     }, [location.pathname]);
 
+    // Close mobile menu when tapping outside
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleClickOutside = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setIsOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('touchstart', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('touchstart', handleClickOutside);
+        };
+    }, [isOpen]);
+
     const handleLogout = () => {
         logout();
         navigate('/login');
@@ -41,8 +58,12 @@ const Navbar = () => {
 
     return (
         <nav
-            className="fixed w-full z-50 glass-nav transition-transform duration-300"
-            style={{ transform: visible ? 'translateY(0)' : 'translateY(-100%)' }}
+            ref={menuRef}
+            className="fixed w-full z-50 glass-nav"
+            style={{
+                transform: hidden ? 'translateY(-100%)' : 'translateY(0)',
+                transition: 'transform 0.3s ease',
+            }}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-20">
