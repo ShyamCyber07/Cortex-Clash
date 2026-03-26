@@ -215,6 +215,14 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
         io.to(`match_${match._id}`).emit('match_update', match);
         io.emit('tournament_update', { tournamentId: match.tournament, matchId: match._id });
 
+        // Notify each participant their stats changed
+        const updatedMatch = await Match.findById(match._id).populate('participants', '_id');
+        if (updatedMatch?.participants) {
+            for (const p of updatedMatch.participants) {
+                io.emit('user_stats_update', { userId: p._id.toString() });
+            }
+        }
+
         res.json(match);
     } catch (err) {
         console.error(`[MATCH] Error in confirmation: ${err.message}`);

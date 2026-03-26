@@ -3,6 +3,13 @@ const router = express.Router();
 const Team = require('../models/Team');
 const { protect } = require('../middleware/authMiddleware');
 
+const emitTeamUpdate = (teamId) => {
+    try {
+        const io = require('../socket').getIO();
+        io.emit('team_update', { teamId: teamId?.toString() });
+    } catch (_) {}
+};
+
 
 
 
@@ -18,7 +25,7 @@ router.post('/create', protect, async (req, res, next) => {
         });
 
         const createdTeam = await team.save();
-
+        emitTeamUpdate(createdTeam._id);
         res.status(201).json(createdTeam);
     } catch (err) {
         next(err);
@@ -50,7 +57,7 @@ router.post('/join', protect, async (req, res, next) => {
 
         team.members.push(req.user._id);
         await team.save();
-
+        emitTeamUpdate(team._id);
         res.status(200).json({ message: 'Successfully joined team', team });
     } catch (err) {
         next(err);
@@ -104,7 +111,7 @@ router.post('/remove-member', protect, async (req, res, next) => {
 
         team.members.splice(memberIndex, 1);
         await team.save();
-
+        emitTeamUpdate(team._id);
         res.status(200).json({ message: 'Member removed successfully', team });
     } catch (err) {
         next(err);
