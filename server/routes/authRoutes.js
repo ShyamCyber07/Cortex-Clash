@@ -9,43 +9,39 @@ const jwt = require('jsonwebtoken');
 // POST /api/v1/auth/forgot-password
 router.post("/forgot-password", async (req, res, next) => {
   try {
-    console.log("FORGOT PASSWORD ROUTE HIT");
-    console.log("Request email:", req.body.email);
+    console.log("=== FORGOT PASSWORD HIT ===");
 
     const user = await User.findOne({ email: req.body.email });
+    console.log("User:", user);
 
     if (!user) {
       console.log("User not found");
       return res.status(404).json({ message: "User not found" });
     }
 
-    console.log("User found:", user.email);
-
     const resetToken = user.getResetPasswordToken();
     await user.save({ validateBeforeSave: false });
 
-    console.log("Reset token generated:", resetToken);
+    console.log("Token:", resetToken);
 
     const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
     console.log("Reset URL:", resetUrl);
 
-    const message = `Reset your password: ${resetUrl}`;
-
-    console.log("Before sending email");
+    console.log("Calling sendEmail...");
 
     await sendEmail({
       email: user.email,
       subject: "Password Reset",
-      message,
+      message: `Reset link: ${resetUrl}`,
     });
 
-    console.log("After sending email");
+    console.log("Email function DONE");
 
     res.status(200).json({ message: "Email sent successfully" });
 
-  } catch (error) {
-    console.error("FORGOT PASSWORD ERROR:", error);
-    next(error);
+  } catch (err) {
+    console.error("ERROR IN FORGOT PASSWORD:", err);
+    next(err);
   }
 });
 
