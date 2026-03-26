@@ -1,4 +1,6 @@
+import React from 'react';
 import styled, { keyframes } from 'styled-components';
+import { Lock, Eye, EyeOff } from 'lucide-react';
 
 const spin = keyframes`
   100% { transform: rotate(360deg); }
@@ -231,6 +233,34 @@ export const ErrorBox = styled.div`
   font-size: 13px;
   text-align: center;
 `;
+
+// Reusable password input with show/hide toggle
+export const PasswordInput = ({ value, onChange, placeholder = '••••••••', name, required }) => {
+  const [show, setShow] = React.useState(false);
+  return (
+    <InputWrapper>
+      <Lock style={{ position: 'absolute', left: '12px', color: '#64748b', width: '18px', height: '18px', pointerEvents: 'none' }} />
+      <Input
+        name={name}
+        type={show ? 'text' : 'password'}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        required={required}
+        style={{ paddingRight: '40px' }}
+      />
+      <button
+        type="button"
+        onClick={() => setShow(s => !s)}
+        style={{ position: 'absolute', right: '12px', background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', padding: 0 }}
+        tabIndex={-1}
+        aria-label={show ? 'Hide password' : 'Show password'}
+      >
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </InputWrapper>
+  );
+};
 
 export const GoogleIcon = () => (
   <svg viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid">

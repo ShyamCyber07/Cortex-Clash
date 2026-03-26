@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   AuthWrapper, Container, Box, Form, Title, Subtitle,
   FieldLabel, InputWrapper, Input, PrimaryButton,
-  Divider, GoogleButton, Footer, ErrorBox, GoogleIcon
+  Divider, GoogleButton, Footer, ErrorBox, GoogleIcon, PasswordInput
 } from '../components/AuthForm';
 
 const Signup = () => {
@@ -112,17 +112,12 @@ const Signup = () => {
 
               <div>
                 <FieldLabel>Password</FieldLabel>
-                <InputWrapper>
-                  <Lock />
-                  <Input
-                    name="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </InputWrapper>
+                <PasswordInput
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
               </div>
 
               <div>
