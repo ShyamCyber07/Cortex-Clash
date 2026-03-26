@@ -162,6 +162,14 @@ const Signup = () => {
                     </button>
                 </form>
 
+                <button
+                    type="button"
+                    onClick={() => window.location.href = "https://cortex-clash.onrender.com/api/v1/auth/google"}
+                    className="w-full bg-white text-black py-2 rounded-lg mt-3"
+                >
+                    Sign up with Google
+                </button>
+
                 <div className="mt-6 text-center text-sm text-gray-400">
                     Already have an account? <Link to="/login" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">Log In</Link>
                 </div>
