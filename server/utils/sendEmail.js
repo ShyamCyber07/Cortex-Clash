@@ -1,24 +1,27 @@
-const { Resend } = require("resend");
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+const nodemailer = require("nodemailer");
 
 const sendEmail = async (options) => {
-  try {
-    console.log("Sending email via Resend to:", options.email);
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.SMTP_EMAIL,
+      pass: process.env.SMTP_PASSWORD, // Gmail App Password
+    },
+  });
 
-    await resend.emails.send({
-      from: "onboarding@resend.dev",
-      to: options.email,
-      subject: options.subject,
-      text: options.message,
-    });
+  const mailOptions = {
+    from: `"CortexClash" <${process.env.SMTP_EMAIL}>`,
+    to: options.email,
+    subject: options.subject,
+    text: options.message,
+    html: options.html || `<p>${options.message}</p>`,
+  };
 
-    console.log("Email sent successfully (Resend)");
+  console.log("Sending email via Gmail SMTP to:", options.email);
 
-  } catch (error) {
-    console.error("Resend Email Error:", error);
-    throw error;
-  }
+  const info = await transporter.sendMail(mailOptions);
+
+  console.log("Email sent:", info.messageId);
 };
 
 module.exports = sendEmail;

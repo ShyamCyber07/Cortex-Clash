@@ -15,8 +15,9 @@ router.post("/forgot-password", async (req, res, next) => {
     console.log("User:", user);
 
     if (!user) {
-      console.log("User not found");
-      return res.status(404).json({ message: "User not found" });
+      console.log("User not found, returning generic response");
+      // Don't reveal whether email exists
+      return res.status(200).json({ message: "Password reset link sent to your email." });
     }
 
     const resetToken = user.getResetPasswordToken();
@@ -24,23 +25,45 @@ router.post("/forgot-password", async (req, res, next) => {
 
     console.log("Token:", resetToken);
 
-    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+    // App uses HashRouter so the URL must include /#/
+    const resetUrl = `${process.env.CLIENT_URL}/#/reset-password/${resetToken}`;
     console.log("Reset URL:", resetUrl);
 
     console.log("Calling sendEmail...");
 
     await sendEmail({
       email: user.email,
-      subject: "Password Reset",
-      message: `Reset link: ${resetUrl}`,
+      subject: "CortexClash — Password Reset Request",
+      message: `You requested a password reset. Visit this link to reset your password (expires in 10 minutes):\n\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+      html: `
+        <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#0f172a;color:#f8fafc;padding:32px;border-radius:12px;">
+          <h2 style="color:#818cf8;margin-bottom:8px;">CortexClash</h2>
+          <h3 style="margin-bottom:16px;">Password Reset Request</h3>
+          <p style="color:#94a3b8;margin-bottom:24px;">Click the button below to reset your password. This link expires in <strong>10 minutes</strong>.</p>
+          <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(to right,#6366f1,#8b5cf6);color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;margin-bottom:24px;">Reset Password</a>
+          <p style="color:#64748b;font-size:13px;">Or copy this link:<br/><a href="${resetUrl}" style="color:#818cf8;">${resetUrl}</a></p>
+          <p style="color:#475569;font-size:12px;margin-top:24px;">If you didn't request this, you can safely ignore this email.</p>
+        </div>
+      `,
     });
 
     console.log("Email function DONE");
 
-    res.status(200).json({ message: "Email sent successfully" });
+    res.status(200).json({ message: "Password reset link sent to your email." });
 
   } catch (err) {
     console.error("ERROR IN FORGOT PASSWORD:", err);
+    // Clear the token if email failed so user can retry
+    if (err.message && err.message.includes('email')) {
+      try {
+        const failedUser = await User.findOne({ email: req.body.email });
+        if (failedUser) {
+          failedUser.resetPasswordToken = undefined;
+          failedUser.resetPasswordExpire = undefined;
+          await failedUser.save({ validateBeforeSave: false });
+        }
+      } catch (_) {}
+    }
     next(err);
   }
 });
