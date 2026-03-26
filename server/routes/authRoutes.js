@@ -6,7 +6,62 @@ const sendEmail = require('../utils/sendEmail');
 const passport = require('passport');
 const jwt = require('jsonwebtoken');
 
-// POST /api/v1/auth/forgot-password
+// POST /api/v1/auth/verify-email — Step 1: check email exists
+router.post('/verify-email', async (req, res, next) => {
+    try {
+        const user = await User.findOne({ email: req.body.email?.toLowerCase() });
+        if (!user) return res.status(404).json({ message: 'No account found with that email' });
+        res.status(200).json({ message: 'Email verified' });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// POST /api/v1/auth/verify-identity — Step 2: verify security answers, return reset token
+router.post('/verify-identity', async (req, res, next) => {
+    try {
+        const { email, username, month, wins } = req.body;
+
+        const user = await User.findOne({ email: email?.toLowerCase() });
+        if (!user) return res.status(404).json({ message: 'Account not found' });
+
+        const errors = [];
+
+        // Check username (case-insensitive)
+        if (user.username.toLowerCase() !== username?.toLowerCase()?.trim()) {
+            errors.push('username');
+        }
+
+        // Check account creation month
+        const createdMonth = new Date(user.createdAt)
+            .toLocaleString('en-US', { month: 'long' })
+            .toLowerCase();
+        if (createdMonth !== month?.toLowerCase()?.trim()) {
+            errors.push('month');
+        }
+
+        // Check wins — allow ±2 tolerance
+        const userWins = user.stats?.wins ?? 0;
+        const submittedWins = parseInt(wins) || 0;
+        if (Math.abs(userWins - submittedWins) > 2) {
+            errors.push('wins');
+        }
+
+        if (errors.length > 0) {
+            return res.status(400).json({ message: 'One or more answers are incorrect. Please try again.' });
+        }
+
+        // All correct — issue a short-lived reset token
+        const resetToken = user.getResetPasswordToken();
+        await user.save({ validateBeforeSave: false });
+
+        res.status(200).json({ resetToken });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// POST /api/v1/auth/forgot-password (kept for backwards compat, now unused by frontend)
 router.post("/forgot-password", async (req, res, next) => {
   try {
     console.log("=== FORGOT PASSWORD HIT ===");
