@@ -34,6 +34,7 @@
     "rate-limit-redis": "^4.3.1",
     "redis": "^5.11.0",
     "redlock": "^5.0.0-beta.2",
+    "resend": "^6.9.4",
     "socket.io": "^4.8.3",
     "uuid": "^13.0.0",
     "winston": "^3.19.0",
