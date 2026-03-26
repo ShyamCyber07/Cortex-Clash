@@ -82,8 +82,9 @@ app.use(passport.initialize());
 
 
 app.use((req, res, next) => {
-
-    if (mongoose.connection.readyState !== 1 && mongoose.connection.readyState !== 2) {
+    const state = mongoose.connection.readyState;
+    // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+    if (state === 0 || state === 3) {
         return res.status(503).json({ message: 'Service Unavailable: Database offline' });
     }
     next();
@@ -108,14 +109,24 @@ const redisClient = require('redis').createClient({
 redisClient.on('error', (err) => logger.warn('[REDIS LIMITER ERROR] Non-fatal fault: ' + err.message));
 redisClient.connect().catch(err => logger.error('[REDIS LIMITER] Initial bind failed: ' + err.message));
 
+// Fail-open rate limiter: if Redis is unavailable, skip limiting rather than crashing
+const makeStore = () => {
+    try {
+        return new RedisStore({
+            sendCommand: (...args) => redisClient.sendCommand(args),
+        });
+    } catch {
+        return undefined;
+    }
+};
+
 const limiter = rateLimit({
     windowMs: 10 * 60 * 1000,
     max: 100,
     standardHeaders: true,
     legacyHeaders: false,
-    store: new RedisStore({
-        sendCommand: (...args) => redisClient.sendCommand(args),
-    }),
+    skip: () => redisClient.isReady === false,
+    store: makeStore(),
 });
 app.use('/api', limiter);
 
@@ -123,9 +134,8 @@ const authLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     max: 10,
     message: 'Too many attempts from this IP, please try again after an hour',
-    store: new RedisStore({
-        sendCommand: (...args) => redisClient.sendCommand(args),
-    }),
+    skip: () => redisClient.isReady === false,
+    store: makeStore(),
 });
 app.use('/api/users/login', authLimiter);
 app.use('/api/users/register', authLimiter);
