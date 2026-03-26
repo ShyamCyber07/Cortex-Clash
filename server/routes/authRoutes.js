@@ -21,11 +21,7 @@ router.post('/forgot-password', async (req, res, next) => {
 
         await user.save({ validateBeforeSave: false });
 
-        // Create reset url path based on env, assuming client is running locally or deployed
-        const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : 'http://localhost:5173';
-        
-        // This relies on HashRouter as seen in App.jsx (e.g., http://localhost:5173/#/reset-password/...)
-        const resetUrl = `${clientUrl}/#/reset-password/${resetToken}`;
+        const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
         const message = `You are receiving this email because you (or someone else) has requested the reset of a password. Please click following link to make a password reset:\n\n${resetUrl}\n\nIf you did not request this, please ignore this email and your password will remain unchanged.`;
 
@@ -107,9 +103,7 @@ router.get(
             avatar: req.user.avatar
         };
 
-        // Redirect to frontend with token
-        const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : 'http://localhost:5173';
-        res.redirect(`${clientUrl}/#/login?token=${token}&user=${encodeURIComponent(JSON.stringify(userData))}`);
+        res.redirect(`${process.env.FRONTEND_URL}/dashboard?token=${token}`);
     }
 );
 
