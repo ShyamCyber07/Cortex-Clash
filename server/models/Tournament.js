@@ -8,7 +8,7 @@ const tournamentSchema = new mongoose.Schema({
     
     matchFormat: { type: String, required: true },
     format: { type: String, enum: ['single-elimination', 'round-robin', 'double-elimination'], default: 'single-elimination' },
-    status: { type: String, enum: ['open', 'ongoing', 'completed'], default: 'open' },
+    status: { type: String, enum: ['open', 'upcoming', 'ongoing', 'completed'], default: 'open' },
     maxParticipants: { type: Number, default: 64 },
     entryFee: { type: Number, default: 0 },
     basePrizePool: { type: Number, default: 0 },

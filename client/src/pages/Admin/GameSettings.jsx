@@ -88,7 +88,7 @@ const GameSettings = () => {
             name: '', slug: '', description: '',
             supportedFormats: '5v5', maxPlayersPerTeam: 5,
             scoringType: 'win-loss', defaultRules: '',
-            icon: '', banner: ''
+            icon: '', banner: '', status: 'active'
         });
         setIconPreview('');
         setIsCreating(true);
@@ -235,6 +235,32 @@ const GameSettings = () => {
                             </div>
 
                             <div>
+                                <label className="text-sm text-gray-400">Game Status</label>
+                                <div className="flex gap-3 mt-2">
+                                    {[
+                                        { value: 'active',   label: 'Active',   color: 'emerald' },
+                                        { value: 'upcoming', label: 'Upcoming', color: 'blue'    },
+                                        { value: 'inactive', label: 'Inactive', color: 'gray'    },
+                                    ].map(opt => (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            onClick={() => setFormData({ ...formData, status: opt.value })}
+                                            className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                                                formData.status === opt.value
+                                                    ? opt.color === 'emerald' ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
+                                                    : opt.color === 'blue'    ? 'bg-blue-500/20 border-blue-500/60 text-blue-400'
+                                                    :                           'bg-gray-700/60 border-gray-500/60 text-gray-300'
+                                                    : 'bg-slate-800 border-slate-700 text-gray-500 hover:border-slate-500'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div>
                                 <label className="text-sm text-gray-400">Game Icon</label>
                                 {/* Hidden file input */}
                                 <input
@@ -307,7 +333,19 @@ const GameSettings = () => {
                         <td className="p-4 text-gray-300">{game.scoringType}</td>
                         <td className="p-4 text-gray-400">{game.supportedFormats.join(', ')}</td>
                         <td className="p-4">
-                            <span className="text-emerald-400 text-xs font-bold bg-emerald-500/10 px-2 py-1 rounded">ACTIVE</span>
+                            {(() => {
+                                const s = game.status || 'active';
+                                const cfg = {
+                                    active:   { label: 'Active',   cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+                                    upcoming: { label: 'Upcoming', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/20'         },
+                                    inactive: { label: 'Inactive', cls: 'bg-gray-700/50 text-gray-400 border-gray-600/30'         },
+                                }[s] || { label: s, cls: 'bg-gray-700/50 text-gray-400' };
+                                return (
+                                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${cfg.cls}`}>
+                                        {cfg.label}
+                                    </span>
+                                );
+                            })()}
                         </td>
                     </>
                 )}

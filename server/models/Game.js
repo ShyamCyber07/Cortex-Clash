@@ -16,7 +16,12 @@ const gameSchema = new mongoose.Schema({
     },
     maxPlayersPerTeam: { type: Number, default: 1 },
     defaultRules: { type: String },
-    enabled: { type: Boolean, default: true }
+    enabled: { type: Boolean, default: true },
+    status: {
+        type: String,
+        enum: ['active', 'upcoming', 'inactive'],
+        default: 'active'
+    }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Game', gameSchema);

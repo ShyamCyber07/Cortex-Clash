@@ -11,12 +11,13 @@ const CreateTournament = () => {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
-        game: '', 
+        game: '',
         matchFormat: '',
         format: 'single-elimination',
         startDate: '',
         maxParticipants: 64,
-        rules: ''
+        rules: '',
+        status: 'open'
     });
 
     useEffect(() => {
@@ -180,6 +181,32 @@ const CreateTournament = () => {
                             onChange={handleChange}
                             className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Tournament Status</label>
+                        <div className="flex gap-3">
+                            {[
+                                { value: 'open',     label: 'Open',     color: 'emerald' },
+                                { value: 'upcoming', label: 'Upcoming', color: 'blue'    },
+                                { value: 'ongoing',  label: 'Ongoing',  color: 'amber'   },
+                            ].map(opt => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, status: opt.value })}
+                                    className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all ${
+                                        formData.status === opt.value
+                                            ? opt.color === 'emerald' ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
+                                            : opt.color === 'blue'    ? 'bg-blue-500/20 border-blue-500/60 text-blue-400'
+                                            :                           'bg-amber-500/20 border-amber-500/60 text-amber-400'
+                                            : 'bg-slate-900/50 border-slate-700 text-gray-500 hover:border-slate-500'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     <div>
