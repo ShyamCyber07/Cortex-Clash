@@ -234,31 +234,97 @@ export const ErrorBox = styled.div`
   text-align: center;
 `;
 
+// Dedicated wrapper for password field — avoids svg pointer-events conflict
+const PasswordWrapper = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+`;
+
+const PasswordIcon = styled.span`
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+`;
+
+const PasswordInputField = styled.input`
+  width: 100%;
+  padding: 11px 44px 11px 40px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #0f172a80;
+  color: white;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+
+  &::placeholder { color: #475569; }
+
+  &:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+`;
+
+const EyeButton = styled.button`
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  z-index: 2;
+
+  &:hover {
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.1);
+  }
+
+  svg {
+    pointer-events: none;
+    width: 17px;
+    height: 17px;
+  }
+`;
+
 // Reusable password input with show/hide toggle
 export const PasswordInput = ({ value, onChange, placeholder = '••••••••', name, required }) => {
   const [show, setShow] = React.useState(false);
   return (
-    <InputWrapper>
-      <Lock style={{ position: 'absolute', left: '12px', color: '#64748b', width: '18px', height: '18px', pointerEvents: 'none' }} />
-      <Input
+    <PasswordWrapper>
+      <PasswordIcon><Lock size={18} /></PasswordIcon>
+      <PasswordInputField
         name={name}
         type={show ? 'text' : 'password'}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
         required={required}
-        style={{ paddingRight: '40px' }}
+        autoComplete={show ? 'off' : 'current-password'}
       />
-      <button
+      <EyeButton
         type="button"
-        onClick={() => setShow(s => !s)}
-        style={{ position: 'absolute', right: '12px', background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', padding: 0 }}
         tabIndex={-1}
+        onMouseDown={e => e.preventDefault()}
+        onClick={() => setShow(s => !s)}
         aria-label={show ? 'Hide password' : 'Show password'}
       >
-        {show ? <EyeOff size={16} /> : <Eye size={16} />}
-      </button>
-    </InputWrapper>
+        {show ? <EyeOff /> : <Eye />}
+      </EyeButton>
+    </PasswordWrapper>
   );
 };
 

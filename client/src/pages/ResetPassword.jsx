@@ -87,18 +87,22 @@ const ResetPassword = () => {
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">New Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 pointer-events-none" />
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
-                                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 pl-10 pr-10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 pl-10 pr-11 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                                     placeholder="••••••••"
                                 />
-                                <button type="button" tabIndex={-1} onClick={() => setShowPassword(s => !s)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
-                                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                <button
+                                    type="button" tabIndex={-1}
+                                    onMouseDown={e => e.preventDefault()}
+                                    onClick={() => setShowPassword(s => !s)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"
+                                >
+                                    {showPassword ? <EyeOff className="h-4 w-4 pointer-events-none" /> : <Eye className="h-4 w-4 pointer-events-none" />}
                                 </button>
                             </div>
                         </div>
@@ -106,18 +110,22 @@ const ResetPassword = () => {
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 pointer-events-none" />
                                 <input
                                     type={showConfirm ? 'text' : 'password'}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     required
-                                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 pl-10 pr-10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 pl-10 pr-11 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                                     placeholder="••••••••"
                                 />
-                                <button type="button" tabIndex={-1} onClick={() => setShowConfirm(s => !s)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
-                                    {showConfirm ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                <button
+                                    type="button" tabIndex={-1}
+                                    onMouseDown={e => e.preventDefault()}
+                                    onClick={() => setShowConfirm(s => !s)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"
+                                >
+                                    {showConfirm ? <EyeOff className="h-4 w-4 pointer-events-none" /> : <Eye className="h-4 w-4 pointer-events-none" />}
                                 </button>
                             </div>
                         </div>
