@@ -38,6 +38,8 @@ const GameSettings = () => {
     const [formData, setFormData] = useState({});
     const [iconPreview, setIconPreview] = useState('');
     const [iconUploading, setIconUploading] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState('');
     const fileInputRef = useRef(null);
 
     const loadGames = async () => {
@@ -92,10 +94,14 @@ const GameSettings = () => {
     };
 
     const handleSave = async () => {
+        setSaveError('');
+        setSaving(true);
         try {
             const payload = {
                 ...formData,
-                supportedFormats: formData.supportedFormats.split(',').map(s => s.trim())
+                supportedFormats: formData.supportedFormats
+                    ? formData.supportedFormats.split(',').map(s => s.trim()).filter(Boolean)
+                    : []
             };
 
             if (isCreating) {
@@ -104,9 +110,12 @@ const GameSettings = () => {
                 await adminService.updateGame(editingGame, payload);
             }
             setEditingGame(null);
+            setSaveError('');
             loadGames();
         } catch (error) {
-            alert('Failed to save game');
+            setSaveError(error.message || 'Failed to save game. Check all fields and try again.');
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -243,17 +252,21 @@ const GameSettings = () => {
                         </div>
 
                         <div className="flex justify-end gap-4 mt-8">
+                            {saveError && (
+                                <p className="text-red-400 text-sm flex-1 flex items-center">{saveError}</p>
+                            )}
                             <button
-                                onClick={() => setEditingGame(null)}
+                                onClick={() => { setEditingGame(null); setSaveError(''); }}
                                 className="px-4 py-2 text-gray-400 hover:text-white"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSave}
-                                className="btn-primary px-6 py-2 rounded-lg font-bold text-white"
+                                disabled={saving || iconUploading}
+                                className="btn-primary px-6 py-2 rounded-lg font-bold text-white disabled:opacity-60 flex items-center gap-2"
                             >
-                                Save Changes
+                                {saving ? 'Saving...' : 'Save Changes'}
                             </button>
                         </div>
                     </div>
@@ -265,9 +278,14 @@ const GameSettings = () => {
                 data={games}
                 renderRow={(game) => (
                     <>
-                        <td className="p-4 font-bold text-white flex items-center gap-3">
-                            {game.icon && <img src={game.icon} className="w-6 h-6 rounded" />}
-                            {game.name}
+                        <td className="p-4 font-bold text-white">
+                            <div className="flex items-center gap-3">
+                                {game.icon
+                                    ? <img src={game.icon} alt={game.name} className="w-8 h-8 rounded-lg object-cover border border-slate-700 flex-shrink-0" />
+                                    : <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center flex-shrink-0 text-xs font-bold text-gray-400">{game.name[0]}</div>
+                                }
+                                {game.name}
+                            </div>
                         </td>
                         <td className="p-4 text-gray-400 font-mono text-sm">{game.slug}</td>
                         <td className="p-4 text-gray-300">{game.scoringType}</td>

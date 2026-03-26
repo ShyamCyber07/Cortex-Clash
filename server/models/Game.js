@@ -7,8 +7,7 @@ const gameSchema = new mongoose.Schema({
     icon: { type: String }, 
     banner: { type: String }, 
     supportedFormats: [{
-        type: String,
-        enum: ['1v1', '2v2', '3v3', '4v4', '5v5', 'Battle Royale']
+        type: String
     }],
     scoringType: {
         type: String,
