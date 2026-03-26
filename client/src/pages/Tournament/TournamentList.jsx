@@ -1,11 +1,121 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Calendar, Users, Trophy, ArrowRight, Trash2 } from 'lucide-react';
+import { Calendar, Users, Trophy, ArrowRight, Trash2, Gamepad2, Clock } from 'lucide-react';
+
+const statusConfig = {
+    open:     { label: 'Open',     bg: 'bg-emerald-500/20', text: 'text-emerald-400', dot: 'bg-emerald-400' },
+    upcoming: { label: 'Upcoming', bg: 'bg-blue-500/20',    text: 'text-blue-400',    dot: 'bg-blue-400'    },
+    ongoing:  { label: 'Live',     bg: 'bg-amber-500/20',   text: 'text-amber-400',   dot: 'bg-amber-400'   },
+    completed:{ label: 'Ended',    bg: 'bg-gray-700/50',    text: 'text-gray-400',    dot: 'bg-gray-500'    },
+};
+
+const TournamentCard = ({ tournament, isAdmin, onDelete }) => {
+    const status = statusConfig[tournament.status] || statusConfig.upcoming;
+    const gameIcon = tournament.game?.icon;
+    const gameName = tournament.game?.name || 'Unknown Game';
+    const prizePool = tournament.prizePool ? `$${Number(tournament.prizePool).toLocaleString()}` : 'Free';
+    const startDate = new Date(tournament.startDate);
+    const endDate = tournament.endDate ? new Date(tournament.endDate) : null;
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.25 }}
+            className="rounded-2xl overflow-hidden border border-slate-700/60 bg-slate-900/80 flex flex-col group"
+            style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.4)' }}
+        >
+            {/* ── Banner image ── */}
+            <div className="relative w-full h-40 bg-slate-800 overflow-hidden flex-shrink-0">
+                {gameIcon ? (
+                    <img
+                        src={gameIcon}
+                        alt={gameName}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-900/60 to-purple-900/60">
+                        <Gamepad2 className="h-14 w-14 text-indigo-500/40" />
+                    </div>
+                )}
+                {/* Gradient overlay so text is readable */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent" />
+
+                {/* Status badge top-left */}
+                <div className="absolute top-3 left-3">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${status.bg} ${status.text}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${status.dot} ${tournament.status === 'ongoing' ? 'animate-pulse' : ''}`} />
+                        {status.label}
+                    </span>
+                </div>
+
+                {/* Admin delete top-right */}
+                {isAdmin && (
+                    <button
+                        onClick={(e) => onDelete(e, tournament._id)}
+                        className="absolute top-3 right-3 p-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/50 text-red-400 transition-colors"
+                        title="Delete Tournament"
+                    >
+                        <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                )}
+            </div>
+
+            {/* ── Card body ── */}
+            <div className="flex flex-col flex-1 p-5">
+                {/* Game name label */}
+                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-1">{gameName}</p>
+
+                {/* Tournament name */}
+                <h3 className="text-lg font-display font-bold text-white leading-tight mb-1 group-hover:text-indigo-300 transition-colors line-clamp-1">
+                    {tournament.name}
+                </h3>
+
+                {/* Description */}
+                {tournament.description && (
+                    <p className="text-gray-500 text-xs mb-4 line-clamp-2 leading-relaxed">{tournament.description}</p>
+                )}
+
+                {/* Stats rows — reference layout style */}
+                <div className="space-y-2 mb-5 mt-auto">
+                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
+                        <span className="text-gray-500 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> Start – End</span>
+                        <span className="text-white font-semibold text-xs">
+                            {startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            {endDate ? ` – ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : `, ${startDate.getFullYear()}`}
+                        </span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
+                        <span className="text-gray-500 flex items-center gap-1.5"><Trophy className="h-3.5 w-3.5" /> Prize Pool</span>
+                        <span className="text-white font-bold">{prizePool}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-500 flex items-center gap-1.5"><Users className="h-3.5 w-3.5" /> Participants</span>
+                        <span className="text-white font-semibold">
+                            {tournament.participants?.length ?? 0}
+                            <span className="text-gray-600"> / {tournament.maxParticipants}</span>
+                        </span>
+                    </div>
+                </div>
+
+                {/* CTA button */}
+                <Link
+                    to={`/tournaments/${tournament._id}`}
+                    className="w-full btn-primary py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mt-1"
+                >
+                    View Details <ArrowRight className="h-4 w-4" />
+                </Link>
+            </div>
+        </motion.div>
+    );
+};
 
 const TournamentList = () => {
     const [tournaments, setTournaments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [filter, setFilter] = useState('all');
 
     useEffect(() => {
         const fetchTournaments = async () => {
@@ -19,7 +129,6 @@ const TournamentList = () => {
                 setLoading(false);
             }
         };
-
         fetchTournaments();
     }, []);
 
@@ -30,97 +139,86 @@ const TournamentList = () => {
     const handleDeleteTournament = async (e, tournamentId) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!window.confirm("Are you sure you want to permanently delete this tournament?")) return;
-        
+        if (!window.confirm('Are you sure you want to permanently delete this tournament?')) return;
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/admin/tournaments/${tournamentId}`, {
                 method: 'DELETE',
-                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
             });
-            
             if (response.ok) {
-                setTournaments(tournaments.filter(t => t._id !== tournamentId));
-            } else {
-                const data = await response.json();
-                alert(data.message || 'Failed to delete tournament');
+                setTournaments(t => t.filter(x => x._id !== tournamentId));
             }
         } catch (err) {
-            alert('Server error');
+            console.error(err);
         }
     };
 
-    if (loading) return <div className="text-center text-white pt-24">Loading Tournaments...</div>;
+    const filters = ['all', 'open', 'upcoming', 'ongoing', 'completed'];
+    const filtered = filter === 'all' ? tournaments : tournaments.filter(t => t.status === filter);
+
+    if (loading) return (
+        <div className="min-h-screen pt-24 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <p className="text-gray-400 text-sm">Loading tournaments...</p>
+            </div>
+        </div>
+    );
 
     return (
-        <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
-            <div className="flex justify-between items-center mb-8">
+        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-3xl font-display font-bold text-white">Tournaments</h1>
-                    <p className="text-gray-400">Compete in the highest level esports events.</p>
+                    <p className="text-gray-400 text-sm mt-1">Compete in the highest level esports events.</p>
                 </div>
                 {isOrganizer && (
-                    <Link to="/tournaments/create" className="btn-primary px-6 py-2 rounded-lg font-bold text-white shadow-lg shadow-indigo-500/20">
-                        Create Tournament
+                    <Link to="/tournaments/create" className="btn-primary px-6 py-2.5 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/20 flex items-center gap-2 whitespace-nowrap">
+                        <Trophy className="h-4 w-4" /> Create Tournament
                     </Link>
                 )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {tournaments.map((tournament) => (
-                    <motion.div
-                        key={tournament._id}
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="glass-card group hover:border-indigo-500/50 transition-colors"
-                    >
-                        <div className="flex justify-between items-start mb-4">
-                            <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wide
-                                ${tournament.status === 'upcoming' ? 'bg-emerald-500/20 text-emerald-400' :
-                                    tournament.status === 'ongoing' ? 'bg-amber-500/20 text-amber-400' : 'bg-gray-700 text-gray-400'}`}>
-                                {tournament.status}
-                            </span>
-                            
-                            <div className="flex gap-2">
-                                {isAdmin && (
-                                    <button 
-                                        onClick={(e) => handleDeleteTournament(e, tournament._id)} 
-                                        className="p-1 rounded bg-red-500/10 hover:bg-red-500/30 text-red-500 transition-colors"
-                                        title="Delete Tournament"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
-                                )}
-                                {tournament.game?.icon ? (
-                                    <img src={tournament.game.icon} alt={tournament.game.name} className="w-6 h-6 rounded-md" title={tournament.game.name} />
-                                ) : (
-                                    <Trophy className="h-5 w-5 text-indigo-400" />
-                                )}
-                            </div>
-                        </div>
-
-                        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">{tournament.name}</h3>
-                        <p className="text-gray-400 text-sm mb-4 line-clamp-2">{tournament.description}</p>
-
-                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-6">
-                            <div className="flex items-center gap-1">
-                                <Users className="h-4 w-4" />
-                                <span>{tournament.participants.length} / {tournament.maxParticipants}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4" />
-                                <span>{new Date(tournament.startDate).toLocaleDateString()}</span>
-                            </div>
-                        </div>
-
-                        <Link to={`/tournaments/${tournament._id}`} className="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
-                            View Details <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </motion.div>
+            {/* Filter tabs */}
+            <div className="flex gap-1 mb-8 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-fit overflow-x-auto">
+                {filters.map(f => (
+                    <button key={f} onClick={() => setFilter(f)}
+                        className={`px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-all whitespace-nowrap ${
+                            filter === f
+                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+                                : 'text-gray-400 hover:text-white'
+                        }`}>
+                        {f === 'all' ? `All (${tournaments.length})` : f}
+                    </button>
                 ))}
             </div>
 
-            {tournaments.length === 0 && (
-                <div className="text-center text-gray-500 mt-12">No tournaments found. Be the first to create one!</div>
+            {/* Grid */}
+            {filtered.length === 0 ? (
+                <div className="text-center py-24">
+                    <Gamepad2 className="h-16 w-16 text-gray-700 mx-auto mb-4" />
+                    <p className="text-gray-400 font-semibold text-lg">No tournaments found</p>
+                    <p className="text-gray-600 text-sm mt-1">
+                        {filter !== 'all' ? `No ${filter} tournaments right now.` : 'Be the first to create one!'}
+                    </p>
+                    {isOrganizer && (
+                        <Link to="/tournaments/create" className="inline-flex items-center gap-2 mt-6 btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
+                            <Trophy className="h-4 w-4" /> Create Tournament
+                        </Link>
+                    )}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filtered.map(tournament => (
+                        <TournamentCard
+                            key={tournament._id}
+                            tournament={tournament}
+                            isAdmin={isAdmin}
+                            onDelete={handleDeleteTournament}
+                        />
+                    ))}
+                </div>
             )}
         </div>
     );
