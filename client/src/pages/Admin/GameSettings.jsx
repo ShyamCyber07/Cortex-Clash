@@ -1,13 +1,44 @@
-import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Check, X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Edit2, Trash2, Upload, ImageIcon } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import Table from '../../components/Admin/Table';
+
+// Upload image to Cloudinary unsigned upload preset
+const uploadImageToCloudinary = async (file) => {
+    const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+    if (!CLOUD_NAME || !UPLOAD_PRESET) {
+        // Fallback: convert to base64 data URL if Cloudinary not configured
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', UPLOAD_PRESET);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+        method: 'POST',
+        body: formData,
+    });
+    if (!res.ok) throw new Error('Image upload failed');
+    const data = await res.json();
+    return data.secure_url;
+};
 
 const GameSettings = () => {
     const [games, setGames] = useState([]);
     const [editingGame, setEditingGame] = useState(null);
     const [isCreating, setIsCreating] = useState(false);
     const [formData, setFormData] = useState({});
+    const [iconPreview, setIconPreview] = useState('');
+    const [iconUploading, setIconUploading] = useState(false);
+    const fileInputRef = useRef(null);
 
     const loadGames = async () => {
         try {
@@ -25,11 +56,11 @@ const GameSettings = () => {
     const handleEdit = (game) => {
         setEditingGame(game._id);
         const { _id, __v, createdAt, updatedAt, ...editableData } = game;
-        
         setFormData({
             ...editableData,
             supportedFormats: editableData.supportedFormats.join(', '),
         });
+        setIconPreview(game.icon || '');
         setIsCreating(false);
     };
 
@@ -41,7 +72,23 @@ const GameSettings = () => {
             scoringType: 'win-loss', defaultRules: '',
             icon: '', banner: ''
         });
+        setIconPreview('');
         setIsCreating(true);
+    };
+
+    const handleIconFileChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setIconUploading(true);
+        try {
+            const url = await uploadImageToCloudinary(file);
+            setFormData(prev => ({ ...prev, icon: url }));
+            setIconPreview(url);
+        } catch {
+            alert('Failed to upload image. Please try again.');
+        } finally {
+            setIconUploading(false);
+        }
     };
 
     const handleSave = async () => {
@@ -163,12 +210,35 @@ const GameSettings = () => {
                             </div>
 
                             <div>
-                                <label className="text-sm text-gray-400">Icon URL</label>
+                                <label className="text-sm text-gray-400">Game Icon</label>
+                                {/* Hidden file input */}
                                 <input
-                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white"
-                                    value={formData.icon || ''}
-                                    onChange={e => setFormData({ ...formData, icon: e.target.value })}
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleIconFileChange}
                                 />
+                                <div className="flex items-center gap-3 mt-1">
+                                    {/* Preview */}
+                                    <div className="w-14 h-14 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                        {iconPreview
+                                            ? <img src={iconPreview} alt="icon" className="w-full h-full object-cover" />
+                                            : <ImageIcon className="h-6 w-6 text-gray-600" />}
+                                    </div>
+                                    <div className="flex-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => fileInputRef.current?.click()}
+                                            disabled={iconUploading}
+                                            className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-sm text-white transition-colors disabled:opacity-50"
+                                        >
+                                            <Upload className="h-4 w-4" />
+                                            {iconUploading ? 'Uploading...' : 'Browse Image'}
+                                        </button>
+                                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, SVG up to 2MB</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
