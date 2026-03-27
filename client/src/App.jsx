@@ -13,6 +13,7 @@ import TournamentDetails from './pages/Tournament/TournamentDetails';
 import MatchRoom from './pages/Tournament/MatchRoom';
 import TeamDashboard from './pages/Team/TeamDashboard';
 import Rankings from './pages/Rankings';
+import Analytics from './pages/Analytics';
 import Debug from './pages/Debug';
 import ProtectedRoute from './components/ProtectedRoute';
 import { SocketProvider } from './context/SocketContext';
@@ -61,6 +62,7 @@ function App() {
                   </Route>
 
                   <Route path="/rankings" element={<Rankings />} />
+                  <Route path="/analytics" element={<Analytics />} />
                   <Route path="/tournaments" element={<TournamentList />} />
                   <Route path="/tournaments/create" element={<CreateTournament />} />
                   <Route path="/tournaments/:id" element={<TournamentDetails />} />
