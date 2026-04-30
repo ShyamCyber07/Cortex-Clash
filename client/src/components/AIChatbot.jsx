@@ -31,7 +31,7 @@ const AIChatbot = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/v1/ai/chat`, {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/ai/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: userMsg })

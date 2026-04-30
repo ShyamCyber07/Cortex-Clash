@@ -53,6 +53,7 @@ const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/,
 const allowedOrigins = [
     "http://localhost:5173",
     "https://shyamcyber07.github.io",
+    "https://YOUR_VERCEL_URL.vercel.app",
     clientUrl
 ].filter(Boolean);
 

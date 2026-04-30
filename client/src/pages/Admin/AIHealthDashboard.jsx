@@ -13,7 +13,7 @@ const AIHealthDashboard = () => {
 
     const fetchMetrics = async () => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL;
             const { data } = await axios.get(`${API_URL}/api/v1/ai/metrics`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
