@@ -4,6 +4,8 @@ console.log("[SMTP] Initializing SMTP Transporter...");
 console.log("[SMTP] Provider: Brevo");
 console.log(`[SMTP] Host: ${process.env.SMTP_HOST}`);
 console.log(`[SMTP] Port: ${process.env.SMTP_PORT}`);
+console.log(`[SMTP] Auth User: ${process.env.SMTP_USER}`);
+console.log(`[SMTP] Sender Email: ${process.env.SMTP_EMAIL}`);
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -44,7 +46,7 @@ verifyTransporter();
 
 const sendEmail = async (options) => {
   const mailOptions = {
-    from: `"CortexClash" <${process.env.SMTP_USER}>`,
+    from: `"CortexClash" <${process.env.SMTP_EMAIL}>`,
     to: options.email,
     subject: options.subject,
     text: options.message,
