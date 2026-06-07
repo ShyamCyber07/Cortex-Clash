@@ -1,10 +1,28 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, MoreVertical, Shield, Ban, CheckCircle, Trash2 } from 'lucide-react';
+import { Search, Filter, Shield, Ban, CheckCircle, Trash2, User, Briefcase } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import Table from '../../components/Admin/Table';
+import { useAuth } from '../../context/AuthContext';
+
+const UserAvatar = ({ user }) => {
+    const [error, setError] = useState(false);
+    useEffect(() => {
+        setError(false);
+    }, [user.avatar]);
+
+    if (user.avatar && !error) {
+        return <img src={user.avatar} alt="" className="w-full h-full object-cover" onError={() => setError(true)} />;
+    }
+    return (
+        <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">
+            {user.username ? user.username[0].toUpperCase() : '?'}
+        </div>
+    );
+};
 
 const UserManagement = () => {
+    const { user: currentUser } = useAuth();
     const [users, setUsers] = useState([]);
     const [filteredUsers, setFilteredUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -126,13 +144,7 @@ const UserManagement = () => {
                             <td className="p-4">
                                 <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-slate-700 overflow-hidden">
-                                        {user.avatar ? (
-                                            <img src={user.avatar} alt="" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">
-                                                {user.username[0].toUpperCase()}
-                                            </div>
-                                        )}
+                                        <UserAvatar user={user} />
                                     </div>
                                     <span className="font-medium text-white">{user.username}</span>
                                 </div>
@@ -154,35 +166,65 @@ const UserManagement = () => {
                             </td>
                         </>
                     )}
-                    actions={(user) => (
-                        <div className="flex justify-end gap-2">
-                            {user.role !== 'admin' && (
-                                <button
-                                    onClick={() => handleRoleUpdate(user._id, 'admin')}
-                                    className="p-2 hover:bg-slate-700 rounded-lg text-purple-400"
-                                    title="Promote to Admin"
-                                >
-                                    <Shield className="h-4 w-4" />
+                    actions={(user) => {
+                        const isSelf = user._id === currentUser?._id;
+                        if (isSelf) {
+                            return <span className="text-xs font-bold text-gray-500 pr-4">You (Current Admin)</span>;
+                        }
+                        const isMainAdmin = currentUser?.email === 'cortexclashservice@gmail.com';
+                        return (
+                            <div className="flex justify-end gap-2">
+                                {isMainAdmin && user.role !== 'admin' && (
+                                    <button
+                                        onClick={() => handleRoleUpdate(user._id, 'admin')}
+                                        className="p-2 hover:bg-slate-700 rounded-lg text-purple-400"
+                                        title="Promote to Admin"
+                                    >
+                                        <Shield className="h-4 w-4" />
+                                    </button>
+                                )}
+                                {isMainAdmin && user.role === 'player' && (
+                                    <button
+                                        onClick={() => handleRoleUpdate(user._id, 'organizer')}
+                                        className="p-2 hover:bg-slate-700 rounded-lg text-amber-400"
+                                        title="Promote to Organizer"
+                                    >
+                                        <Briefcase className="h-4 w-4" />
+                                    </button>
+                                )}
+                                {isMainAdmin && user.role === 'organizer' && (
+                                    <button
+                                        onClick={() => handleRoleUpdate(user._id, 'player')}
+                                        className="p-2 hover:bg-slate-700 rounded-lg text-blue-400"
+                                        title="Demote to Player (Normal User)"
+                                    >
+                                        <User className="h-4 w-4" />
+                                    </button>
+                                )}
+                                {isMainAdmin && user.role === 'admin' && (
+                                    <>
+                                        <button
+                                            onClick={() => handleRoleUpdate(user._id, 'organizer')}
+                                            className="p-2 hover:bg-slate-700 rounded-lg text-amber-400"
+                                            title="Demote to Organizer"
+                                        >
+                                            <Briefcase className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                            onClick={() => handleRoleUpdate(user._id, 'player')}
+                                            className="p-2 hover:bg-slate-700 rounded-lg text-blue-400"
+                                            title="Demote to Player (Normal User)"
+                                        >
+                                            <User className="h-4 w-4" />
+                                        </button>
+                                    </>
+                                )}
+                                <button onClick={() => handleDeleteUser(user._id)} className="p-2 hover:bg-slate-700 rounded-lg text-red-500" title="Delete User">
+                                    <Trash2 className="h-4 w-4" />
                                 </button>
-                            )}
-                            {user.role === 'player' && (
-                                <button
-                                    onClick={() => handleRoleUpdate(user._id, 'organizer')}
-                                    className="p-2 hover:bg-slate-700 rounded-lg text-amber-400"
-                                    title="Promote to Organizer"
-                                >
-                                    <MoreVertical className="h-4 w-4" />
-                                </button>
-                            )}
-                            {/* Commented out Ban
-                            <button className="p-2 hover:bg-slate-700 rounded-lg text-red-300" title="Ban User">
-                                <Ban className="h-4 w-4" />
-                            </button> */}
-                            <button onClick={() => handleDeleteUser(user._id)} className="p-2 hover:bg-slate-700 rounded-lg text-red-500" title="Delete User">
-                                <Trash2 className="h-4 w-4" />
-                            </button>
-                        </div>
-                    )}
+                            </div>
+                        );
+                    }}
                 />
             )}
         </div>

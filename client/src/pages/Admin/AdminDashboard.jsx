@@ -1,4 +1,4 @@
-import { Plus, Trophy, Users, Settings, Calendar, Shield, AlertTriangle, ArrowRight, RefreshCw, Activity, Swords, TrendingUp, Flag } from 'lucide-react';
+import { Plus, Trophy, Users, Settings, Calendar, Shield, AlertTriangle, ArrowRight, RefreshCw, Activity, Swords, TrendingUp, Flag, ShieldAlert, LifeBuoy } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -83,7 +83,10 @@ const AdminDashboard = () => {
         { title: 'User Management',   description: 'View and manage user accounts.',           icon: Users,         link: '/admin/users',        color: 'bg-blue-500' },
         { title: 'Game Settings',     description: 'Configure game rules and formats.',        icon: Settings,      link: '/admin/games',        color: 'bg-purple-500' },
         { title: 'Integrity System',  description: 'Monitor suspicious player activity.',      icon: AlertTriangle, link: '/admin/integrity',    color: 'bg-red-500' },
-        { title: 'Risk Console',      description: 'Operational risk and degradation telemetry.', icon: Shield,    link: '/admin/risk',         color: 'bg-amber-500' },
+        { title: 'Anti-Cheat Monitor',description: 'Flagged players, AI explanations and review actions.', icon: ShieldAlert, link: '/admin/anticheat',     color: 'bg-rose-500' },
+        { title: 'Risk Console',      description: 'Operational risk and telemetry.',          icon: Shield,        link: '/admin/risk',         color: 'bg-amber-500' },
+        { title: 'System Analytics',  description: 'Monitor user activity and AI usage.',      icon: TrendingUp,    link: '/admin/analytics',    color: 'bg-pink-500' },
+        { title: 'Support Tickets',   description: 'Respond to user help tickets and resolve inquiries.', icon: LifeBuoy, link: '/admin/support', color: 'bg-indigo-500' },
     ];
 
     return (

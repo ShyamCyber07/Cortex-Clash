@@ -1,16 +1,31 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Trophy, Shield, Medal } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+    Trophy, 
+    Shield, 
+    Medal, 
+    Search, 
+    Flame, 
+    Calendar, 
+    ChevronLeft, 
+    ChevronRight, 
+    Award,
+    Sparkles
+} from 'lucide-react';
+import { useSocketEvent } from '../context/SocketContext';
 
 const Rankings = () => {
     const [loading, setLoading] = useState(true);
     const [games, setGames] = useState([]);
     const [activeGameId, setActiveGameId] = useState('global');
+    const [rankingType, setRankingType] = useState('global'); // global | tournament | monthly | streak
+    const [searchTerm, setSearchTerm] = useState('');
     const [leaderboard, setLeaderboard] = useState([]);
-    const [gameName, setGameName] = useState('Global');
+    const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
+    const [liveNotification, setLiveNotification] = useState(false);
 
+    // Fetch games list
     useEffect(() => {
-        
         const fetchGames = async () => {
             try {
                 const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/games`);
@@ -23,155 +38,460 @@ const Rankings = () => {
         fetchGames();
     }, []);
 
-    useEffect(() => {
-        const fetchLeaderboard = async () => {
-            setLoading(true);
-            try {
-                let url = `${import.meta.env.VITE_API_URL}/api/v1/leaderboard`;
-                if (activeGameId !== 'global') {
-                    url += `/${activeGameId}`;
-                }
+    // Main fetch function for leaderboard
+    const fetchLeaderboard = useCallback(async (pageToFetch = pagination.page) => {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams({
+                type: rankingType,
+                gameId: activeGameId,
+                search: searchTerm,
+                page: pageToFetch.toString(),
+                limit: '10'
+            });
 
-                const res = await fetch(url);
-                const data = await res.json();
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/leaderboard?${params.toString()}`);
+            const data = await res.json();
 
-                if (activeGameId === 'global') {
-                    setLeaderboard(data);
-                    setGameName('Global');
-                } else {
-                    setLeaderboard(data.leaderboard || []);
-                    setGameName(data.gameName || 'Game');
-                }
-            } catch (err) {
-                console.error('Failed to load leaderboard', err);
-            } finally {
-                setLoading(false);
+            if (data && data.leaderboard) {
+                setLeaderboard(data.leaderboard);
+                setPagination(data.pagination);
             }
-        };
+        } catch (err) {
+            console.error('Failed to load leaderboard', err);
+        } finally {
+            setLoading(false);
+        }
+    }, [activeGameId, rankingType, searchTerm, pagination.page]);
 
+    // Re-fetch when filters/tabs change
+    useEffect(() => {
+        fetchLeaderboard(1);
+    }, [activeGameId, rankingType, searchTerm, fetchLeaderboard]);
+
+    // WebSocket listener for leaderboard updates
+    useSocketEvent('leaderboard_update', (eventData) => {
+        console.log('[Socket] Leaderboard update event received:', eventData);
+        setLiveNotification(true);
         fetchLeaderboard();
-    }, [activeGameId]);
+        
+        // Clear live update indicator after 4 seconds
+        setTimeout(() => {
+            setLiveNotification(false);
+        }, 4000);
+    });
 
     const getRankBadge = (rank) => {
-        if (rank === 1) return <Medal className="h-6 w-6 text-yellow-400" />;
-        if (rank === 2) return <Medal className="h-6 w-6 text-gray-300" />;
-        if (rank === 3) return <Medal className="h-6 w-6 text-amber-600" />;
-        return <span className="font-mono font-bold text-gray-500">#{rank}</span>;
+        if (rank === 1) return <Medal className="h-6 w-6 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]" />;
+        if (rank === 2) return <Medal className="h-6 w-6 text-gray-300 drop-shadow-[0_0_8px_rgba(209,213,219,0.5)]" />;
+        if (rank === 3) return <Medal className="h-6 w-6 text-amber-600 drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]" />;
+        return <span className="font-mono font-semibold text-slate-400">#{rank}</span>;
     };
 
-    return (
-        <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-display font-bold text-white mb-4">
-                    <span className="text-indigo-500">Cortex</span> Rankings
-                </h1>
+    const getPointsLabel = () => {
+        switch (rankingType) {
+            case 'tournament':
+                return 'Championships';
+            case 'monthly':
+                return 'Monthly Gain';
+            case 'streak':
+                return 'Active Streak';
+            case 'global':
+            default:
+                return 'ELO Rating';
+        }
+    };
 
-                {}
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-indigo-500/50 rounded-full mb-4">
-                    <Trophy className="h-4 w-4 text-yello-400" />
-                    <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider">Season 1: Genesis Active</span>
+    const getTypeColor = () => {
+        switch (rankingType) {
+            case 'tournament':
+                return 'from-amber-500 to-yellow-400';
+            case 'monthly':
+                return 'from-emerald-500 to-teal-400';
+            case 'streak':
+                return 'from-rose-500 to-pink-500';
+            case 'global':
+            default:
+                return 'from-indigo-600 to-purple-500';
+        }
+    };
+
+    // Extract top 3 for special showcase card if we're on page 1 and not actively searching
+    const showPodium = pagination.page === 1 && leaderboard.length >= 3 && !searchTerm;
+    const podiumPlayers = showPodium ? leaderboard.slice(0, 3) : [];
+    
+    // Rearrange podium order to: 2nd, 1st, 3rd for visual height mapping
+    const orderedPodium = showPodium && podiumPlayers.length === 3 
+        ? [podiumPlayers[1], podiumPlayers[0], podiumPlayers[2]]
+        : podiumPlayers;
+
+    const listPlayers = showPodium ? leaderboard.slice(3) : leaderboard;
+
+    return (
+        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+            
+            {/* Header section */}
+            <div className="text-center mb-8 relative">
+                
+                {/* Live Real-time Indicator toast */}
+                <div className="absolute top-0 right-0 left-0 flex justify-center -translate-y-12">
+                    <AnimatePresence>
+                        {(liveNotification || true) && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-semibold backdrop-blur-md transition-colors duration-300
+                                    ${liveNotification 
+                                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400' 
+                                        : 'bg-slate-800/60 border-slate-700/60 text-indigo-400'}`}
+                            >
+                                <span className={`h-2.5 w-2.5 rounded-full ${liveNotification ? 'bg-emerald-400 animate-ping' : 'bg-indigo-400 animate-pulse'}`} />
+                                {liveNotification ? 'Leaderboard updated live!' : 'Live connection active'}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
 
-                <p className="text-gray-400 max-w-2xl mx-auto">
-                    See who dominates the arena. Climb the ladder and prove your worth.
+                <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-white mb-4 tracking-tight">
+                    Arena <span className="bg-gradient-to-r from-indigo-400 to-purple-500 bg-clip-text text-transparent">Leaderboards</span>
+                </h1>
+
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800/80 border border-slate-700/80 rounded-full mb-4">
+                    <Trophy className="h-4 w-4 text-yellow-400 animate-bounce" />
+                    <span className="text-xs font-bold text-slate-300 uppercase tracking-widest">Season 1: Genesis Arena</span>
+                </div>
+
+                <p className="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
+                    The ultimate destination for champions. Track your rating, wins, matches, and achievements in real-time across all esports disciplines.
                 </p>
             </div>
 
-            {}
-            <div className="flex flex-wrap justify-center gap-4 mb-10">
-                <button
-                    onClick={() => setActiveGameId('global')}
-                    className={`px-6 py-2 rounded-full font-bold transition-all flex items-center gap-2
-                        ${activeGameId === 'global'
-                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 scale-105'
-                            : 'bg-slate-800 text-gray-400 hover:bg-slate-700'}`}
-                >
-                    <Trophy className="h-4 w-4" /> Global
-                </button>
-                {games.map(game => (
-                    <button
-                        key={game._id}
-                        onClick={() => setActiveGameId(game._id)}
-                        className={`px-6 py-2 rounded-full font-bold transition-all flex items-center gap-2
-                            ${activeGameId === game._id
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 scale-105'
-                                : 'bg-slate-800 text-gray-400 hover:bg-slate-700'}`}
-                    >
-                        {game.icon ? <img src={game.icon} className="w-4 h-4 rounded-full" alt="" /> : <Shield className="h-4 w-4" />}
-                        {game.name}
-                    </button>
-                ))}
+            {/* Ranking Type selectors */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mb-8">
+                {[
+                    { id: 'global', name: 'Global Rank', icon: Trophy, desc: 'Highest ELO ratings' },
+                    { id: 'tournament', name: 'Tournament Rank', icon: Award, desc: 'Championship titles' },
+                    { id: 'monthly', name: 'Monthly Rank', icon: Calendar, desc: 'Monthly ELO points gained' },
+                    { id: 'streak', name: 'Win Streaks', icon: Flame, desc: 'Active winning streaks' }
+                ].map(type => {
+                    const Icon = type.icon;
+                    const isActive = rankingType === type.id;
+                    return (
+                        <button
+                            key={type.id}
+                            onClick={() => setRankingType(type.id)}
+                            className={`p-3 rounded-xl border text-left transition-all duration-300 relative overflow-hidden group
+                                ${isActive 
+                                    ? 'bg-slate-800/90 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.15)] scale-[1.02]' 
+                                    : 'bg-slate-900/40 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40'}`}
+                        >
+                            <div className="flex items-center justify-between mb-1">
+                                <span className={`p-1.5 rounded-lg ${isActive ? 'bg-indigo-600/20 text-indigo-400' : 'bg-slate-800 text-slate-400 group-hover:text-slate-300'}`}>
+                                    <Icon className="h-4 w-4" />
+                                </span>
+                                {isActive && <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />}
+                            </div>
+                            <h3 className={`font-bold text-sm ${isActive ? 'text-white' : 'text-slate-400'}`}>{type.name}</h3>
+                            <p className="text-[10px] text-slate-500 leading-tight mt-0.5">{type.desc}</p>
+                        </button>
+                    );
+                })}
             </div>
 
-            {}
+            {/* Filters Bar: Search & Game Tabs */}
+            <div className="glass-card p-4 sm:p-6 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
+                
+                {/* Game filter buttons */}
+                <div className="flex flex-wrap gap-2 w-full md:w-auto justify-center md:justify-start">
+                    <button
+                        onClick={() => setActiveGameId('global')}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-1.5
+                            ${activeGameId === 'global'
+                                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                                : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800 hover:text-white'}`}
+                    >
+                        <Shield className="h-3.5 w-3.5" /> All Games
+                    </button>
+                    {games.map(game => (
+                        <button
+                            key={game._id}
+                            onClick={() => setActiveGameId(game._id)}
+                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 flex items-center gap-1.5
+                                ${activeGameId === game._id
+                                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                                    : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800 hover:text-white'}`}
+                        >
+                            {game.icon ? (
+                                <img src={game.icon} className="w-3.5 h-3.5 rounded-full object-cover" alt="" />
+                            ) : (
+                                <Shield className="h-3.5 w-3.5" />
+                            )}
+                            {game.name}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Search Bar */}
+                <div className="relative w-full md:w-80">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <input
+                        type="text"
+                        placeholder="Search player..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full bg-slate-900/60 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                    />
+                </div>
+            </div>
+
+            {/* TOP 3 PODIUM - Show only on Page 1 & when not searching */}
+            {showPodium && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-10 items-end">
+                    {orderedPodium.map((player, index) => {
+                        // In orderedPodium: [2nd, 1st, 3rd]
+                        // We map back to actual player stats
+                        const isFirst = player.rank === 1;
+                        const isSecond = player.rank === 2;
+                        const isThird = player.rank === 3;
+                        
+                        let heightClass = "h-64";
+                        let borderClass = "border-slate-700/50";
+                        let bgClass = "bg-slate-800/40";
+                        let glowClass = "";
+
+                        if (isFirst) {
+                            heightClass = "h-72 md:translate-y-[-8px]";
+                            borderClass = "border-yellow-500/40";
+                            bgClass = "bg-gradient-to-b from-yellow-500/10 to-slate-900/60";
+                            glowClass = "shadow-[0_0_25px_rgba(234,179,8,0.15)]";
+                        } else if (isSecond) {
+                            heightClass = "h-60";
+                            borderClass = "border-slate-400/40";
+                            bgClass = "bg-gradient-to-b from-slate-400/5 to-slate-900/60";
+                        } else if (isThird) {
+                            heightClass = "h-56";
+                            borderClass = "border-amber-700/40";
+                            bgClass = "bg-gradient-to-b from-amber-700/5 to-slate-900/60";
+                        }
+
+                        return (
+                            <motion.div
+                                key={player._id}
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                                className={`glass-card ${heightClass} ${borderClass} ${bgClass} ${glowClass} flex flex-col items-center justify-between p-6 relative`}
+                            >
+                                {/* Rank indicator floating */}
+                                <div className="absolute top-4 left-4">
+                                    {getRankBadge(player.rank)}
+                                </div>
+
+                                {/* Sparkle highlight for #1 */}
+                                {isFirst && (
+                                    <div className="absolute top-4 right-4 text-yellow-400">
+                                        <Sparkles className="h-5 w-5 animate-pulse" />
+                                    </div>
+                                )}
+
+                                {/* User info */}
+                                <div className="flex flex-col items-center mt-4 text-center">
+                                    <div className={`w-20 h-20 rounded-full overflow-hidden border-2 mb-3 relative
+                                        ${isFirst ? 'border-yellow-400' : isSecond ? 'border-slate-400' : 'border-amber-600'}`}>
+                                        {player.avatar ? (
+                                            <img src={player.avatar} alt={player.username} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center bg-slate-800 text-slate-300 font-bold text-xl">
+                                                {player.username.substring(0, 2).toUpperCase()}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <h3 className="font-extrabold text-white text-lg tracking-tight truncate max-w-[180px]">{player.username}</h3>
+                                    
+                                    {/* Player Badges in line */}
+                                    <div className="flex gap-1 mt-1.5 justify-center flex-wrap h-6">
+                                        {player.badges && player.badges.slice(0, 3).map((badge, bIdx) => (
+                                            <span 
+                                                key={bIdx} 
+                                                className="cursor-help text-sm" 
+                                                title={`${badge.name}: ${badge.description}`}
+                                            >
+                                                {badge.icon || '🏆'}
+                                            </span>
+                                        ))}
+                                        {player.badges && player.badges.length > 3 && (
+                                            <span className="text-[10px] bg-slate-800 border border-slate-700 px-1 py-0.5 rounded text-slate-400 font-bold">
+                                                +{player.badges.length - 3}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Dynamic Score / Points indicator */}
+                                <div className="w-full text-center bg-slate-900/50 rounded-xl py-2 px-4 border border-slate-800/80">
+                                    <span className="text-xs text-slate-400 block uppercase tracking-wider">{getPointsLabel()}</span>
+                                    <span className="text-xl font-extrabold text-white font-mono bg-gradient-to-r bg-clip-text">
+                                        {rankingType === 'monthly' && player.points > 0 ? `+${player.points}` : player.points}
+                                    </span>
+                                </div>
+                            </motion.div>
+                        );
+                    })}
+                </div>
+            )}
+
+            {/* LEADERBOARD TABLE */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                key={activeGameId} 
                 className="glass-card overflow-hidden"
             >
-                <div className="p-6 border-b border-slate-700 bg-slate-800/50 flex justify-between items-center">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                        {gameName} Leaderboard
+                <div className="p-5 border-b border-slate-800 bg-slate-900/20 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Trophy className="h-5 w-5 text-indigo-400" />
+                        <span>Esports Ladder</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400">
+                            {rankingType.toUpperCase()}
+                        </span>
                     </h2>
-                    <span className="text-sm text-gray-400">Top 100 Players</span>
+                    
+                    <span className="text-xs text-slate-400 font-medium">
+                        Showing {leaderboard.length} of {pagination.total} competitive players
+                    </span>
                 </div>
 
                 {loading ? (
-                    <div className="p-12 text-center text-gray-400">Loading rankings...</div>
+                    <div className="p-20 text-center text-slate-400">
+                        <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                        <span>Updating rankings arena...</span>
+                    </div>
                 ) : leaderboard.length === 0 ? (
-                    <div className="p-12 text-center text-gray-400">No ranked players found for this game yet.</div>
+                    <div className="p-20 text-center text-slate-400">
+                        <Award className="h-10 w-10 text-slate-600 mx-auto mb-3" />
+                        <p className="font-bold text-white text-base">No players found</p>
+                        <p className="text-xs text-slate-500 mt-1">Try adapting your search filter or game options.</p>
+                    </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-900/50 text-gray-400 text-sm uppercase tracking-wider">
-                                <tr>
-                                    <th className="px-6 py-4 font-medium">Rank</th>
-                                    <th className="px-6 py-4 font-medium">Player</th>
-                                    <th className="px-6 py-4 font-medium text-right">Rating</th>
-                                    <th className="px-6 py-4 font-medium text-center">W / L</th>
-                                    <th className="px-6 py-4 font-medium text-right">Win Rate</th>
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-slate-900/40 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                                    <th className="px-6 py-4 font-bold text-center w-20">Rank</th>
+                                    <th className="px-6 py-4 font-bold">Player</th>
+                                    <th className="px-6 py-4 font-bold text-right">{getPointsLabel()}</th>
+                                    <th className="px-6 py-4 font-bold text-center w-36">Wins / Losses</th>
+                                    <th className="px-6 py-4 font-bold text-right w-28">Win Rate</th>
+                                    <th className="px-6 py-4 font-bold text-center w-28">Achievements</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-700/50">
-                                {leaderboard.map((player) => (
-                                    <tr key={player._id} className="hover:bg-slate-700/30 transition-colors">
-                                        <td className="px-6 py-4 w-20">
-                                            <div className="flex justify-center w-8">
+                            <tbody className="divide-y divide-slate-800/40">
+                                {listPlayers.map((player) => (
+                                    <tr 
+                                        key={player._id} 
+                                        className="hover:bg-slate-800/30 transition-colors group"
+                                    >
+                                        <td className="px-6 py-4">
+                                            <div className="flex justify-center">
                                                 {getRankBadge(player.rank)}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-slate-700 overflow-hidden border border-slate-600">
+                                                <div className="w-9 h-9 rounded-full bg-slate-800 overflow-hidden border border-slate-700 flex-shrink-0">
                                                     {player.avatar ? (
                                                         <img src={player.avatar} alt="" className="w-full h-full object-cover" />
                                                     ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-xs text-gray-500 font-bold">
+                                                        <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-bold bg-slate-800">
                                                             {player.username.substring(0, 2).toUpperCase()}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <span className="font-bold text-white">{player.username}</span>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="font-bold text-white group-hover:text-indigo-400 transition-colors truncate">
+                                                        {player.username}
+                                                    </span>
+                                                    {/* Row Badges */}
+                                                    <div className="flex gap-1.5 mt-0.5 flex-wrap">
+                                                        {player.badges && player.badges.slice(0, 4).map((badge, bIdx) => (
+                                                            <span 
+                                                                key={bIdx} 
+                                                                className="cursor-help text-xs" 
+                                                                title={`${badge.name}: ${badge.description}`}
+                                                            >
+                                                                {badge.icon || '👑'}
+                                                            </span>
+                                                        ))}
+                                                        {player.badges && player.badges.length > 4 && (
+                                                            <span className="text-[9px] bg-slate-800 border border-slate-700 px-1 rounded text-slate-400 font-bold">
+                                                                +{player.badges.length - 4}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <span className="text-indigo-400 font-bold font-mono">{player.rating}</span>
+                                            <span className="text-white font-extrabold font-mono text-sm bg-gradient-to-r bg-clip-text">
+                                                {rankingType === 'monthly' && player.points > 0 ? `+${player.points}` : player.points}
+                                            </span>
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="text-emerald-400">{player.wins}</span>
-                                            <span className="text-gray-600 mx-2">/</span>
-                                            <span className="text-red-400">{player.losses}</span>
+                                            <div className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold">
+                                                <span className="text-emerald-400">{player.wins}W</span>
+                                                <span className="text-slate-600">/</span>
+                                                <span className="text-rose-400">{player.losses}L</span>
+                                            </div>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <span className={`${player.winRate >= 50 ? 'text-emerald-400' : 'text-gray-400'}`}>
-                                                {player.winRate}%
-                                            </span>
+                                            <div className="flex flex-col items-end">
+                                                <span className={`text-sm font-bold font-mono ${player.winRate >= 60 ? 'text-emerald-400' : player.winRate >= 50 ? 'text-slate-200' : 'text-slate-400'}`}>
+                                                    {player.winRate}%
+                                                </span>
+                                                <div className="w-16 bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
+                                                    <div 
+                                                        className={`h-full rounded-full ${player.winRate >= 50 ? 'bg-emerald-400' : 'bg-slate-500'}`}
+                                                        style={{ width: `${player.winRate}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center justify-center gap-1.5 text-slate-300 text-xs bg-slate-800/60 border border-slate-700/40 px-2 py-1 rounded-lg w-max mx-auto">
+                                                <Award className="h-3.5 w-3.5 text-indigo-400" />
+                                                <span className="font-bold">{player.achievementsCount}</span>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                )}
+
+                {/* PAGINATION CONTROLS */}
+                {pagination.totalPages > 1 && (
+                    <div className="p-4 border-t border-slate-800 bg-slate-900/10 flex items-center justify-between">
+                        <span className="text-xs text-slate-400 font-medium">
+                            Page <span className="text-white font-bold">{pagination.page}</span> of <span className="text-white font-bold">{pagination.totalPages}</span>
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => fetchLeaderboard(pagination.page - 1)}
+                                disabled={pagination.page === 1 || loading}
+                                className="p-2 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                                onClick={() => fetchLeaderboard(pagination.page + 1)}
+                                disabled={pagination.page === pagination.totalPages || loading}
+                                className="p-2 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </button>
+                        </div>
                     </div>
                 )}
             </motion.div>

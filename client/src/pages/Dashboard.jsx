@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Trophy, Users, Shield, UserPlus, LogIn, RefreshCw,
   TrendingUp, Swords, Activity, Star, ChevronRight,
@@ -9,8 +9,55 @@ import {
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts';
 import { useAuth } from '../context/AuthContext';
 import { useSocketEvent } from '../context/SocketContext';
+import AchievementsList from '../components/AchievementsList';
 
 const API = import.meta.env.VITE_API_URL;
+
+// Animated stat counters
+const AnimatedCounter = ({ value }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const stringVal = String(value);
+    const hasPercent = stringVal.includes('%');
+    const target = parseFloat(stringVal.replace('%', ''));
+
+    if (isNaN(target)) {
+      setCount(value);
+      return;
+    }
+
+    if (shouldReduceMotion) {
+      setCount(value);
+      return;
+    }
+
+    let start = 0;
+    const duration = 1000; // 1s
+    const startTime = performance.now();
+
+    const updateCount = (currentTime) => {
+      const elapsedTime = currentTime - startTime;
+      const progress = Math.min(elapsedTime / duration, 1);
+      
+      const easeProgress = progress * (2 - progress); // easeOutQuad
+      const current = Math.floor(easeProgress * target);
+
+      setCount(hasPercent ? `${current}%` : current);
+
+      if (progress < 1) {
+        requestAnimationFrame(updateCount);
+      } else {
+        setCount(value);
+      }
+    };
+
+    requestAnimationFrame(updateCount);
+  }, [value, shouldReduceMotion]);
+
+  return <>{count}</>;
+};
 
 // Rank tier based on ELO
 const getRank = (elo) => {
@@ -23,15 +70,21 @@ const getRank = (elo) => {
   return               { label: 'Bronze',         color: '#b45309', icon: '🥉' };
 };
 
-const StatCard = ({ icon: Icon, label, value, sub, color, bar }) => (
-  <motion.div whileHover={{ y: -2 }} className="glass-card flex flex-col gap-3">
+const StatCard = ({ icon: Icon, label, value, sub, color, bar, variants }) => (
+  <motion.div 
+    variants={variants}
+    whileHover={{ y: -2, scale: 1.01, boxShadow: '0px 10px 30px rgba(99, 102, 241, 0.06)' }} 
+    className="glass-card flex flex-col gap-3"
+  >
     <div className="flex items-center justify-between">
       <span className="text-xs font-semibold uppercase tracking-widest text-gray-500">{label}</span>
       <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${color}18` }}>
         <Icon className="h-4 w-4" style={{ color }} />
       </div>
     </div>
-    <div className="text-3xl font-display font-bold text-white">{value}</div>
+    <div className="text-3xl font-display font-bold text-white">
+      <AnimatedCounter value={value} />
+    </div>
     {sub && <div className="text-xs text-gray-500">{sub}</div>}
     {bar !== undefined && (
       <div className="stat-bar-track mt-1">
@@ -81,8 +134,24 @@ const MatchRow = ({ match, userId }) => {
 };
 
 const Dashboard = () => {
-  const { user: authUser, login } = useAuth();
+  const { user: authUser, updateUser } = useAuth();
   const navigate = useNavigate();
+  const fetchedRef = useRef(false);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 15 },
+    show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+  };
 
   const [liveUser, setLiveUser]     = useState(authUser);
   const [analytics, setAnalytics]   = useState(null);
@@ -96,7 +165,7 @@ const Dashboard = () => {
   const token = localStorage.getItem('token');
 
   const fetchAnalytics = useCallback(async () => {
-    if (!authUser?._id) return;
+    if (!authUser?._id || !token) return;
     try {
       const res = await fetch(`${API}/api/v1/analytics/player/${authUser._id}`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -105,26 +174,43 @@ const Dashboard = () => {
         const data = await res.json();
         setAnalytics(data);
         setMatches(data.recentMatches || []);
+        
+        const currentStats = authUser.stats || {};
+        const newWins = data.stats?.wins ?? currentStats.wins;
+        const newLosses = data.stats?.losses ?? currentStats.losses;
+        const newMatchesPlayed = data.stats?.matchesPlayed ?? currentStats.matchesPlayed;
+        const newRankPoints = data.stats?.currentElo ?? currentStats.rankPoints;
+        const newConsistency = data.stats?.consistency ?? currentStats.consistency;
+
+        const statsChanged = 
+          currentStats.wins !== newWins ||
+          currentStats.losses !== newLosses ||
+          currentStats.matchesPlayed !== newMatchesPlayed ||
+          currentStats.rankPoints !== newRankPoints ||
+          currentStats.consistency !== newConsistency;
+
         const updated = {
           ...authUser,
           stats: {
-            ...authUser.stats,
-            wins: data.stats?.wins ?? authUser.stats?.wins,
-            losses: data.stats?.losses ?? authUser.stats?.losses,
-            matchesPlayed: data.stats?.matchesPlayed ?? authUser.stats?.matchesPlayed,
-            rankPoints: data.stats?.currentElo ?? authUser.stats?.rankPoints,
-            consistency: data.stats?.consistency ?? authUser.stats?.consistency,
+            ...currentStats,
+            wins: newWins,
+            losses: newLosses,
+            matchesPlayed: newMatchesPlayed,
+            rankPoints: newRankPoints,
+            consistency: newConsistency,
           }
         };
         setLiveUser(updated);
-        login(updated, token);
+        if (statsChanged) {
+          updateUser(updated);
+        }
         setLastUpdated(new Date());
       }
     } catch (e) { console.error(e); }
-  }, [authUser?._id, token]);
+  }, [authUser?._id, token, updateUser]);
 
   const fetchTeam = useCallback(async () => {
-    if (!authUser?._id) return;
+    if (!authUser?._id || !token) return;
     setTeamLoading(true);
     try {
       const res = await fetch(`${API}/api/v1/teams/my-team`, {
@@ -137,9 +223,12 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (!authUser) { navigate('/login'); return; }
+    if (!token) return;
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
     fetchAnalytics();
     fetchTeam();
-  }, [authUser?._id]);
+  }, [authUser?._id, token]);
 
   const refresh = useCallback(() => {
     fetchAnalytics(); fetchTeam(); setRefreshKey(k => k + 1);
@@ -199,17 +288,21 @@ const Dashboard = () => {
       </motion.div>
 
       {/* ── Stat Cards ── */}
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={Star}      label="Rank Rating"  value={stats.rankPoints ?? 0}    sub={`${rank.label} tier`}           color="#818cf8" bar={Math.min((stats.rankPoints || 0) / 30, 100)} />
-        <StatCard icon={TrendingUp} label="Win Rate"    value={`${winRate}%`}             sub={`${stats.wins ?? 0}W / ${stats.losses ?? 0}L`} color="#34d399" bar={winRate} />
-        <StatCard icon={Swords}    label="Matches"      value={stats.matchesPlayed ?? 0}  sub="total played"                   color="#60a5fa" />
-        <StatCard icon={Zap}       label="Consistency"  value={stats.consistency ?? 0}    sub="performance index"              color="#f59e0b" bar={Math.min(stats.consistency || 0, 100)} />
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+      >
+        <StatCard variants={itemVariants} icon={Star}      label="Rank Rating"  value={stats.rankPoints ?? 0}    sub={`${rank.label} tier`}           color="#818cf8" bar={Math.min((stats.rankPoints || 0) / 30, 100)} />
+        <StatCard variants={itemVariants} icon={TrendingUp} label="Win Rate"    value={`${winRate}%`}             sub={`${stats.wins ?? 0}W / ${stats.losses ?? 0}L`} color="#34d399" bar={winRate} />
+        <StatCard variants={itemVariants} icon={Swords}    label="Matches"      value={stats.matchesPlayed ?? 0}  sub="total played"                   color="#60a5fa" />
+        <StatCard variants={itemVariants} icon={Zap}       label="Consistency"  value={stats.consistency ?? 0}    sub="performance index"              color="#f59e0b" bar={Math.min(stats.consistency || 0, 100)} />
       </motion.div>
 
       {/* ── Tabs ── */}
       <div className="flex gap-1 mb-6 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-fit">
-        {['overview', 'matches', 'team'].map(tab => (
+        {['overview', 'matches', 'team', 'achievements'].map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 rounded-lg text-sm font-semibold capitalize transition-all ${
               activeTab === tab
@@ -426,6 +519,13 @@ const Dashboard = () => {
               </div>
             )}
           </div>
+        </motion.div>
+      )}
+
+      {/* ── Achievements Tab ── */}
+      {activeTab === 'achievements' && (
+        <motion.div key="achievements" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <AchievementsList />
         </motion.div>
       )}
 

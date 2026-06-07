@@ -12,12 +12,12 @@ const resetAdmin = async () => {
         await mongoose.connect(uri);
         console.log('MongoDB Connected');
 
-        const adminEmail = 'admin@cortexclash.com';
+        const adminEmail = 'cortexclashservice@gmail.com';
         let admin = await User.findOne({ email: adminEmail });
 
         if (admin) {
             console.log('Admin user found. Updating password...');
-            admin.password = 'adminpassword123';
+            admin.password = 'password123';
             admin.role = 'admin'; 
             await admin.save();
             console.log('Admin updated: password reset and role confirmed.');
@@ -26,7 +26,7 @@ const resetAdmin = async () => {
             admin = await User.create({
                 username: 'SystemAdmin',
                 email: adminEmail,
-                password: 'adminpassword123',
+                password: 'password123',
                 role: 'admin',
                 bio: 'System Administrator'
             });
@@ -35,7 +35,7 @@ const resetAdmin = async () => {
 
         console.log('Verifying password hash...');
         const verifyAdmin = await User.findOne({ email: adminEmail });
-        const matches = await verifyAdmin.matchPassword('adminpassword123');
+        const matches = await verifyAdmin.matchPassword('password123');
         console.log(`Password verification result: ${matches}`);
 
         await mongoose.disconnect();

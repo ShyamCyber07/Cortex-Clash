@@ -54,6 +54,13 @@ const _runRankingsUpdate = async (matchId) => {
     else {
         await processDuelRanking(match, game, participants, seasonId);
     }
+
+    try {
+        const socket = require('../socket');
+        socket.getIO().emit('leaderboard_update', { type: 'match_ended', matchId });
+    } catch (err) {
+        // Safe to ignore if socket is not initialized (e.g. background worker)
+    }
 };
 
 const updateRankings = async (matchId) => {
@@ -222,13 +229,18 @@ const processMultiplayerRanking = async (match, game, participants, seasonId) =>
 const updateUserStats = (user, gameId, newRank, isWin, delta, seasonId) => {
     
     const existingGameStats = user.gameStats?.get(gameId) || {
-        rankPoints: 1000, wins: 0, losses: 0, matchesPlayed: 0
+        rankPoints: 1000, wins: 0, losses: 0, matchesPlayed: 0, winStreak: 0
     };
 
     existingGameStats.rankPoints = newRank;
     existingGameStats.matchesPlayed += 1;
-    if (isWin) existingGameStats.wins += 1;
-    else existingGameStats.losses += 1;
+    if (isWin) {
+        existingGameStats.wins += 1;
+        existingGameStats.winStreak = (existingGameStats.winStreak || 0) + 1;
+    } else {
+        existingGameStats.losses += 1;
+        existingGameStats.winStreak = 0;
+    }
 
     if (!user.gameStats) user.gameStats = new Map();
     user.gameStats.set(gameId, existingGameStats);
@@ -239,17 +251,23 @@ const updateUserStats = (user, gameId, newRank, isWin, delta, seasonId) => {
         
         
         
+        
 
         let seasonData = user.seasonStats?.get(sId) || {};
         let sGameStats = seasonData[gameId] || {
-            rankPoints: 1000, wins: 0, losses: 0, matchesPlayed: 0
+            rankPoints: 1000, wins: 0, losses: 0, matchesPlayed: 0, winStreak: 0
         };
 
         
         sGameStats.rankPoints = (sGameStats.rankPoints || 1000) + delta;
         sGameStats.matchesPlayed = (sGameStats.matchesPlayed || 0) + 1;
-        if (isWin) sGameStats.wins = (sGameStats.wins || 0) + 1;
-        else sGameStats.losses = (sGameStats.losses || 0) + 1;
+        if (isWin) {
+            sGameStats.wins = (sGameStats.wins || 0) + 1;
+            sGameStats.winStreak = (sGameStats.winStreak || 0) + 1;
+        } else {
+            sGameStats.losses = (sGameStats.losses || 0) + 1;
+            sGameStats.winStreak = 0;
+        }
 
         seasonData[gameId] = sGameStats;
 
@@ -270,4 +288,33 @@ const updateUserStats = (user, gameId, newRank, isWin, delta, seasonId) => {
     user.markModified('gameStats');
 };
 
-module.exports = { updateRankings, _runRankingsUpdate, getGameStats };
+const getMonthlyEloGain = (user) => {
+    if (!user.stats) return 0;
+    const currentElo = user.stats.rankPoints || 1000;
+    const history = user.stats.eloHistory || [];
+    if (history.length === 0) return 0;
+
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    const priorEntries = history.filter(h => new Date(h.date) < startOfMonth);
+    if (priorEntries.length > 0) {
+        priorEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+        return currentElo - priorEntries[0].rating;
+    }
+
+    const currentMonthEntries = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const firstEloOfThisMonth = currentMonthEntries[0].rating || 1000;
+    return currentElo - firstEloOfThisMonth;
+};
+
+const getTournamentWins = (user) => {
+    if (!user.badges || user.badges.length === 0) return 0;
+    return user.badges.filter(badge => {
+        const name = (badge.name || '').toLowerCase();
+        return name.includes('champion') && !name.includes('elite champion');
+    }).length;
+};
+
+module.exports = { updateRankings, _runRankingsUpdate, getGameStats, getMonthlyEloGain, getTournamentWins };

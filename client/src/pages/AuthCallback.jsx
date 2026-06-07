@@ -17,7 +17,13 @@ const AuthCallback = () => {
             try {
                 const userData = JSON.parse(decodeURIComponent(userStr));
                 login(userData, token);
-                navigate('/dashboard', { replace: true });
+                if (userData.isVerified === false) {
+                    navigate('/verify-email', { replace: true });
+                } else if (userData.isProfileComplete === false) {
+                    navigate('/complete-profile', { replace: true });
+                } else {
+                    navigate('/dashboard', { replace: true });
+                }
             } catch (e) {
                 console.error('Google auth callback parse error:', e);
                 navigate('/login?error=google', { replace: true });

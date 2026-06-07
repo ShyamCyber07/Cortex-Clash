@@ -82,8 +82,8 @@ Cortex Clash is a production-grade, full-stack esports tournament management pla
     ```
 
     **Default Admin Credentials:**
-    - Email: `admin@cortexclash.com`
-    - Password: `adminpassword123`
+    - Email: `cortexclashservice@gmail.com`
+    - Password: `password123`
 
 2.  **Start Backend**:
     ```bash

@@ -14,8 +14,20 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (user) {
+      if (user.isVerified === false) {
+        navigate('/verify-email');
+      } else if (user.isProfileComplete === false) {
+        navigate('/complete-profile');
+      } else {
+        navigate('/dashboard');
+      }
+    }
+  }, [user, navigate]);
 
   // Show error if Google auth failed
   useEffect(() => {
@@ -36,7 +48,13 @@ const Login = () => {
       const data = await response.json();
       if (response.ok) {
         login(data, data.token);
-        navigate('/dashboard');
+        if (data.isVerified === false) {
+          navigate('/verify-email');
+        } else if (data.isProfileComplete === false) {
+          navigate('/complete-profile');
+        } else {
+          navigate('/dashboard');
+        }
       } else {
         setError(data.message || 'Login failed');
       }

@@ -14,8 +14,17 @@ const PlayerAnalytics = () => {
     useEffect(() => {
         const fetchAnalytics = async () => {
             try {
+                const token = localStorage.getItem('token');
+                const userStr = localStorage.getItem('user');
+                let user = null;
+                try {
+                    if (userStr) user = JSON.parse(userStr);
+                } catch (e) {}
+
+                if (!user?._id || !token) return;
+
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/analytics/player/${targetId}`, {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
                 setData(result);

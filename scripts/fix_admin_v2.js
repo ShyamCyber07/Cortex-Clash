@@ -17,8 +17,8 @@ const resetAdmin = async () => {
         await mongoose.connect(uri);
         console.log('MongoDB Connected Successfully');
 
-        const adminEmail = 'admin@cortexclash.com';
-        const newPassword = 'adminpassword123';
+        const adminEmail = 'cortexclashservice@gmail.com';
+        const newPassword = 'password123';
 
         
         let admin = await User.findOne({ email: adminEmail });

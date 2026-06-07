@@ -6,7 +6,7 @@ const { protect, organizer } = require('../middleware/authMiddleware');
 const { updateRankings, getGameStats } = require('../services/rankingService');
 const { getPrediction, recordMatchPredictionResult } = require('../services/aiService');
 const AuditLog = require('../models/AuditLog');
-const { integrityQueue, aiMetricsQueue, tournamentQueue } = require('../config/queue');
+const { integrityQueue, aiMetricsQueue, tournamentQueue, matchAnalysisQueue } = require('../config/queue');
 
 
 
@@ -152,8 +152,49 @@ router.post('/:id/result', protect, async (req, res, next) => {
 
         match.status = 'completed';
         match.winner = winnerId;
+        match.endTime = new Date();
 
         await match.save();
+
+        // 1. Refresh rankings (both queue and synchronous local execution for safety/dev)
+        try {
+            await updateRankings(match._id);
+            const { _runRankingsUpdate } = require('../services/rankingService');
+            await _runRankingsUpdate(match._id);
+        } catch (rankErr) {
+            console.error('[MATCH RESULT] Failed to update rankings:', rankErr.message);
+        }
+
+        // 2. Advance tournament bracket
+        try {
+            const { advanceTournamentBracket } = require('../services/tournamentAutomator');
+            await advanceTournamentBracket(match._id);
+        } catch (bracketErr) {
+            console.error('[MATCH RESULT] Failed to advance bracket:', bracketErr.message);
+        }
+
+        // Add additional background queue tasks
+        try {
+            await integrityQueue.add('analyze-match', { matchId: match._id });
+            await aiMetricsQueue.add('record-prediction', { matchId: match._id });
+            await matchAnalysisQueue.add('analyze-match-performance', { matchId: match._id });
+        } catch (queueErr) {
+            console.error('[MATCH RESULT] Failed to add integrity/prediction queue jobs:', queueErr.message);
+        }
+
+        // 3. Notify connected users via Socket.io
+        const io = require('../socket').getIO();
+        io.to(`match_${match._id}`).emit('match_update', match);
+        io.emit('tournament_update', { tournamentId: match.tournamentId || match.tournament, matchId: match._id });
+        io.emit('leaderboard_update', { type: 'match_ended', matchId: match._id });
+
+        // Notify each participant their stats changed
+        const updatedMatch = await Match.findById(match._id).populate('participants', '_id');
+        if (updatedMatch?.participants) {
+            for (const p of updatedMatch.participants) {
+                io.emit('user_stats_update', { userId: p._id.toString() });
+            }
+        }
 
         res.status(200).json(match);
     } catch (err) {
@@ -196,11 +237,34 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
         const AuditLog = require('../models/AuditLog');
 
         await match.save();
-        await updateRankings(match._id);
-        
-        await integrityQueue.add('analyze-match', { matchId: match._id });
-        await aiMetricsQueue.add('record-prediction', { matchId: match._id });
-        await tournamentQueue.add('advance-bracket', { matchId: match._id });
+
+        // 1. Refresh rankings (both queue and synchronous local execution for safety/dev)
+        try {
+            await updateRankings(match._id);
+            const { _runRankingsUpdate } = require('../services/rankingService');
+            await _runRankingsUpdate(match._id);
+        } catch (rankErr) {
+            console.error('[MATCH CONFIRM] Failed to update rankings:', rankErr.message);
+        }
+
+        // 2. Advance tournament bracket
+        try {
+            const { advanceTournamentBracket } = require('../services/tournamentAutomator');
+            await advanceTournamentBracket(match._id);
+        } catch (bracketErr) {
+            console.error('[MATCH CONFIRM] Failed to advance bracket:', bracketErr.message);
+        }
+
+        // Add additional background queue tasks
+        try {
+            await integrityQueue.add('analyze-match', { matchId: match._id });
+            await aiMetricsQueue.add('record-prediction', { matchId: match._id });
+            await tournamentQueue.add('advance-bracket', { matchId: match._id });
+            await matchAnalysisQueue.add('analyze-match-performance', { matchId: match._id });
+        } catch (queueErr) {
+            console.error('[MATCH CONFIRM] Failed to add background queue jobs:', queueErr.message);
+        }
+
         console.log(`[MATCH] Match ${match._id} verified and completed`);
 
         
@@ -213,7 +277,8 @@ router.post('/:id/confirm', protect, async (req, res, next) => {
         });
 
         io.to(`match_${match._id}`).emit('match_update', match);
-        io.emit('tournament_update', { tournamentId: match.tournament, matchId: match._id });
+        io.emit('tournament_update', { tournamentId: match.tournamentId || match.tournament, matchId: match._id });
+        io.emit('leaderboard_update', { type: 'match_ended', matchId: match._id });
 
         // Notify each participant their stats changed
         const updatedMatch = await Match.findById(match._id).populate('participants', '_id');

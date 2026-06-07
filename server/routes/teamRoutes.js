@@ -82,8 +82,6 @@ router.get('/my-team', protect, async (req, res, next) => {
     }
 });
 
-module.exports = router;
-
 // POST /api/v1/teams/remove-member
 router.post('/remove-member', protect, async (req, res, next) => {
     try {
@@ -117,3 +115,47 @@ router.post('/remove-member', protect, async (req, res, next) => {
         next(err);
     }
 });
+
+const User = require('../models/User');
+
+// POST /api/v1/teams/invite - Invite a user to the captain's team
+router.post('/invite', protect, async (req, res, next) => {
+    try {
+        const { username } = req.body;
+        if (!username) {
+            return res.status(400).json({ message: 'Username to invite is required.' });
+        }
+
+        const team = await Team.findOne({ captain: req.user._id });
+        if (!team) {
+            return res.status(403).json({ message: 'Only team captains can invite members.' });
+        }
+
+        const targetUser = await User.findOne({ username });
+        if (!targetUser) {
+            return res.status(404).json({ message: 'User not found.' });
+        }
+
+        // Check if user is already in a team
+        const targetUserTeam = await Team.findOne({ members: targetUser._id });
+        if (targetUserTeam) {
+            return res.status(400).json({ message: 'User is already in a team.' });
+        }
+
+        // Dispatch team invitation notification
+        const { sendNotification } = require('../services/notificationService');
+        await sendNotification({
+            userId: targetUser._id,
+            title: 'Team Invitation',
+            message: `You have been invited by ${req.user.username} to join team "${team.name}"! Use invite code "${team.inviteCode}" to join.`,
+            type: 'team_invitation',
+            relatedId: team._id
+        });
+
+        res.json({ success: true, message: `Invitation successfully sent to ${username}.` });
+    } catch (err) {
+        next(err);
+    }
+});
+
+module.exports = router;

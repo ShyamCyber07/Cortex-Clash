@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Trophy, Clock, Shield, AlertTriangle, Activity, TrendingUp } from 'lucide-react';
+import { Trophy, Clock, Shield, AlertTriangle, Activity, TrendingUp, Sparkles, Lightbulb, Target, Zap } from 'lucide-react';
 import { useSocket } from '../../context/SocketContext';
 import AIPredictionCard from '../../components/Tournament/AIPredictionCard';
 
@@ -19,6 +19,8 @@ const MatchRoom = () => {
     
     const [prediction, setPrediction] = useState(null);
     const [loadingPrediction, setLoadingPrediction] = useState(false);
+    const [analysis, setAnalysis] = useState(null);
+    const [loadingAnalysis, setLoadingAnalysis] = useState(false);
 
     const user = JSON.parse(localStorage.getItem('user'));
     const socket = useSocket();
@@ -36,6 +38,7 @@ const MatchRoom = () => {
                 setMatch(data);
                 if (data.status === 'completed') {
                     setWinnerId(data.winner?._id || data.winner);
+                    fetchAnalysis();
                 }
                 
                 if (data.status !== 'completed' && data.participants?.length === 2) {
@@ -66,6 +69,25 @@ const MatchRoom = () => {
         }
     };
 
+    const fetchAnalysis = async () => {
+        const token = localStorage.getItem('token');
+        if (!user?._id || !token) return;
+        setLoadingAnalysis(true);
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/ai/match/${id}/analysis`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                setAnalysis(data);
+            }
+        } catch (err) {
+            console.error("Failed to load match analysis", err);
+        } finally {
+            setLoadingAnalysis(false);
+        }
+    };
+
     
     useEffect(() => {
         if (!socket || !id) return;
@@ -82,6 +104,7 @@ const MatchRoom = () => {
             setMatch(updatedMatch);
             if (updatedMatch.status === 'completed') {
                 setWinnerId(updatedMatch.winner?._id || updatedMatch.winner);
+                fetchAnalysis();
             }
         };
 
@@ -401,6 +424,90 @@ const MatchRoom = () => {
                         </form>
                     )}
                 </div>
+
+                {isCompleted && (
+                    <div className="mt-8 border-t border-slate-700/60 pt-8">
+                        <div className="flex items-center gap-2 mb-6">
+                            <Sparkles className="h-5 w-5 text-indigo-400" />
+                            <h3 className="text-xl font-display font-bold text-white">AI Performance Match Analysis</h3>
+                        </div>
+                        
+                        {loadingAnalysis ? (
+                            <div className="text-center py-8 text-gray-400 text-sm">
+                                <div className="w-8 h-8 rounded-full border-2 border-indigo-500/20 border-t-indigo-500 animate-spin mx-auto mb-3" />
+                                Analyzing match stats and generating insights...
+                            </div>
+                        ) : analysis ? (
+                            <div className="space-y-6">
+                                {/* Performance Stats Row */}
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div className="bg-slate-900/40 p-4 border border-slate-800/80 rounded-xl">
+                                        <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Win Rate</span>
+                                        <span className="text-lg font-bold text-white">{analysis.winRate}%</span>
+                                    </div>
+                                    <div className="bg-slate-900/40 p-4 border border-slate-800/80 rounded-xl">
+                                        <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Loss Rate</span>
+                                        <span className="text-lg font-bold text-white">{analysis.lossRate}%</span>
+                                    </div>
+                                    <div className="bg-slate-900/40 p-4 border border-slate-800/80 rounded-xl">
+                                        <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Current Streak</span>
+                                        <span className="text-lg font-bold text-emerald-400 flex items-center gap-1">
+                                            <Zap className="h-4 w-4 text-emerald-400 fill-emerald-400/20" /> {analysis.streak} Wins
+                                        </span>
+                                    </div>
+                                    <div className="bg-slate-900/40 p-4 border border-slate-800/80 rounded-xl">
+                                        <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Tournament round</span>
+                                        <span className="text-sm font-bold text-indigo-400 truncate block">{analysis.tournamentPerformance}</span>
+                                    </div>
+                                </div>
+
+                                {/* Summary */}
+                                <div className="bg-slate-900/30 p-5 border border-indigo-500/10 rounded-2xl relative overflow-hidden bg-gradient-to-r from-indigo-500/5 to-purple-500/5">
+                                    <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500" />
+                                    <h4 className="text-sm font-bold text-white mb-2 uppercase tracking-wide flex items-center gap-1.5">
+                                        <Activity className="h-4 w-4 text-indigo-400" /> Performance Summary
+                                    </h4>
+                                    <p className="text-sm text-gray-300 leading-relaxed">{analysis.summary}</p>
+                                </div>
+
+                                {/* Insights & Improvements */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="bg-slate-900/30 p-5 border border-slate-800 rounded-2xl">
+                                        <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wide flex items-center gap-1.5">
+                                            <Target className="h-4 w-4 text-emerald-400" /> Match Insights
+                                        </h4>
+                                        <ul className="space-y-3">
+                                            {analysis.insights.map((insight, idx) => (
+                                                <li key={idx} className="text-xs text-gray-300 flex items-start gap-2 leading-relaxed">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                                                    <span>{insight}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="bg-slate-900/30 p-5 border border-slate-800 rounded-2xl bg-gradient-to-br from-amber-500/5 to-transparent border-amber-500/10">
+                                        <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wide flex items-center gap-1.5">
+                                            <Lightbulb className="h-4 w-4 text-amber-400" /> Actionable Recommendations
+                                        </h4>
+                                        <ul className="space-y-3">
+                                            {analysis.improvements.map((improvement, idx) => (
+                                                <li key={idx} className="text-xs text-gray-300 flex items-start gap-2 leading-relaxed">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                                                    <span>{improvement}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="text-center py-4 text-sm text-gray-500">
+                                No analysis available for this match.
+                            </div>
+                        )}
+                    </div>
+                )}
             </motion.div>
         </div>
     );

@@ -1,7 +1,8 @@
 const express = require('express');
 const dotenv = require('dotenv');
+const path = require('path');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const cors = require('cors');
 const http = require('http');
@@ -38,6 +39,17 @@ const systemRoutes = require('./routes/systemRoutes');
 const teamRoutes = require('./routes/teamRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const achievementRoutes = require('./routes/achievementRoutes');
+const predictionRoutes = require('./routes/predictionRoutes');
+const adminAnalyticsRoutes = require('./routes/adminAnalyticsRoutes');
+const adminCheatRoutes = require('./routes/adminCheatRoutes');
+const compareRoutes = require('./routes/compareRoutes');
+const recruitmentRoutes = require('./routes/recruitmentRoutes');
+const tournamentHighlightRoutes = require('./routes/tournamentHighlightRoutes');
+const careerCoachRoutes = require('./routes/careerCoachRoutes');
+const supportRoutes = require('./routes/supportRoutes');
+
 
 const app = express();
 const server = http.createServer(app);
@@ -49,27 +61,11 @@ app.set("trust proxy", 1);
 app.use(helmet());
 
 
-const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : "";
-const allowedOrigins = [
-    "http://localhost:5173",
-    "https://shyamcyber07.github.io",
-    "https://YOUR_VERCEL_URL.vercel.app",
-    clientUrl
-].filter(Boolean);
+const { originCheck, allowedOrigins } = require('./config/cors');
 
 app.use(
     cors({
-        origin: function (origin, callback) {
-
-            if (!origin) return callback(null, true);
-
-            if (allowedOrigins.includes(origin)) {
-                callback(null, true);
-            } else {
-                console.warn(`Blocked CORS for origin: ${origin}`);
-                callback(new Error("Not allowed by CORS"));
-            }
-        },
+        origin: originCheck,
         credentials: true
     })
 );
@@ -163,10 +159,22 @@ app.use(`${apiPrefix}/seasons`, seasonRoutes);
 app.use(`${apiPrefix}/analytics`, analyticsRoutes);
 app.use(`${apiPrefix}/integrity`, integrityRoutes);
 app.use(`${apiPrefix}/ai`, aiRoutes);
+app.use('/api/ai', aiRoutes);
 app.use(`${apiPrefix}/system`, systemRoutes);
 app.use(`${apiPrefix}/auth`, authRoutes);
 app.use(`${apiPrefix}/admin`, adminRoutes);
+app.use(`${apiPrefix}/admin/cheat-detections`, adminCheatRoutes);
+app.use(`${apiPrefix}/notifications`, notificationRoutes);
+app.use(`${apiPrefix}/achievements`, achievementRoutes);
+app.use(`${apiPrefix}/predictions`, predictionRoutes);
+app.use(`${apiPrefix}/analytics/admin`, adminAnalyticsRoutes);
+app.use(`${apiPrefix}/compare`, compareRoutes);
+app.use(`${apiPrefix}/recruitment`, recruitmentRoutes);
+app.use(`${apiPrefix}/tournaments`, tournamentHighlightRoutes);
+app.use(`${apiPrefix}/career-coach`, careerCoachRoutes);
+app.use(`${apiPrefix}/support`, supportRoutes);
 app.use('/api/v1/teams', teamRoutes);
+
 
 
 app.get('/', (req, res) => {
@@ -215,7 +223,7 @@ connectDB()
         server.listen(PORT, () => {
             logger.info(`Server running in ${config.env} mode on port ${PORT}`);
             logger.info(`API accessible at http://localhost:${PORT}${apiPrefix}`);
-            logger.info(`Allowed Origins: ${allowedOrigins.join(', ')}`);
+            logger.info(`Allowed Origins: ${allowedOrigins.join(', ')} (and dynamic localhost ports in development)`);
         });
 
 

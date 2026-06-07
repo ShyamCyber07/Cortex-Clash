@@ -12,11 +12,23 @@ const AIHealthDashboard = () => {
     }, []);
 
     const fetchMetrics = async () => {
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        let user = null;
+        try {
+            if (userStr) user = JSON.parse(userStr);
+        } catch (e) {}
+
+        if (!user?._id || !token) {
+            setLoading(false);
+            return;
+        }
+
         try {
             const API_URL = import.meta.env.VITE_API_URL;
             const { data } = await axios.get(`${API_URL}/api/v1/ai/metrics`, {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                    Authorization: `Bearer ${token}`
                 }
             });
             setMetrics(data);

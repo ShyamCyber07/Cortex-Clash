@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { User, Mail, Lock, LogIn, Users } from 'lucide-react';
@@ -15,7 +15,19 @@ const Signup = () => {
   });
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user, login } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      if (user.isVerified === false) {
+        navigate('/verify-email');
+      } else if (user.isProfileComplete === false) {
+        navigate('/complete-profile');
+      } else {
+        navigate('/dashboard');
+      }
+    }
+  }, [user, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -56,7 +68,13 @@ const Signup = () => {
           }
         }
         login(data, data.token);
-        navigate('/dashboard');
+        if (data.isVerified === false) {
+          navigate('/verify-email');
+        } else if (data.isProfileComplete === false) {
+          navigate('/complete-profile');
+        } else {
+          navigate('/dashboard');
+        }
       } else {
         setError(data.message || 'Signup failed');
       }

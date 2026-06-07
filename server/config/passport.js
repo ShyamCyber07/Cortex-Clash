@@ -31,6 +31,8 @@ passport.use(
                     email: profile.emails[0].value.toLowerCase(),
                     password: randomPassword,
                     avatar: profile.photos[0].value || '',
+                    isVerified: true,
+                    isProfileComplete: false
                 });
 
                 done(null, user);

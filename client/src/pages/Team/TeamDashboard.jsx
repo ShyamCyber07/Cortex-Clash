@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Users, Shield, UserPlus, Copy, LogIn, UserMinus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
@@ -9,16 +9,22 @@ const TeamDashboard = () => {
     const [error, setError] = useState('');
     const [view, setView] = useState('none'); 
     const { user } = useAuth();
+    const fetchedRef = useRef(false);
 
     const [createData, setCreateData] = useState({ name: '', maxMembers: 4 });
     const [joinData, setJoinData] = useState({ inviteCode: '' });
 
     const fetchTeam = async () => {
+        const token = localStorage.getItem('token');
+        if (!user?._id || !token) {
+            setLoading(false);
+            return;
+        }
         try {
             setLoading(true);
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/my-team`, {
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
@@ -45,18 +51,22 @@ const TeamDashboard = () => {
     };
 
     useEffect(() => {
+        if (fetchedRef.current) return;
+        fetchedRef.current = true;
         fetchTeam();
     }, []);
 
     const handleCreateTeam = async (e) => {
         e.preventDefault();
         setError('');
+        const token = localStorage.getItem('token');
+        if (!user?._id || !token) return;
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/create`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(createData)
             });
@@ -75,12 +85,14 @@ const TeamDashboard = () => {
     const handleJoinTeam = async (e) => {
         e.preventDefault();
         setError('');
+        const token = localStorage.getItem('token');
+        if (!user?._id || !token) return;
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/join`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({ inviteCode: joinData.inviteCode.trim() })
             });
@@ -105,13 +117,15 @@ const TeamDashboard = () => {
 
     const handleRemoveMember = async (memberId) => {
         if (!window.confirm("Are you sure you want to remove this member?")) return;
+        const token = localStorage.getItem('token');
+        if (!user?._id || !token) return;
         
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/teams/remove-member`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({ memberId })
             });

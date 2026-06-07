@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { TrendingUp, TrendingDown, Swords, Activity, Zap, Crown, Trophy, Star, ChevronUp, ChevronDown, Minus } from 'lucide-react';
@@ -54,9 +54,10 @@ const Analytics = () => {
   const [activeTab, setTab]   = useState('performance');
   const userId = authUser?._id;
   const token  = localStorage.getItem('token');
+  const fetchedRef = useRef(false);
 
   const fetchAll = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || !token) return;
     setLoading(true);
     try {
       const [aRes, lRes] = await Promise.all([
@@ -69,7 +70,12 @@ const Analytics = () => {
     finally { setLoading(false); }
   }, [userId, token]);
 
-  useEffect(() => { fetchAll(); }, [fetchAll]);
+  useEffect(() => {
+    if (!userId || !token) return;
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+    fetchAll();
+  }, [fetchAll, userId, token]);
 
   if (loading) return (
     <div className="min-h-screen pt-24 flex items-center justify-center">

@@ -8,6 +8,7 @@ const { analyzeMatchIntegrity } = require('../services/integrityService');
 const { recordMatchPredictionResult } = require('../services/aiService');
 const { checkAndResetSeasons } = require('../services/seasonAutomator');
 const { advanceTournamentBracket } = require('../services/tournamentAutomator');
+const { generateMatchAnalysis } = require('../services/matchAnalysisService');
 
 const Match = require('../models/Match');
 const WorkerStatus = require('../models/WorkerStatus');
@@ -116,6 +117,16 @@ const tournamentWorker = new Worker('tournament-advancement', async job => {
 }, { connection: redisConnection });
 bindWorkerEvents(tournamentWorker, 'Tournament');
 
+const matchAnalysisWorker = new Worker('match-analysis', async job => {
+    const { matchId } = job.data;
+    try {
+        await generateMatchAnalysis(matchId);
+    } catch (err) {
+        throw err;
+    }
+}, { connection: redisConnection });
+bindWorkerEvents(matchAnalysisWorker, 'Match Analysis');
+
 
 console.log('✅ Scalable BullMQ Distributed Workers Initialized globally');
 
@@ -127,7 +138,8 @@ const shutdown = async () => {
         integrityWorker.close(),
         aiMetricsWorker.close(),
         seasonWorker.close(),
-        tournamentWorker.close()
+        tournamentWorker.close(),
+        matchAnalysisWorker.close()
     ]);
     console.log('BullMQ exited gracefully');
     process.exit(0);

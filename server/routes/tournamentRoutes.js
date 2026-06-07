@@ -42,6 +42,16 @@ router.post('/', protect, organizer, blockNewTournaments, async (req, res, next)
 
     try {
         const createdTournament = await tournament.save();
+
+        // Trigger notification
+        const { sendNotification } = require('../services/notificationService');
+        sendNotification({
+            title: 'New Tournament Created',
+            message: `A new tournament "${createdTournament.name}" is now open for registration!`,
+            type: 'tournament_created',
+            relatedId: createdTournament._id
+        }).catch(err => console.error('[Tournament Notification Error]', err.message));
+
         res.status(201).json(createdTournament);
     } catch (err) {
         next(err);
@@ -113,6 +123,31 @@ router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res
         tournament.participants.push(team._id);
         await tournament.save();
 
+        // Send Notifications
+        const { sendNotification } = require('../services/notificationService');
+        
+        // Notify organizer
+        sendNotification({
+            userId: tournament.organizer,
+            title: 'New Participant Joined',
+            message: `Team "${team.name}" has registered for your tournament "${tournament.name}".`,
+            type: 'participant_joined',
+            relatedId: tournament._id
+        }).catch(err => console.error('[Organizer Notification Error]', err.message));
+
+        // Notify all team members
+        if (team.members && team.members.length > 0) {
+            for (const memberId of team.members) {
+                sendNotification({
+                    userId: memberId,
+                    title: 'Registered for Tournament',
+                    message: `Your team "${team.name}" has successfully registered for tournament "${tournament.name}".`,
+                    type: 'participant_joined',
+                    relatedId: tournament._id
+                }).catch(err => console.error('[Member Notification Error]', err.message));
+            }
+        }
+
         res.status(200).json({ message: 'Successfully registered team for tournament' });
     } catch (err) {
         next(err);
@@ -123,29 +158,7 @@ router.post('/:id/register', protect, blockEntryFeeRegistration, async (req, res
 
 
 const Match = require('../models/Match');
-
-const generateMatches = async (tournament) => {
-    const teams = tournament.participants;
-    const generatedMatches = [];
-    
-    for (let i = 0; i < teams.length; i += 2) {
-        if (i + 1 < teams.length) {
-            const match = new Match({
-                tournamentId: tournament._id,
-                teamA: teams[i],
-                teamB: teams[i + 1],
-                round: 1,
-                status: 'pending'
-            });
-            await match.save();
-            generatedMatches.push(match);
-        }
-    }
-    
-    tournament.matches = generatedMatches.map(m => m._id);
-    await tournament.save();
-    return generatedMatches;
-};
+const bracketEngine = require('../services/bracketEngine');
 
 router.post('/:id/generate-matches', protect, organizer, async (req, res, next) => {
     try {
@@ -154,9 +167,45 @@ router.post('/:id/generate-matches', protect, organizer, async (req, res, next) 
             return res.status(404).json({ message: 'Tournament not found' });
         }
         
-        const matches = await generateMatches(tournament);
+        const matches = await bracketEngine.generateTournamentBracket(tournament._id);
         
         res.status(200).json({ message: 'Matches generated successfully', matches });
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.get('/:id/bracket', async (req, res, next) => {
+    try {
+        const tournament = await Tournament.findById(req.params.id);
+        if (!tournament) {
+            return res.status(404).json({ message: 'Tournament not found' });
+        }
+
+        const matches = await Match.find({ tournamentId: tournament._id })
+            .populate('teamA', 'name logo')
+            .populate('teamB', 'name logo')
+            .populate('winner', 'name logo')
+            .sort({ round: 1, createdAt: 1 });
+
+        const bracketData = {
+            format: tournament.format,
+            upper: {},
+            lower: {},
+            final: {}
+        };
+
+        matches.forEach(match => {
+            const bracketType = match.bracket || 'upper';
+            const roundNum = match.round;
+
+            if (!bracketData[bracketType][roundNum]) {
+                bracketData[bracketType][roundNum] = [];
+            }
+            bracketData[bracketType][roundNum].push(match);
+        });
+
+        res.status(200).json(bracketData);
     } catch (err) {
         next(err);
     }

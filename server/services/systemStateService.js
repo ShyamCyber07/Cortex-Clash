@@ -180,6 +180,10 @@ const systemStateWorker = new Worker('system-state', async (job) => {
     }
 }, { connection: redisConnection });
 
+systemStateWorker.on('error', (err) => {
+    // Handled globally by redisConnection in queue.js
+});
+
 
 (async () => {
     try {

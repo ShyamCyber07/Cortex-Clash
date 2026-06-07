@@ -179,6 +179,12 @@ const analyzeMatchIntegrity = async (matchId) => {
             }
         }
 
+        // Trigger anti-cheat behavior scanner if this match is part of a tournament
+        if (match.tournamentId) {
+            const { triggerMatchAnalysisHook } = require('./cheatDetectionService');
+            await triggerMatchAnalysisHook(match._id);
+        }
+
     } catch (err) {
         console.error(`[INTEGRITY ERROR] Failed to analyze match ${matchId}:`, err);
     }

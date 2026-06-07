@@ -1,7 +1,8 @@
 const dotenv = require('dotenv');
+const path = require('path');
 
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const config = {
     env: process.env.NODE_ENV || 'development',
@@ -10,6 +11,7 @@ const config = {
     jwtSecret: process.env.JWT_SECRET,
     mlServiceUrl: process.env.ML_SERVICE_URL,
     clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+    geminiApiKey: process.env.GEMINI_API_KEY,
     apiVersion: 'v1'
 };
 

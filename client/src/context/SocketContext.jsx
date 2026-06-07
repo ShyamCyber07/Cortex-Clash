@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import io from 'socket.io-client';
+import { useAuth } from './AuthContext';
 
 const SocketContext = createContext(null);
 
@@ -17,6 +18,7 @@ export const useSocketEvent = (event, handler) => {
 
 export const SocketProvider = ({ children }) => {
     const [socket, setSocket] = useState(null);
+    const { user } = useAuth();
 
     useEffect(() => {
         const newSocket = io(import.meta.env.VITE_API_URL, {
@@ -32,9 +34,21 @@ export const SocketProvider = ({ children }) => {
         return () => newSocket.close();
     }, []);
 
+    useEffect(() => {
+        if (socket && user?._id) {
+            socket.emit('join_user', user._id);
+            console.log('[Socket] Emitted join_user room:', user._id);
+
+            return () => {
+                socket.emit('leave_user', user._id);
+            };
+        }
+    }, [socket, user?._id]);
+
     return (
         <SocketContext.Provider value={socket}>
             {children}
         </SocketContext.Provider>
     );
 };
+

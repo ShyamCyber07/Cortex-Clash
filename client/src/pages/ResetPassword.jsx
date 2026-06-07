@@ -1,11 +1,15 @@
-import { useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, Save, Eye, EyeOff } from 'lucide-react';
 
 const ResetPassword = () => {
-    const { token } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    
+    // Require both email and otp from previous steps
+    const email = location.state?.email;
+    const otp = location.state?.otp;
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -15,6 +19,12 @@ const ResetPassword = () => {
     const [error, setError] = useState('');
     const [isSuccess, setIsSuccess] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        if (!email || !otp) {
+            navigate('/forgot-password', { replace: true });
+        }
+    }, [email, otp, navigate]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -26,12 +36,17 @@ const ResetPassword = () => {
             return;
         }
 
+        if (password.length < 6) {
+            setError('Password must be at least 6 characters');
+            return;
+        }
+
         setIsLoading(true);
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/reset-password/${token}`, {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/reset-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ password }),
+                body: JSON.stringify({ email, otp, password }),
             });
 
             const data = await response.json();
@@ -50,8 +65,10 @@ const ResetPassword = () => {
         }
     };
 
+    if (!email || !otp) return null;
+
     return (
-        <div className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+        <div className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20 pb-10">
             <div className="absolute inset-0 bg-slate-900">
                 <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-600/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
             </div>
@@ -63,8 +80,8 @@ const ResetPassword = () => {
                 className="glass-card w-full max-w-md p-8 relative z-10 mx-4"
             >
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-display font-bold text-white mb-2">Reset Password</h2>
-                    <p className="text-gray-400">Enter a new secure password.</p>
+                    <h2 className="text-3xl font-display font-bold text-white mb-2">Create New Password</h2>
+                    <p className="text-gray-400">Enter a new secure password for your account.</p>
                 </div>
 
                 {error && (

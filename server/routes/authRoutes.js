@@ -61,57 +61,41 @@ router.post('/verify-identity', async (req, res, next) => {
     }
 });
 
-// POST /api/v1/auth/forgot-password (kept for backwards compat, now unused by frontend)
+// POST /api/v1/auth/forgot-password
 router.post("/forgot-password", async (req, res, next) => {
   try {
-    console.log("=== FORGOT PASSWORD HIT ===");
-
-    const user = await User.findOne({ email: req.body.email });
-    console.log("User:", user);
+    const user = await User.findOne({ email: req.body.email?.toLowerCase() });
 
     if (!user) {
-      console.log("User not found, returning generic response");
       // Don't reveal whether email exists
-      return res.status(200).json({ message: "Password reset link sent to your email." });
+      return res.status(200).json({ message: "If an account with that email exists, an OTP has been sent." });
     }
 
-    const resetToken = user.getResetPasswordToken();
+    const otp = user.getResetPasswordOTP();
     await user.save({ validateBeforeSave: false });
-
-    console.log("Token:", resetToken);
-
-    // App uses HashRouter so the URL must include /#/
-    const resetUrl = `${process.env.CLIENT_URL}/#/reset-password/${resetToken}`;
-    console.log("Reset URL:", resetUrl);
-
-    console.log("Calling sendEmail...");
 
     await sendEmail({
       email: user.email,
-      subject: "CortexClash — Password Reset Request",
-      message: `You requested a password reset. Visit this link to reset your password (expires in 10 minutes):\n\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+      subject: "CortexClash — Password Reset OTP",
+      message: `You requested a password reset. Your OTP is: ${otp}\n\nIt expires in 10 minutes.\n\nIf you did not request this, ignore this email.`,
       html: `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#0f172a;color:#f8fafc;padding:32px;border-radius:12px;">
           <h2 style="color:#818cf8;margin-bottom:8px;">CortexClash</h2>
-          <h3 style="margin-bottom:16px;">Password Reset Request</h3>
-          <p style="color:#94a3b8;margin-bottom:24px;">Click the button below to reset your password. This link expires in <strong>10 minutes</strong>.</p>
-          <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(to right,#6366f1,#8b5cf6);color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;margin-bottom:24px;">Reset Password</a>
-          <p style="color:#64748b;font-size:13px;">Or copy this link:<br/><a href="${resetUrl}" style="color:#818cf8;">${resetUrl}</a></p>
+          <h3 style="margin-bottom:16px;">Password Reset OTP</h3>
+          <p style="color:#94a3b8;margin-bottom:24px;">Use the following 6-digit OTP to reset your password. It expires in <strong>10 minutes</strong>.</p>
+          <div style="display:inline-block;background:#1e293b;border:2px dashed #6366f1;color:#fff;padding:16px 32px;border-radius:8px;font-size:24px;letter-spacing:4px;font-weight:700;margin-bottom:24px;">${otp}</div>
           <p style="color:#475569;font-size:12px;margin-top:24px;">If you didn't request this, you can safely ignore this email.</p>
         </div>
       `,
     });
 
-    console.log("Email function DONE");
-
-    res.status(200).json({ message: "Password reset link sent to your email." });
+    res.status(200).json({ message: "If an account with that email exists, an OTP has been sent." });
 
   } catch (err) {
     console.error("ERROR IN FORGOT PASSWORD:", err);
-    // Clear the token if email failed so user can retry
     if (err.message && err.message.includes('email')) {
       try {
-        const failedUser = await User.findOne({ email: req.body.email });
+        const failedUser = await User.findOne({ email: req.body.email?.toLowerCase() });
         if (failedUser) {
           failedUser.resetPasswordToken = undefined;
           failedUser.resetPasswordExpire = undefined;
@@ -123,27 +107,61 @@ router.post("/forgot-password", async (req, res, next) => {
   }
 });
 
-// POST /api/v1/auth/reset-password/:token
-router.post('/reset-password/:token', async (req, res, next) => {
+// POST /api/v1/auth/verify-otp
+router.post('/verify-otp', async (req, res, next) => {
     try {
-        // Hash token from url
+        const { email, otp } = req.body;
+        
+        if (!email || !otp) {
+            return res.status(400).json({ message: 'Email and OTP are required' });
+        }
+
         const resetPasswordToken = crypto
             .createHash('sha256')
-            .update(req.params.token)
+            .update(otp)
             .digest('hex');
 
-        // Find user by valid token and expiry
         const user = await User.findOne({
+            email: email.toLowerCase(),
             resetPasswordToken,
             resetPasswordExpire: { $gt: Date.now() },
         });
 
         if (!user) {
-            return res.status(400).json({ message: 'Invalid or expired token' });
+            return res.status(400).json({ message: 'Invalid or expired OTP' });
         }
 
-        // Update password (triggers hashing in pre-save middleware)
-        user.password = req.body.password;
+        res.status(200).json({ success: true, message: 'OTP verified successfully' });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// POST /api/v1/auth/reset-password
+router.post('/reset-password', async (req, res, next) => {
+    try {
+        const { email, otp, password } = req.body;
+
+        if (!email || !otp || !password) {
+            return res.status(400).json({ message: 'Email, OTP, and new password are required' });
+        }
+
+        const resetPasswordToken = crypto
+            .createHash('sha256')
+            .update(otp)
+            .digest('hex');
+
+        const user = await User.findOne({
+            email: email.toLowerCase(),
+            resetPasswordToken,
+            resetPasswordExpire: { $gt: Date.now() },
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid or expired OTP' });
+        }
+
+        user.password = password;
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
 
