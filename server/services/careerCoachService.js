@@ -107,7 +107,10 @@ const compileUserStatsContext = async (user) => {
     });
 
     // Fetch active/upcoming tournaments
-    const upcomingTournaments = await Tournament.find({ status: { $in: ['open', 'upcoming'] } })
+    const now = new Date();
+    const upcomingTournaments = await Tournament.find({
+        tournamentStartDate: { $gt: now }
+    })
         .populate('game')
         .limit(5);
 

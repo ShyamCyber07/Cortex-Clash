@@ -132,8 +132,15 @@ const TournamentDetails = () => {
                     <div className="absolute inset-0 bg-black/30 z-10"></div>
                     <div className="absolute bottom-6 left-8 z-20">
                         <h1 className="text-4xl font-display font-bold text-white mb-2">{tournament.name}</h1>
-                        <div className="flex gap-4 text-gray-300 text-sm">
-                            <span className="flex items-center gap-1"><Calendar className="h-4 w-4" /> {new Date(tournament.startDate).toLocaleString()}</span>
+                        <div className="flex flex-wrap gap-x-6 gap-y-2 text-gray-300 text-sm">
+                            <span className="flex items-center gap-1.5">
+                                <Calendar className="h-4 w-4 text-indigo-400" />
+                                <strong>Reg:</strong> {new Date(tournament.registrationOpenDate || tournament.createdAt).toLocaleString()} – {new Date(tournament.registrationCloseDate || tournament.startDate).toLocaleString()}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <Swords className="h-4 w-4 text-indigo-400" />
+                                <strong>Matches:</strong> {new Date(tournament.startDate).toLocaleString()} – {new Date(tournament.endDate).toLocaleString()}
+                            </span>
                             <span className="flex items-center gap-1">
                                 {tournament.game?.icon ? (
                                     <img src={tournament.game.icon} alt="" className="w-4 h-4 rounded-full" />

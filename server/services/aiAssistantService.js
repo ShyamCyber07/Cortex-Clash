@@ -103,8 +103,10 @@ const compileUserContext = async (userId) => {
         : 'No match history recorded.';
 
     // 6. Active Open Tournaments user can join
+    const now = new Date();
     const openTournaments = await Tournament.find({
-        status: 'open'
+        registrationOpenDate: { $lte: now },
+        registrationCloseDate: { $gt: now }
     }).populate('game', 'name').limit(5);
 
     const openTournamentsText = openTournaments.length > 0

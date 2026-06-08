@@ -94,7 +94,11 @@ router.get('/metrics', protect, admin, async (req, res, next) => {
 
         const totalMatchesToday = await Match.countDocuments({ createdAt: { $gte: today } });
         const totalPayouts = await Transaction.countDocuments({ type: 'prize_payout' });
-        const activeTournaments = await Tournament.countDocuments({ status: 'ongoing' });
+        const now = new Date();
+        const activeTournaments = await Tournament.countDocuments({
+            tournamentStartDate: { $lte: now },
+            tournamentEndDate: { $gte: now }
+        });
         const flaggedUsers = await User.countDocuments({ 'integrity.isFlagged': true });
 
         let redisMemory = 'unknown';

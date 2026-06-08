@@ -65,8 +65,11 @@ async function main() {
       game: game._id,
       matchFormat: 'BO3',
       format: 'single-elimination',
-      status: 'ongoing',
-      participants: [teamA._id, teamB._id]
+      participants: [teamA._id, teamB._id],
+      registrationOpenDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+      registrationCloseDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      tournamentStartDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+      tournamentEndDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
     });
     await tournament.save();
 

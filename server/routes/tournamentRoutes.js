@@ -24,7 +24,41 @@ router.get('/', async (req, res, next) => {
 
 
 router.post('/', protect, organizer, blockNewTournaments, async (req, res, next) => {
-    const { name, description, game, matchFormat, format, startDate, endDate, rules } = req.body;
+    const { 
+        name, 
+        description, 
+        game, 
+        matchFormat, 
+        format, 
+        registrationOpenDate, 
+        registrationCloseDate, 
+        tournamentStartDate, 
+        tournamentEndDate, 
+        rules 
+    } = req.body;
+
+    if (!registrationOpenDate || !registrationCloseDate || !tournamentStartDate || !tournamentEndDate) {
+        return res.status(400).json({ message: 'All four registration and tournament dates are required.' });
+    }
+
+    const regOpen = new Date(registrationOpenDate);
+    const regClose = new Date(registrationCloseDate);
+    const tourStart = new Date(tournamentStartDate);
+    const tourEnd = new Date(tournamentEndDate);
+
+    if (isNaN(regOpen.getTime()) || isNaN(regClose.getTime()) || isNaN(tourStart.getTime()) || isNaN(tourEnd.getTime())) {
+        return res.status(400).json({ message: 'Invalid date format provided.' });
+    }
+
+    if (regOpen >= regClose) {
+        return res.status(400).json({ message: 'Registration open date must be before registration close date.' });
+    }
+    if (regClose > tourStart) {
+        return res.status(400).json({ message: 'Registration close date must be on or before tournament start date.' });
+    }
+    if (tourStart >= tourEnd) {
+        return res.status(400).json({ message: 'Tournament start date must be before tournament end date.' });
+    }
 
     const tournament = new Tournament({
         name,
@@ -33,8 +67,10 @@ router.post('/', protect, organizer, blockNewTournaments, async (req, res, next)
         game,
         matchFormat,
         format,
-        startDate,
-        endDate,
+        registrationOpenDate: regOpen,
+        registrationCloseDate: regClose,
+        tournamentStartDate: tourStart,
+        tournamentEndDate: tourEnd,
         rules,
         entryFee: req.body.entryFee || 0,
         basePrizePool: req.body.basePrizePool || 0

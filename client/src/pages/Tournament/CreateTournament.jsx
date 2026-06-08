@@ -14,10 +14,12 @@ const CreateTournament = () => {
         game: '',
         matchFormat: '',
         format: 'single-elimination',
-        startDate: '',
+        registrationOpenDate: '',
+        registrationCloseDate: '',
+        tournamentStartDate: '',
+        tournamentEndDate: '',
         maxParticipants: 64,
         rules: '',
-        status: 'open'
     });
 
     useEffect(() => {
@@ -55,6 +57,31 @@ const CreateTournament = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        const { registrationOpenDate, registrationCloseDate, tournamentStartDate, tournamentEndDate } = formData;
+        const regOpen = new Date(registrationOpenDate);
+        const regClose = new Date(registrationCloseDate);
+        const tourStart = new Date(tournamentStartDate);
+        const tourEnd = new Date(tournamentEndDate);
+
+        if (isNaN(regOpen.getTime()) || isNaN(regClose.getTime()) || isNaN(tourStart.getTime()) || isNaN(tourEnd.getTime())) {
+            alert('Please select valid dates and times for all fields.');
+            return;
+        }
+
+        if (regOpen >= regClose) {
+            alert('Registration Open Date must be before Registration Close Date.');
+            return;
+        }
+        if (regClose > tourStart) {
+            alert('Registration Close Date must be on or before Tournament Start Date.');
+            return;
+        }
+        if (tourStart >= tourEnd) {
+            alert('Tournament Start Date must be before Tournament End Date.');
+            return;
+        }
+
         const token = localStorage.getItem('token');
 
         try {
@@ -172,40 +199,53 @@ const CreateTournament = () => {
                         </div>
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
-                        <input
-                            type="datetime-local"
-                            name="startDate"
-                            required
-                            onChange={handleChange}
-                            className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">Registration Open Date</label>
+                            <input
+                                type="datetime-local"
+                                name="registrationOpenDate"
+                                required
+                                value={formData.registrationOpenDate}
+                                onChange={handleChange}
+                                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">Registration Close Date</label>
+                            <input
+                                type="datetime-local"
+                                name="registrationCloseDate"
+                                required
+                                value={formData.registrationCloseDate}
+                                onChange={handleChange}
+                                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                        </div>
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Tournament Status</label>
-                        <div className="flex gap-3">
-                            {[
-                                { value: 'open',     label: 'Open',     color: 'emerald' },
-                                { value: 'upcoming', label: 'Upcoming', color: 'blue'    },
-                                { value: 'ongoing',  label: 'Ongoing',  color: 'amber'   },
-                            ].map(opt => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, status: opt.value })}
-                                    className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all ${
-                                        formData.status === opt.value
-                                            ? opt.color === 'emerald' ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
-                                            : opt.color === 'blue'    ? 'bg-blue-500/20 border-blue-500/60 text-blue-400'
-                                            :                           'bg-amber-500/20 border-amber-500/60 text-amber-400'
-                                            : 'bg-slate-900/50 border-slate-700 text-gray-500 hover:border-slate-500'
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">Tournament Start Date</label>
+                            <input
+                                type="datetime-local"
+                                name="tournamentStartDate"
+                                required
+                                value={formData.tournamentStartDate}
+                                onChange={handleChange}
+                                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">Tournament End Date</label>
+                            <input
+                                type="datetime-local"
+                                name="tournamentEndDate"
+                                required
+                                value={formData.tournamentEndDate}
+                                onChange={handleChange}
+                                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
                         </div>
                     </div>
 

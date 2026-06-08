@@ -94,8 +94,10 @@ async function seed() {
         matchFormat: 'BO1',
         format: 'single-elimination',
         maxParticipants: 8,
-        status: 'open',
-        startDate: new Date(Date.now() + 24 * 60 * 60 * 1000), // tomorrow
+        registrationOpenDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        registrationCloseDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+        tournamentStartDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        tournamentEndDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
         participants: teams.map(t => t._id)
     });
     await tournament.save();
