@@ -211,7 +211,7 @@ const NotificationDropdown = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 15, scale: 0.95 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-3 w-80 sm:w-96 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden"
+                        className="absolute right-0 mt-3 w-80 sm:w-96 max-w-[calc(100vw-32px)] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden"
                     >
                         {/* Header */}
                         <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">

@@ -57,7 +57,7 @@ export default function AppLayout() {
 
   // Authenticated Layout: SaaS-style collapsible sidebar + fixed topbar + main scroll content
   return (
-    <div className="flex w-screen h-screen overflow-hidden bg-slate-900 text-white font-sans">
+    <div className="flex w-full h-screen overflow-hidden bg-slate-900 text-white font-sans auth-layout-container">
       {/* Sidebar Panel */}
       <Sidebar 
         collapsed={sidebarCollapsed} 

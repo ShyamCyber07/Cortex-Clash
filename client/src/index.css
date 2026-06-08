@@ -125,3 +125,8 @@ h1, h2, h3, h4, h5, h6 {
 *::-webkit-scrollbar {
   display: none;             /* Chrome, Safari, Opera */
 }
+
+/* Responsive layout adjustments for authenticated screens to prevent double-header gap */
+.auth-layout-container .pt-24 {
+  padding-top: 1.5rem !important;
+}

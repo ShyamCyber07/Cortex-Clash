@@ -44,12 +44,16 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
     <header className="h-20 w-full bg-slate-900/60 border-b border-slate-800/80 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
       {/* Mobile Toggle & Brand Indicator */}
       <div className="flex items-center gap-4 z-10 lg:w-1/4">
-        <button
-          onClick={() => setMobileOpen(prev => !prev)}
-          className="p-2 -ml-2 text-slate-400 hover:text-white lg:hidden transition-colors"
-        >
-          <Menu className="h-6 w-6" />
-        </button>
+        {/* Mobile Logo Link (Mobile only) */}
+        <Link to="/" className="lg:hidden flex items-center gap-2 group shrink-0">
+          <div className="relative shrink-0">
+            <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-200" />
+            <Trophy className="relative h-6 w-6 text-indigo-400 group-hover:text-indigo-300 transition-colors" />
+          </div>
+          <span className="font-display font-black text-sm tracking-wider text-white">
+            CORTEX<span className="text-indigo-500">CLASH</span>
+          </span>
+        </Link>
 
         {/* Optional Breadcrumb or Section Indicator (Desktop only) */}
         <div className="hidden lg:flex items-center gap-2 text-xs font-semibold text-slate-400">
@@ -57,14 +61,6 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
           <span className="text-slate-600">/</span>
           <span className="text-indigo-400 font-bold uppercase tracking-wider">Console</span>
         </div>
-      </div>
-
-      {/* Center Logo on Mobile */}
-      <div className="lg:hidden absolute left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-none">
-        <Trophy className="h-6 w-6 text-indigo-400 animate-pulse" />
-        <span className="font-display font-black text-sm tracking-wider text-white">
-          CORTEX<span className="text-indigo-500">CLASH</span>
-        </span>
       </div>
 
       {/* Center/Left: Global Search Button (Desktop only) */}
@@ -85,7 +81,7 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-3 z-10 lg:w-1/4 lg:justify-end">
+      <div className="flex items-center gap-2.5 sm:gap-3 z-10 lg:w-1/4 lg:justify-end">
         {/* Mobile Search Icon Button */}
         <button
           onClick={onOpenCommandPalette}
@@ -133,7 +129,7 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2.5 w-56 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 p-1.5"
+                className="absolute right-0 mt-2.5 w-56 max-w-[calc(100vw-32px)] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 p-1.5"
               >
                 {/* User Info Header */}
                 <div className="px-3.5 py-2.5 border-b border-slate-800/80 mb-1">
@@ -210,6 +206,15 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
             )}
           </AnimatePresence>
         </div>
+
+        {/* Mobile Sidebar Hamburger Toggle (Mobile/Tablet only) */}
+        <button
+          onClick={() => setMobileOpen(prev => !prev)}
+          className="p-2 -mr-1.5 text-slate-400 hover:text-white lg:hidden transition-colors cursor-pointer"
+          aria-label="Toggle Menu"
+        >
+          <Menu className="h-6 w-6" />
+        </button>
       </div>
     </header>
   );
