@@ -24,7 +24,7 @@ const TournamentCard = ({ tournament, isAdmin, onDelete }) => {
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -4 }}
             transition={{ duration: 0.25 }}
-            className="rounded-2xl overflow-hidden border border-slate-700/60 bg-slate-900/80 flex flex-col group"
+            className="rounded-2xl overflow-hidden border border-slate-700/60 bg-slate-900/80 flex flex-col group w-full max-w-full"
             style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.4)' }}
         >
             {/* ── Banner image ── */}
@@ -64,36 +64,36 @@ const TournamentCard = ({ tournament, isAdmin, onDelete }) => {
             </div>
 
             {/* ── Card body ── */}
-            <div className="flex flex-col flex-1 p-5">
+            <div className="flex flex-col flex-1 p-4 sm:p-5 min-w-0">
                 {/* Game name label */}
-                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-1">{gameName}</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-1 truncate">{gameName}</p>
 
                 {/* Tournament name */}
-                <h3 className="text-lg font-display font-bold text-white leading-tight mb-1 group-hover:text-indigo-300 transition-colors line-clamp-1">
+                <h3 className="text-lg font-display font-bold text-white leading-tight mb-1 group-hover:text-indigo-300 transition-colors break-words line-clamp-1">
                     {tournament.name}
                 </h3>
 
                 {/* Description */}
                 {tournament.description && (
-                    <p className="text-gray-500 text-xs mb-4 line-clamp-2 leading-relaxed">{tournament.description}</p>
+                    <p className="text-gray-500 text-xs mb-4 break-words line-clamp-2 leading-relaxed">{tournament.description}</p>
                 )}
 
                 {/* Stats rows — reference layout style */}
                 <div className="space-y-2 mb-5 mt-auto">
-                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
-                        <span className="text-gray-500 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> Start – End</span>
-                        <span className="text-white font-semibold text-xs">
+                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2 gap-2">
+                        <span className="text-gray-500 flex items-center gap-1.5 shrink-0"><Calendar className="h-3.5 w-3.5" /> Start – End</span>
+                        <span className="text-white font-semibold text-xs truncate text-right">
                             {startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                             {endDate ? ` – ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : `, ${startDate.getFullYear()}`}
                         </span>
                     </div>
-                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
-                        <span className="text-gray-500 flex items-center gap-1.5"><Trophy className="h-3.5 w-3.5" /> Prize Pool</span>
-                        <span className="text-white font-bold">{prizePool}</span>
+                    <div className="flex justify-between items-center text-sm border-b border-slate-800 pb-2 gap-2">
+                        <span className="text-gray-500 flex items-center gap-1.5 shrink-0"><Trophy className="h-3.5 w-3.5" /> Prize Pool</span>
+                        <span className="text-white font-bold truncate text-right">{prizePool}</span>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-500 flex items-center gap-1.5"><Users className="h-3.5 w-3.5" /> Participants</span>
-                        <span className="text-white font-semibold">
+                    <div className="flex justify-between items-center text-sm gap-2">
+                        <span className="text-gray-500 flex items-center gap-1.5 shrink-0"><Users className="h-3.5 w-3.5" /> Participants</span>
+                        <span className="text-white font-semibold truncate text-right">
                             {tournament.participants?.length ?? 0}
                             <span className="text-gray-600"> / {tournament.maxParticipants}</span>
                         </span>
@@ -103,9 +103,9 @@ const TournamentCard = ({ tournament, isAdmin, onDelete }) => {
                 {/* CTA button */}
                 <Link
                     to={`/tournaments/${tournament._id}`}
-                    className="w-full btn-primary py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mt-1"
+                    className="w-full btn-primary py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mt-1 truncate"
                 >
-                    View Details <ArrowRight className="h-4 w-4" />
+                    View Details <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
             </div>
         </motion.div>
@@ -166,7 +166,7 @@ const TournamentList = () => {
     );
 
     return (
-        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen w-full max-w-full overflow-x-hidden">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
@@ -181,7 +181,7 @@ const TournamentList = () => {
             </div>
 
             {/* Filter tabs */}
-            <div className="flex gap-1 mb-8 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-fit overflow-x-auto">
+            <div className="flex gap-1 mb-8 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-full max-w-full overflow-x-auto flex-nowrap shrink-0">
                 {filters.map(f => (
                     <button key={f} onClick={() => setFilter(f)}
                         className={`px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-all whitespace-nowrap ${
