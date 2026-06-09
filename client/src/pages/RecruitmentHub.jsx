@@ -487,10 +487,10 @@ const RecruitmentHub = () => {
         )}
 
         {/* Tabs Bar */}
-        <div className="flex border-b border-white/5 space-x-6">
+        <div className="flex border-b border-white/5 space-x-6 overflow-x-auto flex-nowrap scrollbar-none pb-0.5">
           <button
             onClick={() => setActiveTab('posts')}
-            className={`pb-4 text-sm font-semibold relative tracking-wide transition-colors ${
+            className={`pb-4 text-sm font-semibold relative tracking-wide transition-colors whitespace-nowrap ${
               activeTab === 'posts' ? 'text-indigo-400 font-bold' : 'text-gray-400 hover:text-white'
             }`}
           >
@@ -502,7 +502,7 @@ const RecruitmentHub = () => {
           
           <button
             onClick={() => setActiveTab('players')}
-            className={`pb-4 text-sm font-semibold relative tracking-wide transition-colors ${
+            className={`pb-4 text-sm font-semibold relative tracking-wide transition-colors whitespace-nowrap ${
               activeTab === 'players' ? 'text-indigo-400 font-bold' : 'text-gray-400 hover:text-white'
             }`}
           >
@@ -514,11 +514,11 @@ const RecruitmentHub = () => {
           
           <button
             onClick={() => setActiveTab('ai')}
-            className={`pb-4 text-sm font-semibold relative tracking-wide flex items-center gap-1.5 transition-colors ${
+            className={`pb-4 text-sm font-semibold relative tracking-wide flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               activeTab === 'ai' ? 'text-indigo-400 font-bold' : 'text-gray-400 hover:text-white'
             }`}
           >
-            <Brain className="h-4 w-4" />
+            <Brain className="h-4 w-4 flex-shrink-0" />
             AI Compatibility Match
             {activeTab === 'ai' && (
               <motion.div layoutId="activeRecruitmentTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-500" />

@@ -48,7 +48,7 @@ const AIHealthDashboard = () => {
 
     return (
         <div className="p-6 md:p-8 space-y-8 animate-fade-in flex-1">
-            <div className="flex justify-between items-center bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700/50 relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700/50 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
                 <div>
                     <h1 className="text-3xl font-bold text-white flex items-center gap-3">
@@ -59,7 +59,7 @@ const AIHealthDashboard = () => {
                 </div>
                 <button
                     onClick={fetchMetrics}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors shadow-lg shadow-indigo-600/20"
+                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors shadow-lg shadow-indigo-600/20 self-start sm:self-auto"
                 >
                     <Activity className="w-4 h-4" /> Refresh Data
                 </button>
@@ -102,7 +102,7 @@ const AIHealthDashboard = () => {
                     </h2>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full text-left border-collapse hidden md:table">
                         <thead>
                             <tr className="bg-slate-900/50 text-gray-400 text-sm">
                                 <th className="p-4 font-medium">Match ID</th>
@@ -132,6 +132,29 @@ const AIHealthDashboard = () => {
                             ))}
                         </tbody>
                     </table>
+
+                    <div className="block md:hidden divide-y divide-slate-705">
+                        {metrics.history.slice(0, 10).map(item => (
+                            <div key={item._id} className="p-4 space-y-3">
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-gray-400 font-mono">Match ID: {String(item.match).slice(-6)}</span>
+                                    {item.isCorrect ? (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-green-500/10 text-green-400 border border-green-500/20">
+                                            Correct
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                                            Miss
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-gray-300">Predicted Winner: <span className="font-bold text-white">{item.predictedWinner.toUpperCase()}</span></span>
+                                    <span className="font-semibold text-indigo-400">{(item.winProbability * 100).toFixed(1)}%</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                     {metrics.history.length === 0 && (
                         <div className="p-8 text-center text-gray-500">No AI predictions tracked yet.</div>
                     )}

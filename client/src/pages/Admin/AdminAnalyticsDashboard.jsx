@@ -238,7 +238,7 @@ const AdminAnalyticsDashboard = () => {
       )}
 
       {/* ── KPI Grid ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <KPIOverviewCard label="Total Users" value={data?.kpi?.totalUsers} color="#818cf8" icon={Users} loading={loading} />
         <KPIOverviewCard label="Active Users" value={data?.kpi?.activeUsers} color="#34d399" icon={CheckCircle} loading={loading} />
         <KPIOverviewCard label="Tournaments" value={data?.kpi?.totalTournaments} color="#a78bfa" icon={Trophy} loading={loading} />
@@ -493,36 +493,38 @@ const AdminAnalyticsDashboard = () => {
             {loading ? (
               <div className="h-44 bg-slate-850/30 rounded-2xl animate-pulse" />
             ) : getTournamentsPieData().length > 0 ? (
-              <div className="h-44 flex items-center justify-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={getTournamentsPieData()}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={45}
-                      outerRadius={65}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      {getTournamentsPieData().map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      contentStyle={{ 
-                        background: '#0f172a', 
-                        border: '1px solid #334155', 
-                        borderRadius: 12, 
-                        color: '#fff', 
-                        fontSize: 11 
-                      }} 
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <div className="w-full sm:w-auto h-44 flex-1">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={getTournamentsPieData()}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={45}
+                        outerRadius={65}
+                        paddingAngle={4}
+                        dataKey="value"
+                      >
+                        {getTournamentsPieData().map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        contentStyle={{ 
+                          background: '#0f172a', 
+                          border: '1px solid #334155', 
+                          borderRadius: 12, 
+                          color: '#fff', 
+                          fontSize: 11 
+                        }} 
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
                 
                 {/* Legend panel */}
-                <div className="flex flex-col gap-2 shrink-0 ml-4 max-w-[130px] overflow-hidden">
+                <div className="flex flex-row flex-wrap justify-center sm:flex-col gap-2 shrink-0 sm:ml-4 max-w-full sm:max-w-[130px] overflow-hidden">
                   {getTournamentsPieData().map((item, idx) => (
                     <div key={item.name} className="flex items-center gap-2 text-[10px] font-semibold text-gray-400 truncate">
                       <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: CHART_COLORS[idx % CHART_COLORS.length] }} />

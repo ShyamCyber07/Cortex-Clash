@@ -150,17 +150,17 @@ const AdminDashboard = () => {
             {/* Flagged accounts */}
             {flaggedUsers.length > 0 && (
                 <div>
-                    <div className="flex justify-between items-center mb-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                         <h2 className="text-xl font-display font-bold text-red-400 flex items-center gap-2">
                             <AlertTriangle className="h-5 w-5" /> Flagged Accounts
                         </h2>
-                        <Link to="/admin/integrity" className="text-indigo-400 hover:text-indigo-300 text-sm font-bold flex items-center gap-1 group">
+                        <Link to="/admin/integrity" className="text-indigo-400 hover:text-indigo-300 text-sm font-bold flex items-center gap-1 group self-start sm:self-auto">
                             Full Integrity Dashboard <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                         </Link>
                     </div>
                     <div className="glass-card overflow-hidden p-0">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left">
+                            <table className="w-full text-left hidden md:table">
                                 <thead className="bg-slate-800/60 text-slate-400 text-xs uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-4">Player</th>
@@ -192,6 +192,28 @@ const AdminDashboard = () => {
                                     ))}
                                 </tbody>
                             </table>
+
+                            <div className="block md:hidden divide-y divide-slate-800/60">
+                                {flaggedUsers.slice(0, 5).map(user => (
+                                    <div key={user._id} className="p-4 space-y-3">
+                                        <div className="flex justify-between items-center">
+                                            <span className="font-bold text-white text-sm">{user.username}</span>
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${user.integrity?.suspicionScore > 75 ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'}`}>
+                                                Suspicion: {user.integrity?.suspicionScore || 0}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-xs">
+                                            <span className="text-gray-400">Streak: {user.integrity?.winStreak || 0}</span>
+                                            <span className="text-red-400 font-bold uppercase">{user.integrity?.status === 'under_review' ? 'Under Review' : 'Flagged'}</span>
+                                        </div>
+                                        <div className="text-right pt-1">
+                                            <Link to="/admin/integrity" className="inline-flex items-center gap-1 text-xs text-indigo-400 font-bold">
+                                                Review Details <ArrowRight className="h-3.5 w-3.5 animate-pulse" />
+                                            </Link>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>

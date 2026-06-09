@@ -150,7 +150,7 @@ const TeamDashboard = () => {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="glass-card p-8"
+                className="glass-card p-4 sm:p-8"
             >
                 <div className="flex items-center gap-3 mb-8">
                     <Shield className="h-8 w-8 text-indigo-500" />

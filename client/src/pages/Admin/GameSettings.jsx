@@ -313,7 +313,8 @@ const GameSettings = () => {
                         </div>
                     </div>
                 </div>
-                         <Table
+            )}
+            <Table
                 headers={columns}
                 data={games}
                 renderRow={(game) => (

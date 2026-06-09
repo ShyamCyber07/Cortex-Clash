@@ -70,7 +70,7 @@ const IntegrityDashboard = () => {
 
     return (
         <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen pb-12">
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-3xl font-display font-bold text-white flex items-center gap-3">
                         <Shield className="h-8 w-8 text-red-500" />
@@ -80,7 +80,7 @@ const IntegrityDashboard = () => {
                 </div>
                 <button
                     onClick={fetchData}
-                    className="p-2 glass-card hover:bg-slate-800 transition-colors rounded-lg"
+                    className="p-2 glass-card hover:bg-slate-800 transition-colors rounded-lg self-start sm:self-auto"
                 >
                     <RefreshCcw className="h-5 w-5 text-indigo-400" />
                 </button>
@@ -173,7 +173,7 @@ const IntegrityDashboard = () => {
                     </div>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="w-full text-left hidden md:table">
                         <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase font-bold">
                             <tr>
                                 <th className="px-6 py-4">Player</th>
@@ -219,6 +219,38 @@ const IntegrityDashboard = () => {
                             ))}
                         </tbody>
                     </table>
+
+                    <div className="block md:hidden divide-y divide-slate-800">
+                        {data.recentLogs.map(log => (
+                            <div key={log._id} className="p-4 space-y-3">
+                                <div className="flex justify-between items-center">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-white font-bold">{log.user?.username || 'System'}</span>
+                                        {log.user?.integrity?.isFlagged && <AlertTriangle className="h-3 w-3 text-red-500" />}
+                                    </div>
+                                    <span className="text-red-400 font-semibold text-xs">+{log.scoreDelta} ELO</span>
+                                </div>
+                                <p className="text-xs text-gray-300 leading-relaxed">{log.reason}</p>
+                                <div className="flex justify-between items-center text-xs text-gray-500 pt-1">
+                                    <span>{new Date(log.createdAt).toLocaleString()}</span>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => handleUpdateStatus(log.user?._id, 'under_review')}
+                                            className="px-2.5 py-1 rounded bg-blue-500/10 text-blue-400 text-xs hover:bg-blue-500/20"
+                                        >
+                                            Review
+                                        </button>
+                                        <button
+                                            onClick={() => handleUpdateStatus(log.user?._id, 'cleared')}
+                                            className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 text-xs hover:bg-emerald-500/20"
+                                        >
+                                            Clear
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>

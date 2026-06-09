@@ -266,16 +266,16 @@ const AntiCheatDashboard = () => {
                     <div className="p-5 border-b border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <h3 className="font-bold text-white text-lg">Flagged Telemetry Logs</h3>
                         
-                        <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                             {/* Search */}
-                            <div className="relative flex-grow sm:flex-grow-0">
+                            <div className="relative w-full sm:w-48">
                                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                                 <input
                                     type="text"
                                     placeholder="Search player/cup..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full sm:w-48 bg-slate-950 border border-slate-800 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
                                 />
                             </div>
 
@@ -286,7 +286,7 @@ const AntiCheatDashboard = () => {
                                     setStatusFilter(e.target.value);
                                     setPage(1);
                                 }}
-                                className="bg-slate-950 border border-slate-800 rounded-xl py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition-all"
+                                className="w-full sm:w-auto bg-slate-950 border border-slate-800 rounded-xl py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition-all cursor-pointer"
                             >
                                 <option value="">All Status</option>
                                 <option value="pending_review">Pending</option>
@@ -308,54 +308,85 @@ const AntiCheatDashboard = () => {
                                 No cheat reports matching your filters.
                             </div>
                         ) : (
-                            <table className="w-full text-left border-collapse">
-                                <thead className="bg-slate-950/40 border-b border-slate-800/60 text-slate-400 text-xs font-bold uppercase tracking-wider">
-                                    <tr>
-                                        <th className="px-6 py-4">Player</th>
-                                        <th className="px-6 py-4">Tournament</th>
-                                        <th className="px-6 py-3 text-center">Risk</th>
-                                        <th className="px-6 py-4">Status</th>
-                                        <th className="px-6 py-4"></th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-800/40">
+                            <>
+                                <table className="w-full text-left border-collapse hidden md:table">
+                                    <thead className="bg-slate-950/40 border-b border-slate-800/60 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                                        <tr>
+                                            <th className="px-6 py-4">Player</th>
+                                            <th className="px-6 py-4">Tournament</th>
+                                            <th className="px-6 py-3 text-center">Risk</th>
+                                            <th className="px-6 py-4">Status</th>
+                                            <th className="px-6 py-4"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-800/40">
+                                        {filteredReports.map(report => (
+                                            <tr 
+                                                key={report._id} 
+                                                onClick={() => setSelectedReport(report)}
+                                                className={`hover:bg-slate-800/20 transition-all cursor-pointer ${selectedReport?._id === report._id ? 'bg-indigo-500/5 border-l-2 border-l-indigo-500' : ''}`}
+                                            >
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-gray-400">
+                                                            {report.userId?.username?.[0]?.toUpperCase() || '?'}
+                                                        </div>
+                                                        <div>
+                                                            <div className="font-bold text-white text-sm">{report.userId?.username || 'Deleted User'}</div>
+                                                            <div className="text-xs text-gray-500">{report.userId?.email}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm text-gray-300">
+                                                    {report.tournamentId?.name || 'Tournament'}
+                                                </td>
+                                                <td className="px-6 py-3 text-center">
+                                                    <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold border ${getRiskColor(report.riskScore)}`}>
+                                                        {report.riskScore}%
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    {getStatusBadge(report.status)}
+                                                </td>
+                                                <td className="px-6 py-4 text-right">
+                                                    <button className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-all">
+                                                        <Eye className="h-4 w-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+
+                                <div className="block md:hidden divide-y divide-slate-800/40">
                                     {filteredReports.map(report => (
-                                        <tr 
+                                        <div 
                                             key={report._id} 
                                             onClick={() => setSelectedReport(report)}
-                                            className={`hover:bg-slate-800/20 transition-all cursor-pointer ${selectedReport?._id === report._id ? 'bg-indigo-500/5 border-l-2 border-l-indigo-500' : ''}`}
+                                            className={`p-4 space-y-3 cursor-pointer transition-all ${selectedReport?._id === report._id ? 'bg-indigo-500/5 border-l-2 border-l-indigo-500' : ''}`}
                                         >
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-gray-400">
+                                            <div className="flex justify-between items-start">
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-gray-400 text-xs">
                                                         {report.userId?.username?.[0]?.toUpperCase() || '?'}
                                                     </div>
                                                     <div>
-                                                        <div className="font-bold text-white text-sm">{report.userId?.username || 'Deleted User'}</div>
-                                                        <div className="text-xs text-gray-500">{report.userId?.email}</div>
+                                                        <div className="font-bold text-white text-sm leading-tight">{report.userId?.username || 'Deleted User'}</div>
+                                                        <div className="text-[10px] text-gray-500">{report.userId?.email}</div>
                                                     </div>
                                                 </div>
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-gray-300">
-                                                {report.tournamentId?.name || 'Tournament'}
-                                            </td>
-                                            <td className="px-6 py-3 text-center">
-                                                <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold border ${getRiskColor(report.riskScore)}`}>
-                                                    {report.riskScore}%
+                                                <span className={`inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold border ${getRiskColor(report.riskScore)}`}>
+                                                    Risk {report.riskScore}%
                                                 </span>
-                                            </td>
-                                            <td className="px-6 py-4">
+                                            </div>
+                                            <div className="flex justify-between items-center text-xs">
+                                                <span className="text-gray-400">{report.tournamentId?.name || 'Tournament'}</span>
                                                 {getStatusBadge(report.status)}
-                                            </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <button className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-all">
-                                                    <Eye className="h-4 w-4" />
-                                                </button>
-                                            </td>
-                                        </tr>
+                                            </div>
+                                        </div>
                                     ))}
-                                </tbody>
-                            </table>
+                                </div>
+                            </>
                         )}
                     </div>
 
