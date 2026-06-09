@@ -369,7 +369,8 @@ const Rankings = () => {
                         <p className="font-bold text-white text-base">No players found</p>
                         <p className="text-xs text-slate-500 mt-1">Try adapting your search filter or game options.</p>
                     </div>
-                ) :                    <div>
+                ) : (
+                    <div>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left border-collapse">
