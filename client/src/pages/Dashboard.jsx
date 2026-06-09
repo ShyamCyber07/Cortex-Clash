@@ -301,10 +301,10 @@ const Dashboard = () => {
       </motion.div>
 
       {/* ── Tabs ── */}
-      <div className="flex gap-1 mb-6 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-full sm:w-fit">
         {['overview', 'matches', 'team', 'achievements'].map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold capitalize transition-all ${
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold capitalize transition-all text-center ${
               activeTab === tab
                 ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
                 : 'text-gray-400 hover:text-white'
@@ -424,20 +424,64 @@ const Dashboard = () => {
                 </Link>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-slate-800 text-gray-500 text-xs uppercase tracking-wider">
-                      <th className="pb-3 pr-4">Tournament</th>
-                      <th className="pb-3 pr-4">Opponent</th>
-                      <th className="pb-3 pr-4">Result</th>
-                      <th className="pb-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {matches.map(m => <MatchRow key={m._id} match={m} userId={authUser._id} />)}
-                  </tbody>
-                </table>
+              <div>
+                {/* Desktop View */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-gray-500 text-xs uppercase tracking-wider">
+                        <th className="pb-3 pr-4">Tournament</th>
+                        <th className="pb-3 pr-4">Opponent</th>
+                        <th className="pb-3 pr-4">Result</th>
+                        <th className="pb-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {matches.map(m => <MatchRow key={m._id} match={m} userId={authUser._id} />)}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile View */}
+                <div className="block md:hidden space-y-3">
+                  {matches.map(m => {
+                    const won = m.winner?._id === authUser._id || m.winner === authUser._id;
+                    const opponent = m.participants?.find(p => (p._id || p)?.toString() !== authUser._id?.toString());
+                    const statusMap = {
+                      completed: { icon: CheckCircle2, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+                      disputed:  { icon: AlertCircle,  color: 'text-yellow-400',  bg: 'bg-yellow-500/10'  },
+                      pending:   { icon: Clock,        color: 'text-blue-400',    bg: 'bg-blue-500/10'    },
+                    };
+                    const s = statusMap[m.status] || statusMap.pending;
+                    const StatusIcon = s.icon;
+                    return (
+                      <div key={m._id} className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/40 flex flex-col gap-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-white text-sm truncate">{m.tournament?.name || 'Match'}</div>
+                            <div className="text-xs text-gray-500 mt-0.5 truncate">{m.tournament?.game?.name || ''}</div>
+                          </div>
+                          <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${won ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+                            {won ? <TrendingUp className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                            {won ? 'Victory' : 'Defeat'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-slate-800/60 pt-3">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-7 h-7 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xs font-bold text-indigo-400 flex-shrink-0">
+                              {(opponent?.username || 'O')[0].toUpperCase()}
+                            </div>
+                            <span className="text-sm text-gray-300 truncate">{opponent?.username || 'Opponent'}</span>
+                          </div>
+                          <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded flex-shrink-0 ${s.bg} ${s.color}`}>
+                            <StatusIcon className="h-3 w-3" />
+                            {m.status?.toUpperCase()}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

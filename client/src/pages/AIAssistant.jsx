@@ -26,8 +26,10 @@ const AIAssistant = () => {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    fetchSessions();
-  }, []);
+    if (user?._id) {
+      fetchSessions();
+    }
+  }, [user?._id]);
 
   useEffect(() => {
     if (activeSessionId) {
@@ -319,65 +321,85 @@ const AIAssistant = () => {
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none" />
 
       {/* ── Sidebar Chat History Drawer ── */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {isSidebarOpen && (
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 320, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            className="hidden md:flex flex-col h-full bg-slate-900/60 border-r border-slate-800/80 backdrop-blur-md z-20 shrink-0"
-          >
-            {/* New conversation trigger */}
-            <div className="p-4">
-              <button 
-                onClick={handleCreateSession}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/15 transition-all"
-              >
-                <Plus className="h-4 w-4" /> New Conversation
-              </button>
-            </div>
+          <>
+            {/* Mobile overlay backdrop */}
+            <div 
+              className="md:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-20"
+              onClick={() => setIsSidebarOpen(false)}
+            />
+            <motion.div
+              initial={{ x: -320, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -320, opacity: 0 }}
+              transition={{ type: 'tween', duration: 0.2 }}
+              className="fixed md:relative flex flex-col h-full w-[280px] sm:w-[320px] bg-slate-900 border-r border-slate-800/80 z-30 shrink-0 shadow-2xl md:shadow-none left-0 top-0 bottom-0 pt-20 md:pt-0"
+            >
+              {/* New conversation trigger */}
+              <div className="p-4 flex gap-2 items-center">
+                <button 
+                  onClick={handleCreateSession}
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/15 transition-all text-xs"
+                >
+                  <Plus className="h-4 w-4" /> New Conversation
+                </button>
+                <button
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="md:hidden p-3 bg-slate-800 hover:bg-slate-700 text-gray-400 hover:text-white rounded-xl border border-slate-750 transition-all cursor-pointer"
+                  title="Close Sidebar"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-            {/* Session scrollable feed */}
-            <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1 custom-scrollbar">
-              {isLoading && sessions.length === 0 ? (
-                <div className="flex items-center justify-center p-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
-                </div>
-              ) : sessions.length === 0 ? (
-                <div className="text-center p-8 text-gray-500 text-xs font-semibold">No recent conversations</div>
-              ) : (
-                sessions.map(s => (
-                  <div
-                    key={s._id}
-                    onClick={() => setActiveSessionId(s._id)}
-                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer group transition-all ${
-                      activeSessionId === s._id 
-                        ? 'bg-indigo-600/15 border border-indigo-500/25 text-indigo-300' 
-                        : 'hover:bg-slate-800/60 border border-transparent text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
-                      <span className="text-xs font-semibold truncate pr-2">{s.title}</span>
-                    </div>
-                    <button
-                      onClick={(e) => handleDeleteSession(s._id, e)}
-                      className="p-1 rounded-md text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all hover:bg-slate-900"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+              {/* Session scrollable feed */}
+              <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1 custom-scrollbar">
+                {isLoading && sessions.length === 0 ? (
+                  <div className="flex items-center justify-center p-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
                   </div>
-                ))
-              )}
-            </div>
+                ) : sessions.length === 0 ? (
+                  <div className="text-center p-8 text-gray-500 text-xs font-semibold">No recent conversations</div>
+                ) : (
+                  sessions.map(s => (
+                    <div
+                      key={s._id}
+                      onClick={() => {
+                        setActiveSessionId(s._id);
+                        if (window.innerWidth < 768) {
+                          setIsSidebarOpen(false);
+                        }
+                      }}
+                      className={`flex items-center justify-between p-3 rounded-xl cursor-pointer group transition-all ${
+                        activeSessionId === s._id 
+                          ? 'bg-indigo-600/15 border border-indigo-500/25 text-indigo-300' 
+                          : 'hover:bg-slate-800/60 border border-transparent text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
+                        <span className="text-xs font-semibold truncate pr-2">{s.title}</span>
+                      </div>
+                      <button
+                        onClick={(e) => handleDeleteSession(s._id, e)}
+                        className="p-1 rounded-md text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all hover:bg-slate-900"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
 
-            {/* Sidebar Footprint */}
-            <div className="p-4 border-t border-slate-800/80 bg-slate-950/20 text-center">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-400/80 flex items-center justify-center gap-1.5">
-                <Brain className="h-3.5 w-3.5" /> Intelligence Center
-              </span>
-            </div>
-          </motion.div>
+              {/* Sidebar Footprint */}
+              <div className="p-4 border-t border-slate-800/80 bg-slate-950/20 text-center">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-400/80 flex items-center justify-center gap-1.5">
+                  <Brain className="h-3.5 w-3.5" /> Intelligence Center
+                </span>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 
@@ -450,13 +472,13 @@ const AIAssistant = () => {
 
           {/* Messages Loop */}
           {messages.map((msg, index) => (
-            <div key={index} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div key={index} className={`flex gap-3 md:gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {msg.role !== 'user' && (
                 <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400 shrink-0">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
-              <div className={`max-w-[85%] rounded-2xl px-5 py-3.5 text-sm ${
+              <div className={`max-w-[88%] md:max-w-[75%] rounded-2xl px-4 md:px-5 py-3 text-sm break-words ${
                 msg.role === 'user' 
                   ? 'bg-indigo-600/90 text-white rounded-tr-sm shadow-md' 
                   : 'bg-slate-900/50 border border-slate-850 text-gray-300 rounded-tl-sm prose prose-invert font-sans leading-relaxed'
@@ -473,11 +495,11 @@ const AIAssistant = () => {
 
           {/* Streaming Response text */}
           {isGenerating && generatingText && (
-            <div className="flex gap-4 justify-start">
+            <div className="flex gap-3 md:gap-4 justify-start">
               <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400 shrink-0">
                 <Bot className="h-4 w-4" />
               </div>
-              <div className="max-w-[85%] rounded-2xl px-5 py-3.5 text-sm bg-slate-900/50 border border-slate-850 text-gray-300 rounded-tl-sm prose prose-invert font-sans leading-relaxed">
+              <div className="max-w-[88%] md:max-w-[75%] rounded-2xl px-4 md:px-5 py-3 text-sm bg-slate-900/50 border border-slate-850 text-gray-300 rounded-tl-sm prose prose-invert font-sans leading-relaxed break-words">
                 {renderMarkdown(generatingText)}
               </div>
             </div>

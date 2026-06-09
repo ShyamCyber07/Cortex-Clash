@@ -252,6 +252,48 @@ const SupportManagement = () => {
                             </td>
                         </>
                     )}
+                    renderCard={(ticket) => (
+                        <div className="space-y-2 text-xs">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <span className="text-[10px] font-mono text-indigo-400">{ticket.ticketId}</span>
+                                    <div className="font-bold text-white text-sm mt-0.5">{ticket.subject}</div>
+                                </div>
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold capitalize 
+                                    ${ticket.status === 'open' ? 'bg-indigo-500/20 text-indigo-400' :
+                                      ticket.status === 'in_progress' ? 'bg-amber-500/20 text-amber-400' :
+                                      ticket.status === 'resolved' ? 'bg-emerald-500/20 text-emerald-400' :
+                                      'bg-slate-700 text-gray-400'}`}>
+                                    {ticket.status.replace('_', ' ')}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center border-t border-slate-700/50 pt-2 mt-2">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Player:</span>
+                                <span className="text-white font-medium">{ticket.userId?.username || 'Unknown'}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Email:</span>
+                                <span className="text-slate-400 font-medium truncate max-w-[180px]">{ticket.userId?.email || 'N/A'}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Category:</span>
+                                <span className="text-gray-300 font-semibold">{ticket.category}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Priority:</span>
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold capitalize
+                                    ${ticket.priority === 'high' ? 'bg-red-500/20 text-red-400' :
+                                      ticket.priority === 'medium' ? 'bg-amber-500/20 text-amber-400' :
+                                      'bg-blue-500/20 text-blue-400'}`}>
+                                    {ticket.priority}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center text-[10px] text-slate-500 pt-1">
+                                <span>Submitted:</span>
+                                <span>{new Date(ticket.createdAt).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    )}
                     actions={(ticket) => (
                         <button
                             onClick={() => handleSelectTicket(ticket)}

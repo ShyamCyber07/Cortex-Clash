@@ -43,12 +43,12 @@ const PlayerComparison = () => {
     const fetchPlayersList = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await fetch(`${API}/api/v1/leaderboard`, {
+        const res = await fetch(`${API}/api/v1/leaderboard?limit=100`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (!res.ok) throw new Error('Failed to load active players list');
         const data = await res.json();
-        setPlayers(data);
+        setPlayers(Array.isArray(data) ? data : (data.leaderboard || []));
       } catch (err) {
         console.error(err);
         setError(err.message);

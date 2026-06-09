@@ -123,31 +123,31 @@ const TournamentDetails = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="glass-card overflow-hidden"
             >
-                <div className="relative h-48 bg-gradient-to-r from-indigo-900 to-purple-900 overflow-hidden">
+                <div className="relative min-h-[12rem] py-6 px-6 sm:px-8 bg-gradient-to-r from-indigo-900 to-purple-900 overflow-hidden flex items-end">
                     {tournament.game?.banner && (
                         <div className="absolute inset-0 z-0">
                             <img src={tournament.game.banner} alt="" className="w-full h-full object-cover opacity-40 blur-sm" />
                         </div>
                     )}
                     <div className="absolute inset-0 bg-black/30 z-10"></div>
-                    <div className="absolute bottom-6 left-8 z-20">
-                        <h1 className="text-4xl font-display font-bold text-white mb-2">{tournament.name}</h1>
-                        <div className="flex flex-wrap gap-x-6 gap-y-2 text-gray-300 text-sm">
+                    <div className="relative z-20 w-full">
+                        <h1 className="text-2xl sm:text-4xl font-display font-bold text-white mb-2 break-words leading-tight">{tournament.name}</h1>
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-2 text-gray-300 text-xs sm:text-sm">
                             <span className="flex items-center gap-1.5">
-                                <Calendar className="h-4 w-4 text-indigo-400" />
-                                <strong>Reg:</strong> {new Date(tournament.registrationOpenDate || tournament.createdAt).toLocaleString()} – {new Date(tournament.registrationCloseDate || tournament.startDate).toLocaleString()}
+                                <Calendar className="h-4 w-4 text-indigo-400 shrink-0" />
+                                <span><strong>Reg:</strong> {new Date(tournament.registrationOpenDate || tournament.createdAt).toLocaleDateString()} – {new Date(tournament.registrationCloseDate || tournament.startDate).toLocaleDateString()}</span>
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <Swords className="h-4 w-4 text-indigo-400" />
-                                <strong>Matches:</strong> {new Date(tournament.startDate).toLocaleString()} – {new Date(tournament.endDate).toLocaleString()}
+                                <Swords className="h-4 w-4 text-indigo-400 shrink-0" />
+                                <span><strong>Matches:</strong> {new Date(tournament.startDate).toLocaleDateString()} – {new Date(tournament.endDate).toLocaleDateString()}</span>
                             </span>
-                            <span className="flex items-center gap-1">
+                            <span className="flex items-center gap-1.5">
                                 {tournament.game?.icon ? (
-                                    <img src={tournament.game.icon} alt="" className="w-4 h-4 rounded-full" />
+                                    <img src={tournament.game.icon} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" />
                                 ) : (
-                                    <Shield className="h-4 w-4" />
+                                    <Shield className="h-4 w-4 text-indigo-400 shrink-0" />
                                 )}
-                                {tournament.game?.name || 'Unknown Game'} ({tournament.matchFormat})
+                                <span>{tournament.game?.name || 'Unknown Game'} ({tournament.matchFormat})</span>
                             </span>
                         </div>
                     </div>

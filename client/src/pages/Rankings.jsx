@@ -119,11 +119,6 @@ const Rankings = () => {
     // Extract top 3 for special showcase card if we're on page 1 and not actively searching
     const showPodium = pagination.page === 1 && leaderboard.length >= 3 && !searchTerm;
     const podiumPlayers = showPodium ? leaderboard.slice(0, 3) : [];
-    
-    // Rearrange podium order to: 2nd, 1st, 3rd for visual height mapping
-    const orderedPodium = showPodium && podiumPlayers.length === 3 
-        ? [podiumPlayers[1], podiumPlayers[0], podiumPlayers[2]]
-        : podiumPlayers;
 
     const listPlayers = showPodium ? leaderboard.slice(3) : leaderboard;
 
@@ -248,13 +243,15 @@ const Rankings = () => {
             {/* TOP 3 PODIUM - Show only on Page 1 & when not searching */}
             {showPodium && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-10 items-end">
-                    {orderedPodium.map((player, index) => {
-                        // In orderedPodium: [2nd, 1st, 3rd]
-                        // We map back to actual player stats
+                    {podiumPlayers.map((player, index) => {
                         const isFirst = player.rank === 1;
                         const isSecond = player.rank === 2;
                         const isThird = player.rank === 3;
                         
+                        let orderClass = "order-1 md:order-2";
+                        if (isSecond) orderClass = "order-2 md:order-1";
+                        if (isThird) orderClass = "order-3 md:order-3";
+
                         let heightClass = "h-64";
                         let borderClass = "border-slate-700/50";
                         let bgClass = "bg-slate-800/40";
@@ -281,7 +278,7 @@ const Rankings = () => {
                                 initial={{ opacity: 0, y: 30 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                                className={`glass-card ${heightClass} ${borderClass} ${bgClass} ${glowClass} flex flex-col items-center justify-between p-6 relative`}
+                                className={`glass-card ${heightClass} ${borderClass} ${bgClass} ${glowClass} ${orderClass} flex flex-col items-center justify-between p-6 relative`}
                             >
                                 {/* Rank indicator floating */}
                                 <div className="absolute top-4 left-4">
@@ -372,100 +369,166 @@ const Rankings = () => {
                         <p className="font-bold text-white text-base">No players found</p>
                         <p className="text-xs text-slate-500 mt-1">Try adapting your search filter or game options.</p>
                     </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-slate-900/40 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
-                                    <th className="px-6 py-4 font-bold text-center w-20">Rank</th>
-                                    <th className="px-6 py-4 font-bold">Player</th>
-                                    <th className="px-6 py-4 font-bold text-right">{getPointsLabel()}</th>
-                                    <th className="px-6 py-4 font-bold text-center w-36">Wins / Losses</th>
-                                    <th className="px-6 py-4 font-bold text-right w-28">Win Rate</th>
-                                    <th className="px-6 py-4 font-bold text-center w-28">Achievements</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-800/40">
-                                {listPlayers.map((player) => (
-                                    <tr 
-                                        key={player._id} 
-                                        className="hover:bg-slate-800/30 transition-colors group"
-                                    >
-                                        <td className="px-6 py-4">
-                                            <div className="flex justify-center">
+                ) :                    <div>
+                        {/* Desktop Table View */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-900/40 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                                        <th className="px-6 py-4 font-bold text-center w-20">Rank</th>
+                                        <th className="px-6 py-4 font-bold">Player</th>
+                                        <th className="px-6 py-4 font-bold text-right">{getPointsLabel()}</th>
+                                        <th className="px-6 py-4 font-bold text-center w-36">Wins / Losses</th>
+                                        <th className="px-6 py-4 font-bold text-right w-28">Win Rate</th>
+                                        <th className="px-6 py-4 font-bold text-center w-28">Achievements</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-800/40">
+                                    {listPlayers.map((player) => (
+                                        <tr 
+                                            key={player._id} 
+                                            className="hover:bg-slate-800/30 transition-colors group"
+                                        >
+                                            <td className="px-6 py-4">
+                                                <div className="flex justify-center">
+                                                    {getRankBadge(player.rank)}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-9 h-9 rounded-full bg-slate-800 overflow-hidden border border-slate-700 flex-shrink-0">
+                                                        {player.avatar ? (
+                                                            <img src={player.avatar} alt="" className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-bold bg-slate-800">
+                                                                {player.username.substring(0, 2).toUpperCase()}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex flex-col min-w-0">
+                                                        <span className="font-bold text-white group-hover:text-indigo-400 transition-colors truncate">
+                                                            {player.username}
+                                                        </span>
+                                                        {/* Row Badges */}
+                                                        <div className="flex gap-1.5 mt-0.5 flex-wrap">
+                                                            {player.badges && player.badges.slice(0, 4).map((badge, bIdx) => (
+                                                                <span 
+                                                                    key={bIdx} 
+                                                                    className="cursor-help text-xs" 
+                                                                    title={`${badge.name}: ${badge.description}`}
+                                                                >
+                                                                    {badge.icon || '👑'}
+                                                                </span>
+                                                            ))}
+                                                            {player.badges && player.badges.length > 4 && (
+                                                                <span className="text-[9px] bg-slate-800 border border-slate-700 px-1 rounded text-slate-400 font-bold">
+                                                                    +{player.badges.length - 4}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <span className="text-white font-extrabold font-mono text-sm bg-gradient-to-r bg-clip-text">
+                                                    {rankingType === 'monthly' && player.points > 0 ? `+${player.points}` : player.points}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-center">
+                                                <div className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold">
+                                                    <span className="text-emerald-400">{player.wins}W</span>
+                                                    <span className="text-slate-600">/</span>
+                                                    <span className="text-rose-400">{player.losses}L</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex flex-col items-end">
+                                                    <span className={`text-sm font-bold font-mono ${player.winRate >= 60 ? 'text-emerald-400' : player.winRate >= 50 ? 'text-slate-200' : 'text-slate-400'}`}>
+                                                        {player.winRate}%
+                                                    </span>
+                                                    <div className="w-16 bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
+                                                        <div 
+                                                            className={`h-full rounded-full ${player.winRate >= 50 ? 'bg-emerald-400' : 'bg-slate-500'}`}
+                                                            style={{ width: `${player.winRate}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center justify-center gap-1.5 text-slate-300 text-xs bg-slate-800/60 border border-slate-700/40 px-2 py-1 rounded-lg w-max mx-auto">
+                                                    <Award className="h-3.5 w-3.5 text-indigo-400" />
+                                                    <span className="font-bold">{player.achievementsCount}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile Cards List View */}
+                        <div className="block md:hidden divide-y divide-slate-800/40">
+                            {listPlayers.map((player) => (
+                                <div key={player._id} className="p-4 flex flex-col gap-3 hover:bg-slate-800/10 transition-colors">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="flex-shrink-0 flex items-center justify-center w-8">
                                                 {getRankBadge(player.rank)}
                                             </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-9 h-9 rounded-full bg-slate-800 overflow-hidden border border-slate-700 flex-shrink-0">
-                                                    {player.avatar ? (
-                                                        <img src={player.avatar} alt="" className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-bold bg-slate-800">
-                                                            {player.username.substring(0, 2).toUpperCase()}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <span className="font-bold text-white group-hover:text-indigo-400 transition-colors truncate">
-                                                        {player.username}
-                                                    </span>
-                                                    {/* Row Badges */}
-                                                    <div className="flex gap-1.5 mt-0.5 flex-wrap">
-                                                        {player.badges && player.badges.slice(0, 4).map((badge, bIdx) => (
-                                                            <span 
-                                                                key={bIdx} 
-                                                                className="cursor-help text-xs" 
-                                                                title={`${badge.name}: ${badge.description}`}
-                                                            >
+                                            <div className="w-8 h-8 rounded-full bg-slate-800 overflow-hidden border border-slate-700 flex-shrink-0">
+                                                {player.avatar ? (
+                                                    <img src={player.avatar} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-bold bg-slate-800">
+                                                        {player.username.substring(0, 2).toUpperCase()}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex flex-col min-w-0">
+                                                <span className="font-bold text-white text-sm truncate">{player.username}</span>
+                                                {player.badges && player.badges.length > 0 && (
+                                                    <div className="flex gap-1 mt-0.5 flex-wrap">
+                                                        {player.badges.slice(0, 3).map((badge, bIdx) => (
+                                                            <span key={bIdx} className="text-xs cursor-help" title={`${badge.name}: ${badge.description}`}>
                                                                 {badge.icon || '👑'}
                                                             </span>
                                                         ))}
-                                                        {player.badges && player.badges.length > 4 && (
-                                                            <span className="text-[9px] bg-slate-800 border border-slate-700 px-1 rounded text-slate-400 font-bold">
-                                                                +{player.badges.length - 4}
+                                                        {player.badges.length > 3 && (
+                                                            <span className="text-[8px] bg-slate-800 border border-slate-700 px-1 rounded text-slate-400 font-bold">
+                                                                +{player.badges.length - 3}
                                                             </span>
                                                         )}
                                                     </div>
-                                                </div>
+                                                )}
                                             </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <span className="text-white font-extrabold font-mono text-sm bg-gradient-to-r bg-clip-text">
+                                        </div>
+                                        <div className="text-right flex-shrink-0">
+                                            <div className="text-xs text-slate-500 uppercase tracking-wider text-[10px]">{getPointsLabel()}</div>
+                                            <div className="text-sm font-extrabold text-white font-mono">
                                                 {rankingType === 'monthly' && player.points > 0 ? `+${player.points}` : player.points}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <div className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold">
-                                                <span className="text-emerald-400">{player.wins}W</span>
-                                                <span className="text-slate-600">/</span>
-                                                <span className="text-rose-400">{player.losses}L</span>
                                             </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="flex flex-col items-end">
-                                                <span className={`text-sm font-bold font-mono ${player.winRate >= 60 ? 'text-emerald-400' : player.winRate >= 50 ? 'text-slate-200' : 'text-slate-400'}`}>
-                                                    {player.winRate}%
-                                                </span>
-                                                <div className="w-16 bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
-                                                    <div 
-                                                        className={`h-full rounded-full ${player.winRate >= 50 ? 'bg-emerald-400' : 'bg-slate-500'}`}
-                                                        style={{ width: `${player.winRate}%` }}
-                                                    />
-                                                </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center justify-between border-t border-slate-800/40 pt-2 text-xs">
+                                        <div className="flex items-center gap-1.5 font-mono">
+                                            <span className="text-emerald-400 font-bold">{player.wins}W</span>
+                                            <span className="text-slate-600">/</span>
+                                            <span className="text-rose-400 font-bold">{player.losses}L</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex items-center gap-1">
+                                                <span className="font-bold font-mono text-slate-300">{player.winRate}%</span>
+                                                <span className="text-[10px] text-slate-500">WR</span>
                                             </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center justify-center gap-1.5 text-slate-300 text-xs bg-slate-800/60 border border-slate-700/40 px-2 py-1 rounded-lg w-max mx-auto">
-                                                <Award className="h-3.5 w-3.5 text-indigo-400" />
+                                            <div className="flex items-center gap-1 text-slate-400 bg-slate-800/50 border border-slate-700/30 px-1.5 py-0.5 rounded text-[10px]">
+                                                <Award className="h-3 w-3 text-indigo-400" />
                                                 <span className="font-bold">{player.achievementsCount}</span>
                                             </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
 

@@ -312,7 +312,7 @@ const CareerCoach = () => {
                                         className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                                     >
                                         <div
-                                            className={`max-w-[85%] rounded-xl p-3.5 text-sm leading-relaxed border
+                                            className={`max-w-[85%] break-words rounded-xl p-3.5 text-sm leading-relaxed border
                                                 ${msg.sender === 'user'
                                                     ? 'bg-indigo-600 border-indigo-500/30 text-white rounded-br-none shadow-md shadow-indigo-500/10'
                                                     : 'bg-slate-800/80 border-slate-700/60 text-slate-300 rounded-bl-none'}`}

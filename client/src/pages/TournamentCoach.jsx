@@ -321,7 +321,7 @@ const TournamentCoach = () => {
                                         <div className="space-y-4 max-h-[250px] overflow-y-auto custom-scrollbar mb-4 pr-1">
                                             {messages.slice(1).map((msg, index) => (
                                                 <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                                    <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-slate-900 border border-slate-800 text-gray-300 rounded-tl-sm'}`}>
+                                            <div className={`max-w-[85%] break-words rounded-2xl px-4 py-3 text-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-slate-900 border border-slate-800 text-gray-300 rounded-tl-sm'}`}>
                                                         {msg.role === 'user' ? msg.text : renderMarkdown(msg.text)}
                                                     </div>
                                                 </div>

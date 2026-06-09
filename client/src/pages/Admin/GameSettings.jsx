@@ -313,9 +313,7 @@ const GameSettings = () => {
                         </div>
                     </div>
                 </div>
-            )}
-
-            <Table
+                         <Table
                 headers={columns}
                 data={games}
                 renderRow={(game) => (
@@ -348,6 +346,44 @@ const GameSettings = () => {
                             })()}
                         </td>
                     </>
+                )}
+                renderCard={(game) => (
+                    <div className="space-y-2 text-xs">
+                        <div className="flex items-center gap-3">
+                            {game.icon
+                                ? <img src={game.icon} alt={game.name} className="w-8 h-8 rounded-lg object-cover border border-slate-700 flex-shrink-0" />
+                                : <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center flex-shrink-0 text-xs font-bold text-gray-400">{game.name[0]}</div>
+                            }
+                            <div>
+                                <div className="font-bold text-white text-sm">{game.name}</div>
+                                <div className="text-gray-500 font-mono text-[10px]">{game.slug}</div>
+                            </div>
+                        </div>
+                        <div className="flex justify-between items-center border-t border-slate-700/50 pt-2 mt-2">
+                            <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Type:</span>
+                            <span className="text-gray-300 capitalize">{game.scoringType}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Formats:</span>
+                            <span className="text-gray-300">{game.supportedFormats.join(', ')}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Status:</span>
+                            {(() => {
+                                const s = game.status || 'active';
+                                const cfg = {
+                                    active:   { label: 'Active',   cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+                                    upcoming: { label: 'Upcoming', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/20'         },
+                                    inactive: { label: 'Inactive', cls: 'bg-gray-700/50 text-gray-400 border-gray-600/30'         },
+                                }[s] || { label: s, cls: 'bg-gray-700/50 text-gray-400' };
+                                return (
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cfg.cls}`}>
+                                        {cfg.label}
+                                    </span>
+                                );
+                            })()}
+                        </div>
+                    </div>
                 )}
                 actions={(game) => (
                     <div className="flex justify-end gap-2">

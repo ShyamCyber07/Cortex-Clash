@@ -301,7 +301,7 @@ const BracketView = ({ tournament }) => {
     };
 
     return (
-        <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-3 sm:p-6 shadow-2xl relative overflow-hidden">
             {/* Header Control Panel */}
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 border-b border-slate-800 pb-4">
                 <div>
@@ -387,7 +387,7 @@ const BracketView = ({ tournament }) => {
                 // ----------------------------------------------------
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                     {/* Standings Card */}
-                    <div className="xl:col-span-1 bg-slate-950/60 p-6 rounded-xl border border-slate-850">
+                    <div className="xl:col-span-1 bg-slate-950/60 p-4 sm:p-6 rounded-xl border border-slate-850">
                         <h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-2">
                             <Award className="h-5 w-5 text-indigo-400" /> Live Standings
                         </h4>
@@ -457,7 +457,7 @@ const BracketView = ({ tournament }) => {
                 // ----------------------------------------------------
                 <div 
                     ref={viewportRef}
-                    className="relative w-full h-[580px] rounded-xl bg-slate-950/90 border border-slate-850 overflow-hidden cursor-grab active:cursor-grabbing select-none"
+                    className="relative w-full h-[450px] sm:h-[580px] rounded-xl bg-slate-950/90 border border-slate-850 overflow-hidden cursor-grab active:cursor-grabbing select-none"
                     style={{
                         backgroundImage: 'radial-gradient(rgba(99, 102, 241, 0.1) 1.5px, transparent 1.5px)',
                         backgroundSize: '28px 28px'

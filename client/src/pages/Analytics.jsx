@@ -65,7 +65,10 @@ const Analytics = () => {
         fetch(`${API}/api/v1/leaderboard`)
       ]);
       if (aRes.ok) setData(await aRes.json());
-      if (lRes.ok) setLb(await lRes.json());
+      if (lRes.ok) {
+        const lData = await lRes.json();
+        setLb(Array.isArray(lData) ? lData : (lData.leaderboard || []));
+      }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }, [userId, token]);

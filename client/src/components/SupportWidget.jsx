@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import UnlockAIModal from './UnlockAIModal';
 
 const Typewriter = ({ text, delay = 8 }) => {
@@ -60,7 +60,14 @@ const FAQ_ITEMS = [
 const SupportWidget = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const shouldReduceMotion = useReducedMotion();
+
+    // Hide floating support button on chat-heavy sub-pages to prevent interface clashing
+    const hiddenPaths = ['/assistant', '/coach', '/coach/career', '/admin/support'];
+    if (hiddenPaths.includes(location.pathname) || location.pathname.startsWith('/matches/')) {
+        return null;
+    }
     
     // UI states
     const [isOpen, setIsOpen] = useState(false);

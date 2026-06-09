@@ -118,10 +118,10 @@ const UserManagement = () => {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
-                <div className="flex items-center gap-2">
-                    <Filter className="h-5 w-5 text-gray-500" />
+                <div className="flex items-center gap-2 w-full md:w-auto">
+                    <Filter className="h-5 w-5 text-gray-500 shrink-0" />
                     <select
-                        className="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none"
+                        className="w-full md:w-auto bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none cursor-pointer"
                         value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value)}
                     >
@@ -165,6 +165,38 @@ const UserManagement = () => {
                                 {new Date(user.createdAt).toLocaleDateString()}
                             </td>
                         </>
+                    )}
+                    renderCard={(user) => (
+                        <div className="space-y-2 text-xs">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-slate-700 overflow-hidden">
+                                    <UserAvatar user={user} />
+                                </div>
+                                <div>
+                                    <div className="font-bold text-white text-sm">{user.username}</div>
+                                    <div className="text-gray-500 text-[10px]">{new Date(user.createdAt).toLocaleDateString()}</div>
+                                </div>
+                            </div>
+                            <div className="flex justify-between items-center border-t border-slate-700/50 pt-2 mt-2">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Email:</span>
+                                <span className="text-white font-medium truncate max-w-[200px]">{user.email}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Role:</span>
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase
+                                    ${user.role === 'admin' ? 'bg-purple-500/20 text-purple-400' :
+                                        user.role === 'organizer' ? 'bg-amber-500/20 text-amber-400' :
+                                            'bg-slate-700 text-gray-400'}`}>
+                                    {user.role}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-gray-500 uppercase font-semibold tracking-wider text-[9px]">Stats:</span>
+                                <span className="text-gray-300">
+                                    {user.stats?.matchesPlayed || 0} matches • {user.stats?.rankPoints || 1000} MMR
+                                </span>
+                            </div>
+                        </div>
                     )}
                     actions={(user) => {
                         const isSelf = user._id === currentUser?._id;
