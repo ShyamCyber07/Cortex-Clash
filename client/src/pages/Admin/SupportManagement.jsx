@@ -5,14 +5,19 @@ import {
     Clock, Tag, HelpCircle, FileText, CheckCircle2, 
     X, AlertTriangle, ShieldAlert
 } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
 import Table from '../../components/Admin/Table';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 const SupportManagement = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedTicket, setSelectedTicket] = useState(null);
+    const [singleTicketLoading, setSingleTicketLoading] = useState(false);
     
     // Filters & Search
     const [search, setSearch] = useState('');
@@ -67,10 +72,60 @@ const SupportManagement = () => {
         fetchTickets();
     }, [fetchTickets]);
 
+    // Sync ticket ID from URL with drawer state
+    useEffect(() => {
+        if (!id) {
+            setSelectedTicket(null);
+            return;
+        }
+
+        // If it's already the selected ticket, don't do anything
+        if (selectedTicket && selectedTicket._id === id) {
+            return;
+        }
+
+        // If the ticket is in our list, use it
+        const existingTicket = tickets.find(t => t._id === id);
+        if (existingTicket) {
+            setSelectedTicket(existingTicket);
+            setAdminReply(existingTicket.adminReply || '');
+            setTicketStatus(existingTicket.status);
+            return;
+        }
+
+        // Otherwise, fetch it from the API
+        const fetchSingleTicket = async () => {
+            setSingleTicketLoading(true);
+            try {
+                const response = await fetch(`${API_URL}/api/v1/support/admin/tickets/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (response.ok) {
+                    const ticket = await response.json();
+                    setSelectedTicket(ticket);
+                    setAdminReply(ticket.adminReply || '');
+                    setTicketStatus(ticket.status);
+                } else {
+                    console.error('[SupportManagement] Failed to fetch single ticket');
+                    navigate('/admin/support');
+                }
+            } catch (err) {
+                console.error('[SupportManagement] Error fetching single ticket:', err);
+                navigate('/admin/support');
+            } finally {
+                setSingleTicketLoading(false);
+            }
+        };
+
+        if (token) {
+            fetchSingleTicket();
+        }
+    }, [id, tickets, selectedTicket, token, navigate]);
+
     const handleSelectTicket = (ticket) => {
-        setSelectedTicket(ticket);
-        setAdminReply(ticket.adminReply || '');
-        setTicketStatus(ticket.status);
+        navigate(`/admin/support/${ticket._id}`);
     };
 
     const handleSubmitReply = async (e) => {
@@ -102,7 +157,7 @@ const SupportManagement = () => {
                 const updatedTicket = await response.json();
                 // Update ticket in main list
                 setTickets(prev => prev.map(t => t._id === updatedTicket._id ? updatedTicket : t));
-                setSelectedTicket(null);
+                navigate('/admin/support');
             } else {
                 const data = await response.json();
                 alert(data.message || 'Failed to submit reply.');
@@ -308,14 +363,14 @@ const SupportManagement = () => {
 
             {/* Ticket Detail & Reply Sliding Drawer */}
             <AnimatePresence>
-                {selectedTicket && (
+                {(selectedTicket || singleTicketLoading) && (
                     <>
                         {/* Backdrop */}
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 0.6 }}
                             exit={{ opacity: 0 }}
-                            onClick={() => setSelectedTicket(null)}
+                            onClick={() => navigate('/admin/support')}
                             className="fixed inset-0 bg-black/70 z-50 backdrop-blur-sm"
                         />
                         {/* Side Drawer */}
@@ -328,105 +383,121 @@ const SupportManagement = () => {
                         >
                             {/* Drawer Header */}
                             <div className="flex justify-between items-start border-b border-slate-800 pb-4 mb-4">
-                                <div>
-                                    <span className="text-xs font-mono text-indigo-400">{selectedTicket.ticketId}</span>
-                                    <h3 className="text-lg font-bold text-white mt-1">{selectedTicket.subject}</h3>
-                                </div>
+                                {singleTicketLoading ? (
+                                    <div>
+                                        <h3 className="text-lg font-bold text-white mt-1">Loading Ticket...</h3>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <span className="text-xs font-mono text-indigo-400">{selectedTicket?.ticketId}</span>
+                                        <h3 className="text-lg font-bold text-white mt-1">{selectedTicket?.subject}</h3>
+                                    </div>
+                                )}
                                 <button 
-                                    onClick={() => setSelectedTicket(null)}
+                                    onClick={() => navigate('/admin/support')}
                                     className="p-1 text-gray-500 hover:text-white hover:bg-slate-800 rounded transition-colors cursor-pointer"
                                 >
                                     <X className="h-5 w-5" />
                                 </button>
                             </div>
 
-                            {/* Ticket Attributes Grid */}
-                            <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
-                                <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
-                                    <span className="text-slate-500 block mb-0.5">Player</span>
-                                    <span className="font-bold text-white">{selectedTicket.userId?.username || 'Unknown'}</span>
-                                    <span className="text-slate-400 text-[10px] block mt-0.5">{selectedTicket.userId?.email || 'N/A'}</span>
+                            {singleTicketLoading ? (
+                                <div className="flex-1 flex items-center justify-center text-indigo-400 font-bold animate-pulse">
+                                    Loading details...
                                 </div>
-                                <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
-                                    <span className="text-slate-500 block mb-0.5">Category</span>
-                                    <span className="font-bold text-white flex items-center gap-1">
-                                        <Tag className="h-3 w-3 text-indigo-400" /> {selectedTicket.category}
-                                    </span>
-                                </div>
-                                <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
-                                    <span className="text-slate-500 block mb-0.5">Priority</span>
-                                    <span className={`font-bold capitalize
-                                        ${selectedTicket.priority === 'high' ? 'text-red-400' :
-                                          selectedTicket.priority === 'medium' ? 'text-amber-400' :
-                                          'text-blue-400'}`}>
-                                        {selectedTicket.priority}
-                                    </span>
-                                </div>
-                                <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
-                                    <span className="text-slate-500 block mb-0.5">Submitted On</span>
-                                    <span className="text-white font-medium">{new Date(selectedTicket.createdAt).toLocaleString()}</span>
-                                </div>
-                            </div>
-
-                            {/* Ticket Description Message */}
-                            <div className="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar mb-4">
-                                <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4">
-                                    <h4 className="text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-2">Original Message</h4>
-                                    <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">{selectedTicket.message}</p>
-                                </div>
-
-                                {/* Form to compose Admin Reply */}
-                                <form onSubmit={handleSubmitReply} className="space-y-4 border-t border-slate-800 pt-4">
-                                    <div>
-                                        <label className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">Change Status</label>
-                                        <div className="flex gap-2">
-                                            {['open', 'in_progress', 'resolved', 'closed'].map(st => (
-                                                <button
-                                                    key={st}
-                                                    type="button"
-                                                    onClick={() => setTicketStatus(st)}
-                                                    className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold uppercase transition-all cursor-pointer ${
-                                                        ticketStatus === st 
-                                                            ? 'bg-indigo-650 border-indigo-500 text-white shadow-md shadow-indigo-500/20' 
-                                                            : 'bg-slate-850 border-slate-800 text-slate-400 hover:border-slate-700'
-                                                    }`}
-                                                >
-                                                    {st.replace('_', ' ')}
-                                                </button>
-                                            ))}
+                            ) : (
+                                <>
+                                    {/* Ticket Attributes Grid */}
+                                    <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
+                                        <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
+                                            <span className="text-slate-500 block mb-0.5">Player</span>
+                                            <span className="font-bold text-white">{selectedTicket?.userId?.username || 'Unknown'}</span>
+                                            <span className="text-slate-400 text-[10px] block mt-0.5">{selectedTicket?.userId?.email || 'N/A'}</span>
+                                        </div>
+                                        <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
+                                            <span className="text-slate-505 block mb-0.5">Category</span>
+                                            <span className="font-bold text-white flex items-center gap-1">
+                                                <Tag className="h-3 w-3 text-indigo-400" /> {selectedTicket?.category}
+                                            </span>
+                                        </div>
+                                        <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
+                                            <span className="text-slate-500 block mb-0.5">Priority</span>
+                                            <span className={`font-bold capitalize
+                                                ${selectedTicket?.priority === 'high' ? 'text-red-400' :
+                                                  selectedTicket?.priority === 'medium' ? 'text-amber-400' :
+                                                  'text-blue-400'}`}>
+                                                {selectedTicket?.priority}
+                                            </span>
+                                        </div>
+                                        <div className="bg-slate-800/40 p-2.5 rounded-xl border border-slate-800">
+                                            <span className="text-slate-500 block mb-0.5">Submitted On</span>
+                                            <span className="text-white font-medium">
+                                                {selectedTicket?.createdAt ? new Date(selectedTicket.createdAt).toLocaleString() : ''}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <label className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">Compose Reply</label>
-                                        <textarea
-                                            value={adminReply}
-                                            onChange={(e) => setAdminReply(e.target.value)}
-                                            rows={6}
-                                            placeholder="Write your official response to the player here..."
-                                            className="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none leading-relaxed"
-                                            required
-                                        />
-                                    </div>
+                                    {/* Ticket Description Message */}
+                                    <div className="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar mb-4">
+                                        <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4">
+                                            <h4 className="text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-2">Original Message</h4>
+                                            <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">{selectedTicket?.message}</p>
+                                        </div>
 
-                                    <div className="flex gap-3 pt-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedTicket(null)}
-                                            className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            type="submit"
-                                            disabled={submittingReply || !adminReply.trim()}
-                                            className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                                        >
-                                            {submittingReply ? 'Saving...' : 'Submit Reply & Alert Player'}
-                                        </button>
+                                        {/* Form to compose Admin Reply */}
+                                        <form onSubmit={handleSubmitReply} className="space-y-4 border-t border-slate-800 pt-4">
+                                            <div>
+                                                <label className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">Change Status</label>
+                                                <div className="flex gap-2">
+                                                    {['open', 'in_progress', 'resolved', 'closed'].map(st => (
+                                                        <button
+                                                            key={st}
+                                                            type="button"
+                                                            onClick={() => setTicketStatus(st)}
+                                                            className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                                                                ticketStatus === st 
+                                                                    ? 'bg-indigo-650 border-indigo-500 text-white shadow-md shadow-indigo-500/20' 
+                                                                    : 'bg-slate-850 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                            }`}
+                                                        >
+                                                            {st.replace('_', ' ')}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">Compose Reply</label>
+                                                <textarea
+                                                    value={adminReply}
+                                                    onChange={(e) => setAdminReply(e.target.value)}
+                                                    rows={6}
+                                                    placeholder="Write your official response to the player here..."
+                                                    className="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none leading-relaxed"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="flex gap-3 pt-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate('/admin/support')}
+                                                    className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    disabled={submittingReply || !adminReply.trim()}
+                                                    className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                                >
+                                                    {submittingReply ? 'Saving...' : 'Submit Reply & Alert Player'}
+                                                </button>
+                                            </div>
+                                        </form>
                                     </div>
-                                </form>
-                            </div>
+                                </>
+                            )}
                         </motion.div>
                     </>
                 )}

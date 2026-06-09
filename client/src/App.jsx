@@ -87,6 +87,7 @@ function App() {
                       <Route path="/admin/analytics" element={<AdminAnalyticsDashboard />} />
                       <Route path="/admin/anticheat" element={<AntiCheatDashboard />} />
                       <Route path="/admin/support" element={<SupportManagement />} />
+                      <Route path="/admin/support/:id" element={<SupportManagement />} />
                     </Route>
 
                     <Route element={<ProtectedRoute />}>

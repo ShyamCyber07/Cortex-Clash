@@ -77,6 +77,21 @@ router.get('/admin/tickets', protect, admin, async (req, res, next) => {
     }
 });
 
+// GET /api/v1/support/admin/tickets/:id - Fetch a single ticket (Admin only)
+router.get('/admin/tickets/:id', protect, admin, async (req, res, next) => {
+    try {
+        const ticket = await SupportTicket.findById(req.params.id)
+            .populate('userId', 'username email');
+        if (!ticket) {
+            return res.status(404).json({ message: 'Support ticket not found.' });
+        }
+        res.json(ticket);
+    } catch (err) {
+        console.error('[SupportRoutes] Admin error fetching single ticket:', err);
+        next(err);
+    }
+});
+
 // PUT /api/v1/support/admin/tickets/:id/reply - Add a reply & update status (Admin only)
 router.put('/admin/tickets/:id/reply', protect, admin, async (req, res, next) => {
     try {
