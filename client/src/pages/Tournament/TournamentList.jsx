@@ -157,77 +157,89 @@ const TournamentList = () => {
     const filters = ['all', 'open', 'upcoming', 'ongoing', 'completed'];
     const filtered = filter === 'all' ? tournaments : tournaments.filter(t => t.status === filter);
 
-    if (loading) return (
-        <div className="min-h-screen pt-24 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-                <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-gray-400 text-sm">Loading tournaments...</p>
-            </div>
-        </div>
-    );
-
     return (
         <>
             <SEO 
                 title="Esports Tournaments"
                 description="Explore and join live esports tournaments on Cortex Clash. Compete against top players, follow dynamic brackets, and win prizes."
-                keywords="esports, tournaments, gaming brackets, ELO matches, live tournaments"
+                keywords="esports tournaments, gaming brackets, ELO matches, live tournaments, Apex Legends, Valorant, League of Legends, tournament creator, Cortex Clash"
             />
             <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen w-full max-w-full overflow-x-hidden">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                <div>
-                    <h1 className="text-3xl font-display font-bold text-white">Tournaments</h1>
-                    <p className="text-gray-400 text-sm mt-1">Compete in the highest level esports events.</p>
-                </div>
-                {isOrganizer && (
-                    <Link to="/tournaments/create" className="btn-primary px-6 py-2.5 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/20 flex items-center gap-2 whitespace-nowrap">
-                        <Trophy className="h-4 w-4" /> Create Tournament
-                    </Link>
-                )}
-            </div>
-
-            {/* Filter tabs */}
-            <div className="flex gap-1 mb-8 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-full max-w-full overflow-x-auto flex-nowrap shrink-0">
-                {filters.map(f => (
-                    <button key={f} onClick={() => setFilter(f)}
-                        className={`px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-all whitespace-nowrap ${
-                            filter === f
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
-                                : 'text-gray-400 hover:text-white'
-                        }`}>
-                        {f === 'all' ? `All (${tournaments.length})` : f}
-                    </button>
-                ))}
-            </div>
-
-            {/* Grid */}
-            {filtered.length === 0 ? (
-                <div className="text-center py-24">
-                    <Gamepad2 className="h-16 w-16 text-gray-700 mx-auto mb-4" />
-                    <p className="text-gray-400 font-semibold text-lg">No tournaments found</p>
-                    <p className="text-gray-600 text-sm mt-1">
-                        {filter !== 'all' ? `No ${filter} tournaments right now.` : 'Be the first to create one!'}
-                    </p>
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <h1 className="text-3xl font-display font-bold text-white">Tournaments</h1>
+                        <p className="text-gray-400 text-sm mt-1">
+                            Compete in the highest level esports events, track live match brackets, and build your gaming career.
+                        </p>
+                    </div>
                     {isOrganizer && (
-                        <Link to="/tournaments/create" className="inline-flex items-center gap-2 mt-6 btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
+                        <Link to="/tournaments/create" className="btn-primary px-6 py-2.5 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/20 flex items-center gap-2 whitespace-nowrap">
                             <Trophy className="h-4 w-4" /> Create Tournament
                         </Link>
                     )}
                 </div>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filtered.map(tournament => (
-                        <TournamentCard
-                            key={tournament._id}
-                            tournament={tournament}
-                            isAdmin={isAdmin}
-                            onDelete={handleDeleteTournament}
-                        />
+
+                {/* Static SEO-visible Platform Information */}
+                <div className="hidden sr-only">
+                    <h2>Cortex Clash Esports Platform</h2>
+                    <p>
+                        Cortex Clash is an advanced AI-powered esports matchmaking and tournament administration hub. Compete in community, regional, and national brackets. Get instant ELO adjustments and track match analytics in real time.
+                    </p>
+                </div>
+
+                {/* Filter tabs */}
+                <div className="flex gap-1 mb-8 bg-slate-900/60 border border-slate-800 rounded-xl p-1 w-full max-w-full overflow-x-auto flex-nowrap shrink-0">
+                    {filters.map(f => (
+                        <button key={f} onClick={() => setFilter(f)} disabled={loading}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-all whitespace-nowrap ${
+                                filter === f
+                                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+                                    : 'text-gray-400 hover:text-white'
+                            }`}>
+                            {f === 'all' ? `All (${loading ? '...' : tournaments.length})` : f}
+                        </button>
                     ))}
                 </div>
-            )}
-        </div>
+
+                {/* Main Content Area */}
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center py-24 gap-4">
+                        <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                        <p className="text-gray-400 text-sm">Loading tournament lobby...</p>
+                    </div>
+                ) : filtered.length === 0 ? (
+                    <div className="text-center py-20 border border-dashed border-slate-850 rounded-3xl p-8 bg-slate-900/10">
+                        <Gamepad2 className="h-16 w-16 text-slate-700 mx-auto mb-4" />
+                        <h3 className="text-gray-300 font-display font-bold text-lg">No Tournaments Listed</h3>
+                        <p className="text-gray-500 text-sm mt-2 max-w-md mx-auto leading-relaxed">
+                            {filter !== 'all' 
+                                ? `There are currently no active '${filter}' events. Check back soon for registrations or explore other gaming brackets.` 
+                                : 'Our competitive tournament queue is currently open. Build team hubs, register player profiles, or create a custom tournament to kickstart the competition.'}
+                        </p>
+                        {isOrganizer ? (
+                            <Link to="/tournaments/create" className="inline-flex items-center gap-2 mt-6 btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
+                                <Trophy className="h-4 w-4" /> Create Tournament
+                            </Link>
+                        ) : (
+                            <div className="mt-6 text-xs text-indigo-400 font-semibold uppercase tracking-wider">
+                                Check back soon for new brackets and events!
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {filtered.map(tournament => (
+                            <TournamentCard
+                                key={tournament._id}
+                                tournament={tournament}
+                                isAdmin={isAdmin}
+                                onDelete={handleDeleteTournament}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
         </>
     );
 };

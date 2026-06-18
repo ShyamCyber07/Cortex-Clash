@@ -16,9 +16,11 @@ const SEO = ({
   const location = useLocation();
   const siteUrl = 'https://cortexclash.in';
   
-  // Format clean paths (no trailing slash)
-  const currentPath = location.pathname === '/' ? '' : location.pathname;
-  const currentUrl = canonicalUrl || `${siteUrl}${currentPath}`;
+  // Format clean paths (ensure / gets a trailing slash and subpaths do not)
+  const cleanPath = location.pathname === '/' 
+    ? '/' 
+    : location.pathname.replace(/\/$/, '');
+  const currentUrl = canonicalUrl || `${siteUrl}${cleanPath}`;
 
   const defaultTitle = "Cortex Clash - AI Powered Esports Tournament Platform";
   const displayTitle = title ? `${title} | Cortex Clash` : defaultTitle;
