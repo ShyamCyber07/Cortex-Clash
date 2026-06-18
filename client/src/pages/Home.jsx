@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import EsportsIntro from '../components/EsportsIntro';
 
+import SEO from '../components/SEO';
+
 const Home = () => {
     const [showIntro, setShowIntro] = useState(() => {
         return sessionStorage.getItem('introSeen') !== 'true';
@@ -15,8 +17,30 @@ const Home = () => {
         setShowIntro(false);
     };
 
+    const homeSchema = [
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Cortex Clash",
+            "url": "https://cortexclash.in"
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "Cortex Clash",
+            "url": "https://cortexclash.in"
+        }
+    ];
+
     return (
-        <AnimatePresence mode="wait">
+        <>
+            <SEO 
+                title="Cortex Clash - AI Powered Esports Platform"
+                description="Cortex Clash is the ultimate AI-powered esports tournament and matchmaking platform. Compete, track real-time analytics, and train with AI coaches."
+                keywords="esports, tournament manager, AI matchmaking, gaming leaderboard, player comparison, AI esports coach, gaming analytics"
+                schema={homeSchema}
+            />
+            <AnimatePresence mode="wait">
             {showIntro ? (
                 <motion.div 
                     key="intro" 
@@ -136,6 +160,7 @@ const Home = () => {
                 </motion.div>
             )}
         </AnimatePresence>
+        </>
     );
 };
 

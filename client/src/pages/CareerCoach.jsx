@@ -16,6 +16,7 @@ import {
     ArrowRight,
     MessageSquare
 } from 'lucide-react';
+import SEO from '../components/SEO';
 
 const CareerCoach = () => {
     const [loading, setLoading] = useState(true);
@@ -129,7 +130,13 @@ const CareerCoach = () => {
     };
 
     return (
-        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+        <>
+            <SEO 
+                title="AI Career Coach"
+                description="Plan your path to pro gaming with our AI Career Coach. Analyze performance trends and get tailored guidance to advance your esports career."
+                keywords="pro gaming career, esports career guidance, gamer career coach, ELO growth, pro gamer tips"
+            />
+            <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
             
             {/* Header Title */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -395,6 +402,7 @@ const CareerCoach = () => {
                 </div>
             )}
         </div>
+        </>
     );
 };
 

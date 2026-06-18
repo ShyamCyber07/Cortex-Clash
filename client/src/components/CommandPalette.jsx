@@ -13,12 +13,12 @@ const STATIC_PAGES = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, category: 'Pages' },
   { label: 'Tournament Listings', path: '/tournaments', icon: Trophy, category: 'Pages' },
   { label: 'Global Leaderboards', path: '/rankings', icon: Trophy, category: 'Pages' },
-  { label: 'Team Hub', path: '/team', icon: Users, category: 'Pages' },
-  { label: 'Career Coach AI', path: '/coach/career', icon: Brain, category: 'Pages' },
-  { label: 'Tournament Coach AI', path: '/coach', icon: Sparkles, category: 'Pages' },
-  { label: 'AI Match Assistant', path: '/assistant', icon: Brain, category: 'Pages' },
-  { label: 'Recruitment Hub', path: '/recruitment', icon: Users, category: 'Pages' },
-  { label: 'Player Comparison', path: '/compare', icon: Shield, category: 'Pages' },
+  { label: 'Team Hub', path: '/team-hub', icon: Users, category: 'Pages' },
+  { label: 'Career Coach AI', path: '/career-coach', icon: Brain, category: 'Pages' },
+  { label: 'Tournament Coach AI', path: '/ai-coach', icon: Sparkles, category: 'Pages' },
+  { label: 'AI Match Assistant', path: '/ai-assistant', icon: Brain, category: 'Pages' },
+  { label: 'Recruitment Hub', path: '/recruitment-hub', icon: Users, category: 'Pages' },
+  { label: 'Player Comparison', path: '/compare-players', icon: Shield, category: 'Pages' },
   { label: 'Predictions Center', path: '/predictions', icon: Sparkles, category: 'Pages' },
   { label: 'Performance Analytics', path: '/analytics', icon: Shield, category: 'Pages' },
   { label: 'Account Settings', path: '/settings', icon: Settings, category: 'Pages' }
@@ -73,7 +73,7 @@ export default function CommandPalette({ isOpen, onClose }) {
             const userList = Array.isArray(data) ? data : (data.users || []);
             players = userList.slice(0, 5).map(u => ({
               label: u.username,
-              path: `/compare`, // Redirect to player comparison or dashboard info
+              path: `/compare-players`, // Redirect to player comparison or dashboard info
               icon: User,
               category: 'Players',
               id: u._id,
@@ -121,7 +121,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                 seenTeams.add(team._id);
                 teams.push({
                   label: team.name,
-                  path: `/team`, // Or appropriate team view
+                  path: `/team-hub`, // Or appropriate team view
                   icon: Users,
                   category: 'Teams',
                   id: team._id,

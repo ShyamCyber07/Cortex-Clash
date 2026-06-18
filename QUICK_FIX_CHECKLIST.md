@@ -1,7 +1,7 @@
 # QUICK ACTION CHECKLIST - Fix Deployment in 10 Minutes
 
 ## Your Situation
-- ✅ Frontend deployed on Vercel (https://cortex-clash.vercel.app)
+- ✅ Frontend deployed on Vercel (https://cortexclash.in)
 - ✅ Backend deployed on Render (https://cortex-clash.onrender.com)
 - ❌ Google login redirects to old GitHub Pages URL
 - ❌ "Failed to connect server" errors
@@ -16,8 +16,8 @@
 **Add/Update these 5 variables:**
 
 ```
-CLIENT_URL=https://cortex-clash.vercel.app
-FRONTEND_URL=https://cortex-clash.vercel.app
+CLIENT_URL=https://cortexclash.in
+FRONTEND_URL=https://cortexclash.in
 GOOGLE_CALLBACK_URL=https://cortex-clash.onrender.com/api/v1/auth/google/callback
 GOOGLE_CLIENT_ID=<PASTE_YOUR_ID>
 GOOGLE_CLIENT_SECRET=<PASTE_YOUR_SECRET>
@@ -52,7 +52,7 @@ If you don't have Google Client ID/Secret, get them from ACTION 2 first.
 ### Go to: https://console.cloud.google.com → Your OAuth Client
 
 **Add these Authorized JavaScript Origins:**
-- `https://cortex-clash.vercel.app`
+- `https://cortexclash.in`
 - `http://localhost:5173`
 
 **Add these Authorized Redirect URIs:**
@@ -72,14 +72,14 @@ curl https://cortex-clash.onrender.com/api/v1/health
 ```
 
 ### Test 2: Try Google Login
-1. Go to https://cortex-clash.vercel.app
+1. Go to https://cortexclash.in
 2. Click "Login with Google"
 3. Should redirect to **Google login** (NOT GitHub Pages)
 4. After approval, should see your app dashboard
 5. ✅ Success!
 
 ### Test 3: Try Regular Login
-1. Go to https://cortex-clash.vercel.app
+1. Go to https://cortexclash.in
 2. Try to login with email/password
 3. Should see requests going to `https://cortex-clash.onrender.com`
 4. Should NOT see "Failed to connect server"
@@ -108,7 +108,7 @@ curl https://cortex-clash.onrender.com/api/v1/health
 **Quick fix:**
 1. Check: `VITE_API_URL=https://cortex-clash.onrender.com` in frontend
 2. Check: Backend is running on Render (see green status)
-3. Check: `CLIENT_URL=https://cortex-clash.vercel.app` on Render
+3. Check: `CLIENT_URL=https://cortexclash.in` on Render
 4. Try: Hard refresh frontend (Ctrl+Shift+R)
 
 **Debug:**
@@ -123,7 +123,7 @@ curl https://cortex-clash.onrender.com/api/v1/health
 ### Google login redirects to old URL
 
 **Quick fix:**
-1. Check: `FRONTEND_URL=https://cortex-clash.vercel.app` on Render
+1. Check: `FRONTEND_URL=https://cortexclash.in` on Render
 2. Restart app on Render (click "Restart Service")
 3. Clear browser cache/cookies
 4. Try login again
@@ -136,7 +136,7 @@ Check Render logs for: `"Google Callback URL: https://cortex-clash.onrender.com/
 ### CORS errors in browser console
 
 **Quick fix:**
-1. Check: `CLIENT_URL=https://cortex-clash.vercel.app` on Render (exactly!)
+1. Check: `CLIENT_URL=https://cortexclash.in` on Render (exactly!)
 2. Wait 30 seconds for Render to fully restart
 3. Hard refresh frontend (Ctrl+Shift+R)
 4. Try again

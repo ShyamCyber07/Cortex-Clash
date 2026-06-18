@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { subscribeUserToPush, unsubscribeUserFromPush } from '../utils/pushNotifications';
+import SEO from '../components/SEO';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -211,7 +212,13 @@ const Settings = () => {
   };
 
   return (
-    <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto min-h-screen pb-16 space-y-8">
+    <>
+      <SEO 
+        title="Account Settings"
+        description="Manage your Cortex Clash account details, security credentials, personalized configurations, push notifications, and Gemini API keys."
+        keywords="account settings, profile settings, credentials, BYOK, push notifications, Gemini API settings, security settings"
+      />
+      <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto min-h-screen pb-16 space-y-8">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-slate-800 pb-6">
         <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
@@ -505,6 +512,7 @@ const Settings = () => {
         </div>
       </div>
     </div>
+  </>
   );
 };
 

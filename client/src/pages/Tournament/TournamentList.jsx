@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Calendar, Users, Trophy, ArrowRight, Trash2, Gamepad2, Clock } from 'lucide-react';
+import SEO from '../../components/SEO';
 
 const statusConfig = {
     open:     { label: 'Open',     bg: 'bg-emerald-500/20', text: 'text-emerald-400', dot: 'bg-emerald-400' },
@@ -166,7 +167,13 @@ const TournamentList = () => {
     );
 
     return (
-        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen w-full max-w-full overflow-x-hidden">
+        <>
+            <SEO 
+                title="Esports Tournaments"
+                description="Explore and join live esports tournaments on Cortex Clash. Compete against top players, follow dynamic brackets, and win prizes."
+                keywords="esports, tournaments, gaming brackets, ELO matches, live tournaments"
+            />
+            <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen w-full max-w-full overflow-x-hidden">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
@@ -221,6 +228,7 @@ const TournamentList = () => {
                 </div>
             )}
         </div>
+        </>
     );
 };
 

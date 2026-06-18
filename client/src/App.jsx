@@ -1,40 +1,44 @@
 import { Suspense, lazy, useState, useEffect } from 'react';
-import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Download, Sparkles } from 'lucide-react';
 import { initPushNotifications } from './utils/pushNotifications';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
-import ForgotPassword from './pages/ForgotPassword';
-import VerifyOtp from './pages/VerifyOtp';
-import ResetPassword from './pages/ResetPassword';
-import TournamentCoach from './pages/TournamentCoach';
-import NotificationHistory from './pages/NotificationHistory';
-import PredictionDashboard from './pages/PredictionDashboard';
-import AIAssistant from './pages/AIAssistant';
-import Settings from './pages/Settings';
-import VerifyEmail from './pages/VerifyEmail';
-import CompleteProfile from './pages/CompleteProfile';
-import PlayerComparison from './pages/PlayerComparison';
-import RecruitmentHub from './pages/RecruitmentHub';
-import CareerCoach from './pages/CareerCoach';
 
-import TournamentList from './pages/Tournament/TournamentList';
-import CreateTournament from './pages/Tournament/CreateTournament';
-import TournamentDetails from './pages/Tournament/TournamentDetails';
-import MatchRoom from './pages/Tournament/MatchRoom';
-import TeamDashboard from './pages/Team/TeamDashboard';
-import Rankings from './pages/Rankings';
-import Analytics from './pages/Analytics';
-import Debug from './pages/Debug';
-import ProtectedRoute from './components/ProtectedRoute';
+// Statically import critical landing views
+import Home from './pages/Home';
+
+// Lazy load all secondary and auth pages
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const VerifyOtp = lazy(() => import('./pages/VerifyOtp'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const TournamentCoach = lazy(() => import('./pages/TournamentCoach'));
+const NotificationHistory = lazy(() => import('./pages/NotificationHistory'));
+const PredictionDashboard = lazy(() => import('./pages/PredictionDashboard'));
+const AIAssistant = lazy(() => import('./pages/AIAssistant'));
+const Settings = lazy(() => import('./pages/Settings'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const CompleteProfile = lazy(() => import('./pages/CompleteProfile'));
+const PlayerComparison = lazy(() => import('./pages/PlayerComparison'));
+const RecruitmentHub = lazy(() => import('./pages/RecruitmentHub'));
+const CareerCoach = lazy(() => import('./pages/CareerCoach'));
+
+const TournamentList = lazy(() => import('./pages/Tournament/TournamentList'));
+const CreateTournament = lazy(() => import('./pages/Tournament/CreateTournament'));
+const TournamentDetails = lazy(() => import('./pages/Tournament/TournamentDetails'));
+const MatchRoom = lazy(() => import('./pages/Tournament/MatchRoom'));
+const TeamDashboard = lazy(() => import('./pages/Team/TeamDashboard'));
+const Rankings = lazy(() => import('./pages/Rankings'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Debug = lazy(() => import('./pages/Debug'));
+const ProtectedRoute = lazy(() => import('./components/ProtectedRoute'));
 import { SocketProvider } from './context/SocketContext';
 import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
-import AuthCallback from './pages/AuthCallback';
+const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 import SupportWidget from './components/SupportWidget';
 
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
@@ -50,6 +54,23 @@ const SupportManagement = lazy(() => import('./pages/Admin/SupportManagement'));
 
 import AppLayout from './components/AppLayout';
 
+// HashRedirector handles backward compatibility for hash-based URLs (e.g. from OAuth redirects)
+function HashRedirector() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (window.location.hash) {
+      const hashPath = window.location.hash.substring(1); // e.g. "/auth/callback?token=xxx"
+      if (hashPath.startsWith('/')) {
+        navigate(hashPath, { replace: true });
+      }
+    }
+  }, [navigate]);
+
+  return null;
+}
+
 function App() {
   return (
 
@@ -57,6 +78,7 @@ function App() {
       <AuthProvider>
         <SocketProvider>
           <Router>
+            <HashRedirector />
             <div className="min-h-screen bg-slate-900 text-white font-sans selection:bg-indigo-500 selection:text-white">
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-indigo-400 font-bold">Loading...</div>}>
                 <Routes>
@@ -92,14 +114,14 @@ function App() {
 
                     <Route element={<ProtectedRoute />}>
                       <Route path="/dashboard" element={<Dashboard />} />
-                      <Route path="/team" element={<TeamDashboard />} />
-                      <Route path="/coach" element={<TournamentCoach />} />
-                      <Route path="/coach/career" element={<CareerCoach />} />
+                      <Route path="/team-hub" element={<TeamDashboard />} />
+                      <Route path="/ai-coach" element={<TournamentCoach />} />
+                      <Route path="/career-coach" element={<CareerCoach />} />
                       <Route path="/notifications" element={<NotificationHistory />} />
                       <Route path="/predictions" element={<PredictionDashboard />} />
-                      <Route path="/assistant" element={<AIAssistant />} />
-                      <Route path="/compare" element={<PlayerComparison />} />
-                      <Route path="/recruitment" element={<RecruitmentHub />} />
+                      <Route path="/ai-assistant" element={<AIAssistant />} />
+                      <Route path="/compare-players" element={<PlayerComparison />} />
+                      <Route path="/recruitment-hub" element={<RecruitmentHub />} />
                       <Route path="/settings" element={<Settings />} />
                     </Route>
 
@@ -110,6 +132,14 @@ function App() {
                     <Route path="/tournaments/:id" element={<TournamentDetails />} />
                     <Route path="/matches/:id" element={<MatchRoom />} />
                     <Route path="/debug" element={<Debug />} />
+
+                    {/* Backward compatibility redirects for old routes */}
+                    <Route path="/team" element={<Navigate to="/team-hub" replace />} />
+                    <Route path="/coach" element={<Navigate to="/ai-coach" replace />} />
+                    <Route path="/coach/career" element={<Navigate to="/career-coach" replace />} />
+                    <Route path="/assistant" element={<Navigate to="/ai-assistant" replace />} />
+                    <Route path="/compare" element={<Navigate to="/compare-players" replace />} />
+                    <Route path="/recruitment" element={<Navigate to="/recruitment-hub" replace />} />
                   </Route>
                 </Routes>
               </Suspense>

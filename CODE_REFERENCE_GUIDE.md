@@ -26,7 +26,7 @@
 const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : "";
 const allowedOrigins = [
     "http://localhost:5173",
-    "https://cortex-clash.vercel.app",
+    "https://cortexclash.in",
     clientUrl
 ].filter(Boolean);
 
@@ -48,7 +48,7 @@ app.use(
 ```
 
 **What you need:**
-- ✅ Already correct! Set `CLIENT_URL=https://cortex-clash.vercel.app` on Render
+- ✅ Already correct! Set `CLIENT_URL=https://cortexclash.in` on Render
 - ✅ Already allows localhost for dev
 - ✅ Already allows Vercel domain
 
@@ -147,7 +147,7 @@ router.get(
 ```
 
 **What you need:**
-- Set on Render: `FRONTEND_URL=https://cortex-clash.vercel.app`
+- Set on Render: `FRONTEND_URL=https://cortexclash.in`
 - ✅ Uses this for both failure and success redirects
 - ✅ Already uses `JWT_SECRET` for token
 
@@ -171,7 +171,7 @@ await sendEmail({
 ```
 
 **What you need:**
-- Set on Render: `CLIENT_URL=https://cortex-clash.vercel.app`
+- Set on Render: `CLIENT_URL=https://cortexclash.in`
 - ✅ This ensures password reset emails have the correct URL
 
 ---
@@ -194,7 +194,7 @@ const config = {
 
 **What you need:**
 - ✅ Already has fallback for localhost development
-- Set on Render: `CLIENT_URL=https://cortex-clash.vercel.app`
+- Set on Render: `CLIENT_URL=https://cortexclash.in`
 
 ---
 
@@ -243,8 +243,8 @@ Go to: **Your App → Settings → Environment**
 
 | Variable | Value | Example |
 |----------|-------|---------|
-| `CLIENT_URL` | Frontend URL | `https://cortex-clash.vercel.app` |
-| `FRONTEND_URL` | Frontend URL | `https://cortex-clash.vercel.app` |
+| `CLIENT_URL` | Frontend URL | `https://cortexclash.in` |
+| `FRONTEND_URL` | Frontend URL | `https://cortexclash.in` |
 | `GOOGLE_CALLBACK_URL` | Backend callback | `https://cortex-clash.onrender.com/api/v1/auth/google/callback` |
 | `GOOGLE_CLIENT_ID` | From Google Console | `xxxxx.apps.googleusercontent.com` |
 | `GOOGLE_CLIENT_SECRET` | From Google Console | `GOCSPX-xxxxx` |
@@ -263,7 +263,7 @@ https://cortex-clash.onrender.com/api/v1/auth/google/callback
 
 **Authorized JavaScript origins:**
 ```
-https://cortex-clash.vercel.app
+https://cortexclash.in
 http://localhost:5173
 ```
 
@@ -295,7 +295,7 @@ VITE_API_URL=http://localhost:5000
 ### Example 1: User Registers
 
 ```
-1. User visits https://cortex-clash.vercel.app
+1. User visits https://cortexclash.in
 2. Enters email/password
 3. Frontend sends: POST https://cortex-clash.onrender.com/api/v1/users/register
 4. (Uses VITE_API_URL from .env.production)
@@ -313,7 +313,7 @@ VITE_API_URL=http://localhost:5000
 5. Google redirects to: https://cortex-clash.onrender.com/api/v1/auth/google/callback
    (This URL is registered in Google Cloud Console)
 6. Backend verifies, creates JWT token
-7. Backend redirects to: https://cortex-clash.vercel.app/#/auth/callback?token=xxx&user=xxx
+7. Backend redirects to: https://cortexclash.in/#/auth/callback?token=xxx&user=xxx
    (Uses FRONTEND_URL env variable)
 8. Frontend captures token, stores in localStorage
 9. Frontend redirects to dashboard
@@ -325,7 +325,7 @@ VITE_API_URL=http://localhost:5000
 1. User connects to app
 2. SocketContext.jsx initializes: io(import.meta.env.VITE_API_URL)
 3. Frontend connects to: https://cortex-clash.onrender.com
-4. Backend accepts connection with CORS from: https://cortex-clash.vercel.app
+4. Backend accepts connection with CORS from: https://cortexclash.in
    (Checks CLIENT_URL env variable)
 5. Real-time events can flow both ways
 ```
@@ -335,7 +335,7 @@ VITE_API_URL=http://localhost:5000
 ```
 1. User clicks "Forgot Password"
 2. Backend generates reset token
-3. Sends email with link: https://cortex-clash.vercel.app/#/reset-password/{token}
+3. Sends email with link: https://cortexclash.in/#/reset-password/{token}
    (Uses CLIENT_URL env variable)
 4. User clicks link in email
 5. Frontend contacts: https://cortex-clash.onrender.com/api/v1/auth/reset-password/{token}
@@ -354,10 +354,10 @@ curl https://cortex-clash.onrender.com/api/v1/health
 
 ### Check CORS is Working
 ```bash
-curl -v -H "Origin: https://cortex-clash.vercel.app" \
+curl -v -H "Origin: https://cortexclash.in" \
   -H "Access-Control-Request-Method: POST" \
   https://cortex-clash.onrender.com/api/v1/users/login
-# Should see: Access-Control-Allow-Origin: https://cortex-clash.vercel.app
+# Should see: Access-Control-Allow-Origin: https://cortexclash.in
 ```
 
 ### Check Environment Variables on Render
@@ -368,7 +368,7 @@ curl -v -H "Origin: https://cortex-clash.vercel.app" \
 ```
 
 ### Check Frontend is Using Correct API URL
-1. Open https://cortex-clash.vercel.app
+1. Open https://cortexclash.in
 2. Open DevTools → Network tab
 3. Make a request (login, etc.)
 4. Should see requests going to `https://cortex-clash.onrender.com`

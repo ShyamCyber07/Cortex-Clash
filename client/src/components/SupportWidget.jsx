@@ -64,7 +64,7 @@ const SupportWidget = () => {
     const shouldReduceMotion = useReducedMotion();
 
     // Hide floating support button on chat-heavy sub-pages to prevent interface clashing
-    const hiddenPaths = ['/assistant', '/coach', '/coach/career', '/admin/support'];
+    const hiddenPaths = ['/ai-assistant', '/ai-coach', '/career-coach', '/admin/support'];
     if (hiddenPaths.includes(location.pathname) || location.pathname.startsWith('/matches/')) {
         return null;
     }

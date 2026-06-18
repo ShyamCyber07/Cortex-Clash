@@ -520,7 +520,7 @@ const Dashboard = () => {
                       <span className="flex items-center gap-1"><Users className="h-4 w-4" /> {team.members?.length}/{team.maxMembers || 4} Members</span>
                     </div>
                   </div>
-                  <Link to="/team" className="btn-primary px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 whitespace-nowrap">
+                  <Link to="/team-hub" className="btn-primary px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 whitespace-nowrap">
                     Manage Team <ChevronRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -553,10 +553,10 @@ const Dashboard = () => {
                 <h4 className="text-lg font-bold text-gray-300 mb-1">No Team Yet</h4>
                 <p className="text-sm text-gray-500 mb-6 max-w-xs mx-auto">You need an active team to register for tournaments and compete.</p>
                 <div className="flex flex-col sm:flex-row justify-center gap-3 max-w-xs mx-auto">
-                  <Link to="/team" className="flex-1 btn-primary py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                  <Link to="/team-hub" className="flex-1 btn-primary py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
                     <UserPlus className="h-4 w-4" /> Create Team
                   </Link>
-                  <Link to="/team" className="flex-1 bg-slate-700 hover:bg-slate-600 py-2.5 px-4 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2 transition-colors">
+                  <Link to="/team-hub" className="flex-1 bg-slate-700 hover:bg-slate-600 py-2.5 px-4 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2 transition-colors">
                     <LogIn className="h-4 w-4" /> Join Team
                   </Link>
                 </div>

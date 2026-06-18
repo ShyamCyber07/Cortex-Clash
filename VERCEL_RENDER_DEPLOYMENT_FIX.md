@@ -7,7 +7,7 @@
 - CORS/Socket.io configuration issues
 
 ## URLs
-- **New Frontend:** https://cortex-clash.vercel.app
+- **New Frontend:** https://cortexclash.in
 - **Backend (Render):** https://cortex-clash.onrender.com (example)
 - **Old URL (GitHub Pages):** https://shyamcyber07.github.io/Cortex-Clash
 - **Dev URLs:** http://localhost:5173 (frontend), http://localhost:5000 (backend)
@@ -31,8 +31,8 @@ VITE_API_URL=https://cortex-clash.onrender.com
 Add/Update these variables:
 
 ```
-CLIENT_URL=https://cortex-clash.vercel.app
-FRONTEND_URL=https://cortex-clash.vercel.app
+CLIENT_URL=https://cortexclash.in
+FRONTEND_URL=https://cortexclash.in
 GOOGLE_CALLBACK_URL=https://cortex-clash.onrender.com/api/v1/auth/google/callback
 ML_SERVICE_URL=[Your ML service URL]
 MONGO_URI=[Your MongoDB connection string]
@@ -68,7 +68,7 @@ GOOGLE_CLIENT_SECRET=[Your Google Client Secret]
 1. In the same OAuth client settings
 2. Add to **Authorized JavaScript origins:**
    ```
-   https://cortex-clash.vercel.app
+   https://cortexclash.in
    http://localhost:5173
    ```
 
@@ -152,7 +152,7 @@ Expected response: `{"status":"ok"}`
 
 ### Test 2: CORS Configuration
 ```bash
-curl -H "Origin: https://cortex-clash.vercel.app" \
+curl -H "Origin: https://cortexclash.in" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: Content-Type" \
   -X OPTIONS https://cortex-clash.onrender.com/api/v1/users/login
@@ -161,10 +161,10 @@ curl -H "Origin: https://cortex-clash.vercel.app" \
 Should see CORS headers in response.
 
 ### Test 3: Google Login Flow
-1. Visit https://cortex-clash.vercel.app
+1. Visit https://cortexclash.in
 2. Click "Login with Google"
 3. Should redirect to Google OAuth consent screen (not GitHub Pages URL)
-4. After approval, should redirect to `https://cortex-clash.vercel.app/#/auth/callback`
+4. After approval, should redirect to `https://cortexclash.in/#/auth/callback`
 
 ### Test 4: API Connection
 1. Open browser DevTools → Network tab
@@ -195,7 +195,7 @@ Should see CORS headers in response.
 ### Issue: CORS Errors in Console
 
 **Solution:**
-1. Verify `CLIENT_URL=https://cortex-clash.vercel.app` on Render
+1. Verify `CLIENT_URL=https://cortexclash.in` on Render
 2. Check Render logs: `console.warn("Blocked CORS for origin: ...")`
 3. Ensure Vercel URL is in allowed origins
 4. Restart backend app on Render
@@ -228,7 +228,7 @@ Should see CORS headers in response.
 ### Google Cloud Console:
 - [ ] OAuth credentials created
 - [ ] Authorized redirect URIs include: `https://cortex-clash.onrender.com/api/v1/auth/google/callback`
-- [ ] Authorized JavaScript origins include: `https://cortex-clash.vercel.app`
+- [ ] Authorized JavaScript origins include: `https://cortexclash.in`
 
 ---
 
@@ -236,7 +236,7 @@ Should see CORS headers in response.
 
 | Component | URL | Purpose |
 |-----------|-----|---------|
-| Frontend | `https://cortex-clash.vercel.app` | User-facing website |
+| Frontend | `https://cortexclash.in` | User-facing website |
 | Backend API | `https://cortex-clash.onrender.com` | API endpoints |
 | Google OAuth Callback | `https://cortex-clash.onrender.com/api/v1/auth/google/callback` | Google redirect |
 | Dev Frontend | `http://localhost:5173` | Local development |

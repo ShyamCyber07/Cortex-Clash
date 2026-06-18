@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Target, Trophy, TrendingUp, AlertTriangle, Lightbulb, Zap, Send, RefreshCw, Sparkles, MessageCircle } from 'lucide-react';
 import UnlockAIModal from '../components/UnlockAIModal';
+import SEO from '../components/SEO';
 
 const TournamentCoach = () => {
     const { user } = useAuth();
@@ -173,7 +174,13 @@ const TournamentCoach = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-950 pt-28 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <>
+      <SEO 
+        title="AI Tournament Coach"
+        description="Train with our interactive AI Tournament Coach. Get personalized gameplay advice, opponent analysis, and strategic coaching."
+        keywords="AI coach, gameplay drills, ELO strategy, opponent breakdown, gaming advice"
+      />
+      <div className="min-h-screen bg-slate-950 pt-28 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
             {/* Background Gradients */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px] -translate-y-1/3 translate-x-1/3 pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] translate-y-1/3 -translate-x-1/3 pointer-events-none" />
@@ -405,7 +412,8 @@ const TournamentCoach = () => {
             </div>
             <UnlockAIModal isOpen={isLimitModalOpen} onClose={() => setIsLimitModalOpen(false)} />
         </div>
-    );
+    </>
+  );
 };
 
 export default TournamentCoach;

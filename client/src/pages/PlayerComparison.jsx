@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import UnlockAIModal from '../components/UnlockAIModal';
+import SEO from '../components/SEO';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -140,6 +141,11 @@ const PlayerComparison = () => {
 
   return (
     <>
+      <SEO 
+        title="Compare Players"
+        description="Compare stats, performance metrics, and skill attributes of esports players side-by-side with Cortex Clash Compare Players tool."
+        keywords="player comparison, gamer stats comparison, head to head analytics, telemetry comparison"
+      />
       <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         
         {/* Header */}

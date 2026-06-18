@@ -13,6 +13,7 @@ import {
     Sparkles
 } from 'lucide-react';
 import { useSocketEvent } from '../context/SocketContext';
+import SEO from '../components/SEO';
 
 const Rankings = () => {
     const [loading, setLoading] = useState(true);
@@ -123,7 +124,13 @@ const Rankings = () => {
     const listPlayers = showPodium ? leaderboard.slice(3) : leaderboard;
 
     return (
-        <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+        <>
+            <SEO 
+                title="Global Player Rankings"
+                description="View the leaderboard and global rankings of top gamers on Cortex Clash. Discover skill ratings, win-streaks, and professional player profiles."
+                keywords="leaderboard, player rankings, ELO, gaming statistics, win streaks"
+            />
+            <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
             
             {/* Header section */}
             <div className="text-center mb-8 relative">
@@ -560,6 +567,7 @@ const Rankings = () => {
                 )}
             </motion.div>
         </div>
+        </>
     );
 };
 

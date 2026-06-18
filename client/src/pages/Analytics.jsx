@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { TrendingUp, TrendingDown, Swords, Activity, Zap, Crown, Trophy, Star, ChevronUp, ChevronDown, Minus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -105,7 +106,13 @@ const Analytics = () => {
   const eloDiff  = eloHistory.length > 1 ? eloHistory[eloHistory.length-1].rating - eloHistory[0].rating : 0;
 
   return (
-    <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <>
+      <SEO 
+        title="Performance Analytics"
+        description="Dive deep into your gameplay stats and trends with Cortex Clash Performance Analytics. Track ELO, win rates, and AI-driven performance scorecards."
+        keywords="esports analytics, game stats tracker, ELO tracker, win rate, performance insights"
+      />
+      <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -290,6 +297,7 @@ const Analytics = () => {
         </motion.div>
       )}
     </div>
+    </>
   );
 };
 

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Users, Shield, UserPlus, Copy, LogIn, UserMinus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import SEO from '../../components/SEO';
 
 const TeamDashboard = () => {
     const [team, setTeam] = useState(null);
@@ -146,7 +147,13 @@ const TeamDashboard = () => {
     }
 
     return (
-        <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto min-h-screen">
+        <>
+            <SEO 
+                title="Team Hub"
+                description="Manage your esports team, schedule matches, track team analytics, and organize practice sessions in the Cortex Clash Team Hub."
+                keywords="esports team, team hub, team management, invite members, gaming team"
+            />
+            <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto min-h-screen">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -299,6 +306,7 @@ const TeamDashboard = () => {
                 )}
             </motion.div>
         </div>
+        </>
     );
 };
 

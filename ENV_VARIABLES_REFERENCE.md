@@ -4,7 +4,7 @@
 
 | Component | URL | Type |
 |-----------|-----|------|
-| Frontend | `https://cortex-clash.vercel.app` | Vercel (Deployed) |
+| Frontend | `https://cortexclash.in` | Vercel (Deployed) |
 | Backend | `https://cortex-clash.onrender.com` | Render (Deployed) |
 | Old URL | `https://shyamcyber07.github.io/Cortex-Clash` | GitHub Pages (REMOVE) |
 
@@ -17,8 +17,8 @@
 ### REQUIRED - Set These Now
 
 ```
-CLIENT_URL=https://cortex-clash.vercel.app
-FRONTEND_URL=https://cortex-clash.vercel.app
+CLIENT_URL=https://cortexclash.in
+FRONTEND_URL=https://cortexclash.in
 GOOGLE_CALLBACK_URL=https://cortex-clash.onrender.com/api/v1/auth/google/callback
 GOOGLE_CLIENT_ID=YOUR_CLIENT_ID_FROM_GOOGLE_CONSOLE
 GOOGLE_CLIENT_SECRET=YOUR_CLIENT_SECRET_FROM_GOOGLE_CONSOLE
@@ -96,7 +96,7 @@ VITE_API_URL=http://localhost:5000
 
 Add these two:
 ```
-https://cortex-clash.vercel.app
+https://cortexclash.in
 http://localhost:5173
 ```
 
@@ -124,7 +124,7 @@ http://localhost:5000/api/v1/auth/google/callback
 - `server/socket.js` (line 7)
 
 **What it should be:**
-- Production: `https://cortex-clash.vercel.app`
+- Production: `https://cortexclash.in`
 - Development: `http://localhost:5173`
 
 ---
@@ -137,12 +137,12 @@ http://localhost:5000/api/v1/auth/google/callback
 - `server/routes/authRoutes.js` (lines 167, 183)
 
 **What it should be:**
-- Production: `https://cortex-clash.vercel.app`
+- Production: `https://cortexclash.in`
 - Development: `http://localhost:5173`
 
 **Example redirects:**
-- Success: `https://cortex-clash.vercel.app/#/auth/callback?token=xxx&user=xxx`
-- Failure: `https://cortex-clash.vercel.app/#/login?error=google`
+- Success: `https://cortexclash.in/#/auth/callback?token=xxx&user=xxx`
+- Failure: `https://cortexclash.in/#/login?error=google`
 
 ---
 
@@ -212,8 +212,8 @@ http://localhost:5000/api/v1/auth/google/callback
 
 ### Render Dashboard
 
-- [ ] `CLIENT_URL` = `https://cortex-clash.vercel.app` (no trailing slash)
-- [ ] `FRONTEND_URL` = `https://cortex-clash.vercel.app` (no trailing slash)
+- [ ] `CLIENT_URL` = `https://cortexclash.in` (no trailing slash)
+- [ ] `FRONTEND_URL` = `https://cortexclash.in` (no trailing slash)
 - [ ] `GOOGLE_CALLBACK_URL` = `https://cortex-clash.onrender.com/api/v1/auth/google/callback`
 - [ ] `GOOGLE_CLIENT_ID` = `[copied from Google Console]`
 - [ ] `GOOGLE_CLIENT_SECRET` = `[copied from Google Console]`
@@ -229,7 +229,7 @@ http://localhost:5000/api/v1/auth/google/callback
 
 ### Google Cloud Console
 
-- [ ] Authorized JavaScript origins includes `https://cortex-clash.vercel.app`
+- [ ] Authorized JavaScript origins includes `https://cortexclash.in`
 - [ ] Authorized JavaScript origins includes `http://localhost:5173`
 - [ ] Authorized redirect URIs includes `https://cortex-clash.onrender.com/api/v1/auth/google/callback`
 - [ ] Authorized redirect URIs includes `http://localhost:5000/api/v1/auth/google/callback`
@@ -252,7 +252,7 @@ curl https://cortex-clash.onrender.com/api/v1/health
 
 ### Test CORS Configuration
 ```bash
-curl -H "Origin: https://cortex-clash.vercel.app" \
+curl -H "Origin: https://cortexclash.in" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: Content-Type" \
   -X OPTIONS https://cortex-clash.onrender.com/api/v1/users/login
@@ -260,23 +260,23 @@ curl -H "Origin: https://cortex-clash.vercel.app" \
 ```
 
 ### Test API Connection from Frontend
-1. Open https://cortex-clash.vercel.app
+1. Open https://cortexclash.in
 2. Open DevTools → Network tab
 3. Try to login
 4. Check: Are requests going to `cortex-clash.onrender.com`? ✓
 5. Check: Are there CORS errors? ✗
 
 ### Test Google OAuth
-1. Open https://cortex-clash.vercel.app
+1. Open https://cortexclash.in
 2. Click "Login with Google"
 3. Check: Redirects to Google login? ✓
 4. Check: Does NOT redirect to GitHub Pages? ✗
-5. After approval, redirects to `cortex-clash.vercel.app/#/auth/callback`? ✓
+5. After approval, redirects to `cortexclash.in/#/auth/callback`? ✓
 
 ### Test Password Reset
 1. Try "Forgot Password"
 2. Check: Email is sent? ✓
-3. Check: Reset link in email goes to `cortex-clash.vercel.app`? ✓
+3. Check: Reset link in email goes to `cortexclash.in`? ✓
 4. Check: NOT to GitHub Pages? ✗
 
 ---
@@ -285,7 +285,7 @@ curl -H "Origin: https://cortex-clash.vercel.app" \
 
 | Mistake | Problem | Solution |
 |---------|---------|----------|
-| Trailing slash in URL (e.g., `https://cortex-clash.vercel.app/`) | CORS mismatch | Remove trailing slash |
+| Trailing slash in URL (e.g., `https://cortexclash.in/`) | CORS mismatch | Remove trailing slash |
 | Mixed case (e.g., `Https://` or `HTTPS://`) | URL mismatch | Use lowercase `https://` |
 | Old GitHub URL still set | OAuth redirects to old URL | Delete old env vars, verify it's gone |
 | Typo in callback URL | "Redirect URI mismatch" error | Double-check letter by letter |
@@ -327,7 +327,7 @@ If you need to change the frontend API URL on Vercel:
 
 Once everything is set:
 
-1. ✅ Can access https://cortex-clash.vercel.app
+1. ✅ Can access https://cortexclash.in
 2. ✅ Backend shows as running on Render
 3. ✅ Click "Login with Google" → redirects to Google
 4. ✅ NO redirects to GitHub Pages URL

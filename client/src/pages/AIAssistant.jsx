@@ -6,6 +6,7 @@ import {
   Sparkles, Brain, ChevronRight, Menu, X, AlertTriangle, Loader2 
 } from 'lucide-react';
 import UnlockAIModal from '../components/UnlockAIModal';
+import SEO from '../components/SEO';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -315,7 +316,13 @@ const AIAssistant = () => {
   ];
 
   return (
-    <div className="flex h-screen pt-20 overflow-hidden bg-slate-950 font-sans text-white">
+    <>
+      <SEO 
+        title="AI Match Assistant"
+        description="Get real-time insights and strategy suggestions from our AI Match Assistant during your esports matches on Cortex Clash."
+        keywords="AI esports, game intelligence, match assistant, gameplay insights, real time assistant"
+      />
+      <div className="flex h-screen pt-20 overflow-hidden bg-slate-950 font-sans text-white">
       {/* Background radial gradients */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none" />
@@ -550,6 +557,7 @@ const AIAssistant = () => {
       </div>
       <UnlockAIModal isOpen={isLimitModalOpen} onClose={() => setIsLimitModalOpen(false)} />
     </div>
+  </>
   );
 };
 

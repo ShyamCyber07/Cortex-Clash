@@ -50,7 +50,7 @@ Before you configure Google Cloud, you need your Render backend URL.
 2. **User support email:** Your email
 3. **App logo:** Optional
 4. **Authorized domains:** 
-   - Add: `cortex-clash.vercel.app`
+   - Add: `cortexclash.in`
    - Add: `cortex-clash.onrender.com`
 5. **Developer contact info:** Your email
 6. Click **"Save and Continue"**
@@ -90,7 +90,7 @@ Still on the credentials page, click on your OAuth client to edit it.
 Click in the **"Authorized JavaScript origins"** field and add:
 
 ```
-https://cortex-clash.vercel.app
+https://cortexclash.in
 http://localhost:5173
 ```
 
@@ -123,8 +123,8 @@ Click **"Save"**
 | `GOOGLE_CLIENT_ID` | Paste your Client ID from Step 5 |
 | `GOOGLE_CLIENT_SECRET` | Paste your Client Secret from Step 5 |
 | `GOOGLE_CALLBACK_URL` | `https://cortex-clash.onrender.com/api/v1/auth/google/callback` |
-| `CLIENT_URL` | `https://cortex-clash.vercel.app` |
-| `FRONTEND_URL` | `https://cortex-clash.vercel.app` |
+| `CLIENT_URL` | `https://cortexclash.in` |
+| `FRONTEND_URL` | `https://cortexclash.in` |
 
 5. Click **"Save"**
 
@@ -134,7 +134,7 @@ Render will automatically redeploy your app with the new environment variables.
 
 ## Step 8: Test Google Login
 
-1. Go to https://cortex-clash.vercel.app
+1. Go to https://cortexclash.in
 2. Click **"Login with Google"** button
 3. You should be redirected to Google's login/consent screen
 4. **NOT** to the old GitHub Pages URL
@@ -179,8 +179,8 @@ Render will automatically redeploy your app with the new environment variables.
 
 **Solution:**
 1. On Render, verify these are set correctly:
-   - `FRONTEND_URL=https://cortex-clash.vercel.app`
-   - `CLIENT_URL=https://cortex-clash.vercel.app`
+   - `FRONTEND_URL=https://cortexclash.in`
+   - `CLIENT_URL=https://cortexclash.in`
 2. Delete old env variables if they had old URLs
 3. Restart the app on Render
 4. Try login again
@@ -192,7 +192,7 @@ Render will automatically redeploy your app with the new environment variables.
 **Problem:** Vercel URL is not allowed by backend CORS.
 
 **Solution:**
-1. On Render, ensure `CLIENT_URL=https://cortex-clash.vercel.app`
+1. On Render, ensure `CLIENT_URL=https://cortexclash.in`
 2. Check Render logs for: `Blocked CORS for origin:`
 3. Make sure your Vercel URL exactly matches the deployed URL
 4. Restart Render app
@@ -204,10 +204,10 @@ Render will automatically redeploy your app with the new environment variables.
 - [ ] Google Client ID obtained from Google Cloud Console
 - [ ] Google Client Secret obtained from Google Cloud Console
 - [ ] Added `https://cortex-clash.onrender.com/api/v1/auth/google/callback` to Authorized Redirect URIs
-- [ ] Added `https://cortex-clash.vercel.app` to Authorized JavaScript Origins
+- [ ] Added `https://cortexclash.in` to Authorized JavaScript Origins
 - [ ] Set all 5 env variables on Render (see Step 7 table)
 - [ ] Render app redeployed (check it's running)
-- [ ] Can access https://cortex-clash.vercel.app
+- [ ] Can access https://cortexclash.in
 - [ ] Click "Login with Google" → redirects to Google (not GitHub Pages)
 - [ ] After approval → redirects back to app (not error page)
 - [ ] Successfully logged in to the app

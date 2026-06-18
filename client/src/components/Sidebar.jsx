@@ -9,14 +9,14 @@ const MENU_ITEMS = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Tournaments', path: '/tournaments', icon: Trophy },
   { label: 'Rankings', path: '/rankings', icon: TrendingUp },
-  { label: 'AI Assistant', path: '/assistant', icon: Sparkles },
-  { label: 'AI Coach', path: '/coach', icon: Brain },
-  { label: 'Career Coach', path: '/coach/career', icon: Target },
+  { label: 'AI Assistant', path: '/ai-assistant', icon: Sparkles },
+  { label: 'AI Coach', path: '/ai-coach', icon: Brain },
+  { label: 'Career Coach', path: '/career-coach', icon: Target },
   { label: 'Predictions', path: '/predictions', icon: Target }, // Renders Target or activity
   { label: 'Analytics', path: '/analytics', icon: BarChart2 },
-  { label: 'Compare Players', path: '/compare', icon: Swords },
-  { label: 'Recruitment Hub', path: '/recruitment', icon: UserPlus },
-  { label: 'Team Hub', path: '/team', icon: Users },
+  { label: 'Compare Players', path: '/compare-players', icon: Swords },
+  { label: 'Recruitment Hub', path: '/recruitment-hub', icon: UserPlus },
+  { label: 'Team Hub', path: '/team-hub', icon: Users },
   { label: 'Settings', path: '/settings', icon: Settings }
 ];
 

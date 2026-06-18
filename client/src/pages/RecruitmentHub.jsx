@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import UnlockAIModal from '../components/UnlockAIModal';
+import SEO from '../components/SEO';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -422,6 +423,11 @@ const RecruitmentHub = () => {
 
   return (
     <>
+      <SEO 
+        title="Esports Recruitment Hub"
+        description="Discover elite talent and find the perfect esports team in the Cortex Clash Recruitment Hub. Connect with teams and players today."
+        keywords="esports recruitment, find team, hire players, esports vacancies, free agents"
+      />
       <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         
         {/* Header Block */}
