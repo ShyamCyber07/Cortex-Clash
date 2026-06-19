@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 
 // Statically import critical landing views
 import Home from './pages/Home';
+import EsportsIntro from './components/EsportsIntro';
 
 // Lazy load all secondary and auth pages
 const Login = lazy(() => import('./pages/Login'));
@@ -72,8 +73,20 @@ function HashRedirector() {
 }
 
 function App() {
-  return (
+  const [introFinished, setIntroFinished] = useState(() => {
+    return sessionStorage.getItem('introSeen') === 'true';
+  });
 
+  const handleIntroComplete = () => {
+    sessionStorage.setItem('introSeen', 'true');
+    setIntroFinished(true);
+  };
+
+  if (!introFinished) {
+    return <EsportsIntro onComplete={handleIntroComplete} />;
+  }
+
+  return (
     <ErrorBoundary>
       <AuthProvider>
         <SocketProvider>

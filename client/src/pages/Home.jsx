@@ -2,21 +2,9 @@ import { Share2, Zap, Target } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
-import EsportsIntro from '../components/EsportsIntro';
-
 import SEO from '../components/SEO';
 
 const Home = () => {
-    const [showIntro, setShowIntro] = useState(() => {
-        return sessionStorage.getItem('introSeen') !== 'true';
-    });
-
-    const handleIntroComplete = () => {
-        sessionStorage.setItem('introSeen', 'true');
-        setShowIntro(false);
-    };
-
     const homeSchema = [
         {
             "@context": "https://schema.org",
@@ -40,23 +28,13 @@ const Home = () => {
                 keywords="esports, tournament manager, AI matchmaking, gaming leaderboard, player comparison, AI esports coach, gaming analytics"
                 schema={homeSchema}
             />
-            <AnimatePresence mode="wait">
-            {showIntro ? (
-                <motion.div 
-                    key="intro" 
-                    exit={{ opacity: 0 }} 
-                    transition={{ duration: 0.35, ease: "easeInOut" }}
-                >
-                    <EsportsIntro onComplete={handleIntroComplete} />
-                </motion.div>
-            ) : (
-                <motion.div
-                    key="home"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="relative pt-16 md:pt-20"
-                >
+            <motion.div
+                key="home"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                className="relative pt-16 md:pt-20"
+            >
                     {/* Hero Section */}
                     <section className="relative min-h-[75vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden py-12 md:py-20">
                         {/* Background details */}
@@ -158,8 +136,6 @@ const Home = () => {
                         </button>
                     )}
                 </motion.div>
-            )}
-        </AnimatePresence>
         </>
     );
 };
