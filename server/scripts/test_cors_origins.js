@@ -7,6 +7,10 @@ let { originCheck } = require('../config/cors');
 
 const testOriginsDev = [
     { origin: 'http://localhost:5175', expected: true, label: 'Development alternate port' },
+    { origin: 'http://localhost:5173', expected: true, label: 'Development port 5173' },
+    { origin: 'http://localhost:3000', expected: true, label: 'Development port 3000' },
+    { origin: 'https://www.cortexclash.in', expected: true, label: 'Development primary production domain' },
+    { origin: 'https://cortexclash.in', expected: true, label: 'Development apex production domain' },
     { origin: 'https://shyamcyber07.github.io', expected: true, label: 'Development whitelisted production domain' },
     { origin: 'https://cortexclash.example.com', expected: true, label: 'Development CLIENT_URL' },
     { origin: 'https://malicious.com', expected: false, label: 'Development blocked domain' }
@@ -35,7 +39,11 @@ delete require.cache[require.resolve('../config/cors')];
 ({ originCheck } = require('../config/cors'));
 
 const testOriginsProd = [
-    { origin: 'http://localhost:5175', expected: false, label: 'Production localhost (should be blocked)' },
+    { origin: 'http://localhost:5175', expected: false, label: 'Production localhost alternate port (should be blocked)' },
+    { origin: 'http://localhost:5173', expected: true, label: 'Production port 5173 (should be allowed)' },
+    { origin: 'http://localhost:3000', expected: true, label: 'Production port 3000 (should be allowed)' },
+    { origin: 'https://www.cortexclash.in', expected: true, label: 'Production primary production domain' },
+    { origin: 'https://cortexclash.in', expected: true, label: 'Production apex production domain' },
     { origin: 'https://shyamcyber07.github.io', expected: true, label: 'Production whitelisted domain' },
     { origin: 'https://cortexclash.example.com', expected: true, label: 'Production CLIENT_URL' },
     { origin: 'https://malicious.com', expected: false, label: 'Production blocked domain' }

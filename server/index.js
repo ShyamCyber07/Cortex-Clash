@@ -66,7 +66,8 @@ const { originCheck, allowedOrigins } = require('./config/cors');
 app.use(
     cors({
         origin: originCheck,
-        credentials: true
+        credentials: true,
+        optionsSuccessStatus: 204
     })
 );
 
