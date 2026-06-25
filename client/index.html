@@ -60,8 +60,24 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('[ServiceWorker] Registered successfully:', reg.scope))
+          .then(reg => {
+            console.log('[ServiceWorker] Registered successfully:', reg.scope);
+            
+            // Check for updates to the service worker periodically (every hour)
+            setInterval(() => {
+              reg.update();
+            }, 60 * 60 * 1000);
+          })
           .catch(err => console.error('[ServiceWorker] Registration failed:', err));
+
+        // Reload the page when a new service worker finishes activation and takes control
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
       });
     }
   </script>

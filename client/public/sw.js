@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cortex-clash-static-v1';
+const CACHE_NAME = 'cortex-clash-static-v__BUILD_VERSION__';
 const DATA_CACHE_NAME = 'cortex-clash-data-v1';
 
 // Static assets to precache on install
@@ -7,7 +7,8 @@ const PRECACHE_ASSETS = [
   '/index.html',
   '/manifest.json',
   '/icon.svg',
-  '/favicon.ico'
+  '/favicon.ico',
+  /* __PRECACHE_ASSETS__ */
 ];
 
 // 1. Install event - Precache baseline static shell files
@@ -15,7 +16,22 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[ServiceWorker] Pre-caching core application shell');
-      return cache.addAll(PRECACHE_ASSETS);
+      // Fetch precached assets with { cache: 'reload' } to bypass browser cache
+      const precachePromises = PRECACHE_ASSETS.map((url) => {
+        return fetch(new Request(url, { cache: 'reload' }))
+          .then((response) => {
+            if (response.ok) {
+              return cache.put(url, response);
+            }
+            throw new Error(`Failed to fetch ${url}`);
+          })
+          .catch((err) => {
+            console.error(`[ServiceWorker] Precache failed for ${url}:`, err);
+            // Fallback: try cache without reload
+            return cache.add(url);
+          });
+      });
+      return Promise.all(precachePromises);
     })
   );
   self.skipWaiting();
@@ -41,6 +57,11 @@ self.addEventListener('activate', (event) => {
 // 3. Fetch intercept - Implement offline-first and dynamic API caching
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
+
+  // Exclude service worker file from intercept
+  if (requestUrl.pathname === '/sw.js') {
+    return;
+  }
 
   // A. Handle API requests (dynamic data) using a Network-First, Cache-Fallback strategy
   if (requestUrl.pathname.startsWith('/api/')) {
@@ -72,21 +93,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // B. Handle static assets & page navigation (Cache-First strategy)
+  // B. Handle page navigation requests using a Network-First, Cache-Fallback strategy (App Shell pattern)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return response;
+        })
+        .catch(async () => {
+          // If offline, serve the cached index.html
+          return caches.match('/index.html') || caches.match('/');
+        })
+    );
+    return;
+  }
+
+  // C. Handle static assets & media (Cache-First strategy with Network fallback)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
 
-      // Fetch from network and write to static cache on-the-fly
       return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
+        if (!response || response.status !== 200) {
           return response;
         }
 
-        // Avoid caching POST/PUT/DELETE requests or browser extensions
-        if (event.request.method === 'GET' && !event.request.url.startsWith('chrome-extension')) {
+        // Cache same-origin GET requests
+        if (event.request.method === 'GET' && 
+            response.type === 'basic' && 
+            !event.request.url.startsWith('chrome-extension')) {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
@@ -96,9 +139,9 @@ self.addEventListener('fetch', (event) => {
         return response;
       });
     }).catch(() => {
-      // If index.html request fails (offline and not in cache), return cached index.html as fallback for React SPA
-      if (event.request.mode === 'navigate') {
-        return caches.match('/index.html') || caches.match('/');
+      const acceptHeader = event.request.headers.get('Accept');
+      if (acceptHeader && acceptHeader.includes('image')) {
+        return caches.match('/icon.svg');
       }
     })
   );
