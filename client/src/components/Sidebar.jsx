@@ -82,7 +82,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
                   }}
                   className={`flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-semibold tracking-wide relative group transition-all duration-200 border w-full ${
                     active 
-                      ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20 shadow-[0_4px_20px_rgba(99,102,241,0.08)]' 
+                      ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20 shadow-[0_4px_20px_rgba(155, 220, 34,0.08)]' 
                       : 'text-gray-400 hover:text-white hover:bg-slate-900/60 border-transparent'
                   }`}
                 >

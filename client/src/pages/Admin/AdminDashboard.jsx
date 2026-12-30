@@ -135,13 +135,13 @@ const AdminDashboard = () => {
                     <Activity className="h-5 w-5 text-indigo-400" /> Platform Overview
                 </h2>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <OverviewCard label="Matches Today"       value={metrics?.matchesToday}        sub="since midnight"              color="#818cf8" icon={Swords}       loading={metricsLoading} />
+                    <OverviewCard label="Matches Today"       value={metrics?.matchesToday}        sub="since midnight"              color="#b4ec3a" icon={Swords}       loading={metricsLoading} />
                     <OverviewCard label="Active Tournaments"  value={metrics?.activeTournaments}   sub="currently ongoing"           color="#34d399" icon={Trophy}       loading={metricsLoading} />
                     <OverviewCard label="Flagged Users"       value={metrics?.flaggedUsers}        sub="integrity alerts"            color="#f87171" icon={Flag}         loading={metricsLoading} />
                     <OverviewCard label="Payouts Processed"   value={metrics?.payoutsProcessed}   sub="total prize payouts"         color="#f59e0b" icon={TrendingUp}   loading={metricsLoading} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-                    <OverviewCard label="CRX in Circulation"  value={metrics?.totalCrxCirculation != null ? metrics.totalCrxCirculation.toLocaleString() : null} sub="total wallet balances" color="#a78bfa" icon={Activity}   loading={metricsLoading} />
+                    <OverviewCard label="CRX in Circulation"  value={metrics?.totalCrxCirculation != null ? metrics.totalCrxCirculation.toLocaleString() : null} sub="total wallet balances" color="#a5e669" icon={Activity}   loading={metricsLoading} />
                     <OverviewCard label="CRX Inflow (24h)"    value={metrics?.crxInflow24h != null ? `+${metrics.crxInflow24h.toLocaleString()}` : null}          sub="last 24 hours"         color="#34d399" icon={TrendingUp} loading={metricsLoading} />
                     <OverviewCard label="CRX Outflow (24h)"   value={metrics?.crxOutflow24h != null ? `-${metrics.crxOutflow24h.toLocaleString()}` : null}         sub="last 24 hours"         color="#f87171" icon={TrendingUp} loading={metricsLoading} />
                 </div>

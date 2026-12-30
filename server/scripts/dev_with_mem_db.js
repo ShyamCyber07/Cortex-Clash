@@ -17,8 +17,11 @@ class MockIORedis {
 
 // Set necessary environment variables
 process.env.NODE_ENV = 'development';
-process.env.PORT = '5000';
-process.env.JWT_SECRET = 'dev-secret-key-12345';
+// Local-only admin for the in-memory dev database (never used in production)
+process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@cortexclash.local';
+process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin12345';
+process.env.PORT = process.env.PORT || '5000';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'dev-only-insecure-secret-change-me';
 process.env.ML_SERVICE_URL = 'http://localhost:8000';
 process.env.CLIENT_URL = 'http://localhost:5174'; // Matching the port Vite used
 process.env.REDIS_URL = 'redis://localhost:6379'; // Dummy value to pass check

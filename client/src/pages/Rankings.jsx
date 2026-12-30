@@ -185,7 +185,7 @@ const Rankings = () => {
                             onClick={() => setRankingType(type.id)}
                             className={`p-3 rounded-xl border text-left transition-all duration-300 relative overflow-hidden group
                                 ${isActive 
-                                    ? 'bg-slate-800/90 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.15)] scale-[1.02]' 
+                                    ? 'bg-slate-800/90 border-indigo-500/50 shadow-[0_0_15px_rgba(155, 220, 34,0.15)] scale-[1.02]' 
                                     : 'bg-slate-900/40 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40'}`}
                         >
                             <div className="flex items-center justify-between mb-1">

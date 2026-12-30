@@ -9,11 +9,11 @@ const API = import.meta.env.VITE_API_URL;
 
 const getRank = (elo) => {
   if (elo >= 2400) return { label: 'Grandmaster', color: '#f59e0b', next: null,          nextElo: null };
-  if (elo >= 2000) return { label: 'Master',      color: '#a78bfa', next: 'Grandmaster', nextElo: 2400 };
-  if (elo >= 1600) return { label: 'Diamond',     color: '#60a5fa', next: 'Master',      nextElo: 2000 };
+  if (elo >= 2000) return { label: 'Master',      color: '#a5e669', next: 'Grandmaster', nextElo: 2400 };
+  if (elo >= 1600) return { label: 'Diamond',     color: '#2dd4bf', next: 'Master',      nextElo: 2000 };
   if (elo >= 1300) return { label: 'Platinum',    color: '#34d399', next: 'Diamond',     nextElo: 1600 };
   if (elo >= 1100) return { label: 'Gold',        color: '#fbbf24', next: 'Platinum',    nextElo: 1300 };
-  if (elo >= 900)  return { label: 'Silver',      color: '#94a3b8', next: 'Gold',        nextElo: 1100 };
+  if (elo >= 900)  return { label: 'Silver',      color: '#a3ac99', next: 'Gold',        nextElo: 1100 };
   return               { label: 'Bronze',         color: '#b45309', next: 'Silver',      nextElo: 900  };
 };
 
@@ -143,9 +143,9 @@ const Analytics = () => {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={Star}       label="ELO Rating"  value={elo}                      color="#818cf8" sub={`${rank.label} tier`}                     trend={eloDiff > 0 ? 'up' : eloDiff < 0 ? 'down' : 'flat'} />
+        <StatCard icon={Star}       label="ELO Rating"  value={elo}                      color="#b4ec3a" sub={`${rank.label} tier`}                     trend={eloDiff > 0 ? 'up' : eloDiff < 0 ? 'down' : 'flat'} />
         <StatCard icon={TrendingUp} label="Win Rate"    value={`${winRate}%`}            color="#34d399" sub={`${stats.wins||0}W / ${stats.losses||0}L`} trend={winRate >= 50 ? 'up' : 'down'} />
-        <StatCard icon={Swords}     label="Matches"     value={stats.matchesPlayed || 0} color="#60a5fa" sub="total played"                              trend="flat" />
+        <StatCard icon={Swords}     label="Matches"     value={stats.matchesPlayed || 0} color="#2dd4bf" sub="total played"                              trend="flat" />
         <StatCard icon={Zap}        label="Consistency" value={stats.consistency || 0}   color="#f59e0b" sub="performance index"                         trend="flat" />
       </div>
 
@@ -174,12 +174,12 @@ const Analytics = () => {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={eloHistory} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                    <defs><linearGradient id="eloG" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6366f1" stopOpacity={0.5} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} /></linearGradient></defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="date" stroke="#475569" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#475569" tick={{ fontSize: 11 }} domain={['dataMin - 50', 'dataMax + 50']} />
+                    <defs><linearGradient id="eloG" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#9bdc22" stopOpacity={0.5} /><stop offset="95%" stopColor="#9bdc22" stopOpacity={0} /></linearGradient></defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                    <XAxis dataKey="date" stroke="#4a5244" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#4a5244" tick={{ fontSize: 11 }} domain={['dataMin - 50', 'dataMax + 50']} />
                     <Tooltip content={<Tip />} />
-                    <Area type="monotone" dataKey="rating" name="ELO" stroke="#6366f1" strokeWidth={2} fill="url(#eloG)" dot={false} activeDot={{ r: 5, fill: '#818cf8' }} />
+                    <Area type="monotone" dataKey="rating" name="ELO" stroke="#9bdc22" strokeWidth={2} fill="url(#eloG)" dot={false} activeDot={{ r: 5, fill: '#b4ec3a' }} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -192,9 +192,9 @@ const Analytics = () => {
               <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={wlData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="name" stroke="#475569" tick={{ fontSize: 12 }} />
-                    <YAxis stroke="#475569" tick={{ fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                    <XAxis dataKey="name" stroke="#4a5244" tick={{ fontSize: 12 }} />
+                    <YAxis stroke="#4a5244" tick={{ fontSize: 11 }} />
                     <Tooltip content={<Tip />} />
                     <Bar dataKey="value" name="Count" radius={[6,6,0,0]}>{wlData.map((e,i) => <Cell key={i} fill={e.fill} />)}</Bar>
                   </BarChart>

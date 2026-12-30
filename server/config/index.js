@@ -26,9 +26,11 @@ if (!config.jwtSecret) {
     process.exit(1);
 }
 
+// ML_SERVICE_URL is optional: prediction features degrade gracefully
+// when the ML service is not deployed.
 if (!config.mlServiceUrl) {
-    console.error('FATAL: ML_SERVICE_URL is not defined.');
-    process.exit(1);
+    console.warn('ML_SERVICE_URL is not defined - ML prediction features disabled.');
+    config.mlServiceUrl = 'http://localhost:8000';
 }
 
 module.exports = config;

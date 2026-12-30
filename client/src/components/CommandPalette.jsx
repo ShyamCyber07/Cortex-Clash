@@ -190,7 +190,7 @@ export default function CommandPalette({ isOpen, onClose }) {
           initial={{ opacity: 0, scale: 0.97, y: -10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: -10 }}
-          className="relative w-full max-w-2xl bg-slate-900/90 border border-indigo-500/30 rounded-2xl shadow-[0_20px_50px_rgba(99,102,241,0.25)] overflow-hidden glass z-10 flex flex-col max-h-[70vh]"
+          className="relative w-full max-w-2xl bg-slate-900/90 border border-indigo-500/30 rounded-2xl shadow-[0_20px_50px_rgba(155, 220, 34,0.25)] overflow-hidden glass z-10 flex flex-col max-h-[70vh]"
           onKeyDown={handleKeyDown}
         >
           {/* Input Header */}

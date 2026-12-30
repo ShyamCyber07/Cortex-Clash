@@ -66,7 +66,7 @@ export default function EsportsIntro({ onComplete }) {
           document.body.style.overflow = '';
           onComplete();
         }}
-        className="absolute top-6 right-6 z-[10000] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-white border border-slate-900/60 hover:border-indigo-500/30 bg-slate-950/20 backdrop-blur-md rounded-lg transition-all duration-300 cursor-pointer hover:shadow-[0_0_15px_rgba(99,102,241,0.15)] hover:scale-[1.02]"
+        className="absolute top-6 right-6 z-[10000] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-white border border-slate-900/60 hover:border-indigo-500/30 bg-slate-950/20 backdrop-blur-md rounded-lg transition-all duration-300 cursor-pointer hover:shadow-[0_0_15px_rgba(155, 220, 34,0.15)] hover:scale-[1.02]"
       >
         Skip Intro
       </button>
@@ -87,7 +87,7 @@ export default function EsportsIntro({ onComplete }) {
               transition={{ duration: 0.8, ease: "easeInOut" }}
               className="absolute w-80 h-0.5 bg-gradient-to-r from-transparent via-indigo-400 to-transparent blur-[2px]"
               style={{
-                boxShadow: "0 0 15px #6366f1, 0 0 30px #8b5cf6"
+                boxShadow: "0 0 15px #9bdc22, 0 0 30px #63c218"
               }}
             />
           )}
@@ -95,15 +95,15 @@ export default function EsportsIntro({ onComplete }) {
 
         {/* Cinematic SVG Logo Reveal */}
         <div className="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center">
-          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_15px_rgba(155, 220, 34,0.2)]">
             <defs>
               <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#6366f1" />
-                <stop offset="100%" stopColor="#ec4899" />
+                <stop offset="0%" stopColor="#9bdc22" />
+                <stop offset="100%" stopColor="#f59e0b" />
               </linearGradient>
               <linearGradient id="trophy-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#6366f1" />
+                <stop offset="0%" stopColor="#63c218" />
+                <stop offset="100%" stopColor="#9bdc22" />
               </linearGradient>
               {/* Neon Glow Filter */}
               <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -177,7 +177,7 @@ export default function EsportsIntro({ onComplete }) {
                   transition={{ duration: 1.2, ease: "easeOut" }}
                   className="text-xl md:text-2xl font-display font-black tracking-[0.3em] text-white uppercase"
                   style={{
-                    textShadow: "0 0 10px rgba(99,102,241,0.4), 0 0 20px rgba(139,92,246,0.2)"
+                    textShadow: "0 0 10px rgba(155, 220, 34,0.4), 0 0 20px rgba(99, 194, 24,0.2)"
                   }}
                 >
                   CORTEX<span className="text-indigo-500">CLASH</span>
@@ -205,7 +205,7 @@ export default function EsportsIntro({ onComplete }) {
             transition={{ duration: 0.35, ease: "easeInOut", times: [0, 0.2, 0.8, 1] }}
             className="absolute inset-0 bg-white z-[99999]"
             style={{
-              boxShadow: "inset 0 0 100px rgba(99,102,241,0.5)"
+              boxShadow: "inset 0 0 100px rgba(155, 220, 34,0.5)"
             }}
           />
         )}

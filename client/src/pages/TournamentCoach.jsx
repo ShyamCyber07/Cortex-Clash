@@ -198,7 +198,7 @@ const TournamentCoach = () => {
                     {!feedback && !isLoading && (
                         <button 
                             onClick={requestCoaching}
-                            className="mt-6 md:mt-0 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                            className="mt-6 md:mt-0 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-slate-950 font-bold rounded-xl shadow-lg shadow-indigo-500/20 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
                         >
                             <Trophy className="h-5 w-5" /> Analyze My Profile
                         </button>

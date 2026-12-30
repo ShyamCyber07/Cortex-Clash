@@ -1,28 +1,58 @@
-import { Share2, Zap, Target } from 'lucide-react';
+import {
+    Zap, Target, Trophy, Swords, BarChart3, BrainCircuit,
+    Users, ShieldCheck, ChevronRight, Radio, Crown,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 
+const GAMES = ['Valorant', 'CS2', 'League of Legends', 'Dota 2', 'PUBG Mobile', 'Free Fire'];
+
+const POWER = [
+    {
+        icon: Swords, title: 'Tournament Engine', to: '/tournaments',
+        description: 'Single & double elimination and round-robin brackets, auto-scheduled match rooms, two-step result verification and dispute handling.',
+    },
+    {
+        icon: BrainCircuit, title: 'AI Coach & Predictions', to: '/ai-assistant',
+        description: 'Match-outcome predictions, a tournament coach and a career coach that turn your results into a training plan.',
+    },
+    {
+        icon: BarChart3, title: 'Real-Time Analytics', to: '/analytics',
+        description: 'Win rate, consistency, Elo history and game-by-game breakdowns — every match updates your profile instantly.',
+    },
+    {
+        icon: Crown, title: 'Seasons & Rankings', to: '/rankings',
+        description: 'Game-specific MMR, time-boxed seasons and persistent leaderboards. Your rank is earned, season after season.',
+    },
+    {
+        icon: Users, title: 'Teams & Recruitment', to: '/recruitment-hub',
+        description: 'Build a roster, post recruitment listings and find players who match your role, game and skill level.',
+    },
+    {
+        icon: ShieldCheck, title: 'Competitive Integrity', to: '/rankings',
+        description: 'Anti-cheat signals, integrity scoring and admin risk consoles keep every bracket clean and fair.',
+    },
+];
+
+const fadeUp = {
+    initial: { opacity: 0, y: 24 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-80px' },
+    transition: { duration: 0.6, ease: 'easeOut' },
+};
+
 const Home = () => {
+    const { user } = useAuth();
     const homeSchema = [
-        {
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "name": "Cortex Clash",
-            "url": "https://cortexclash.in"
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            "name": "Cortex Clash",
-            "url": "https://cortexclash.in"
-        }
+        { "@context": "https://schema.org", "@type": "WebSite", "name": "Cortex Clash", "url": "https://cortexclash.in" },
+        { "@context": "https://schema.org", "@type": "Organization", "name": "Cortex Clash", "url": "https://cortexclash.in" },
     ];
 
     return (
         <>
-            <SEO 
+            <SEO
                 title="Cortex Clash - AI Powered Esports Platform"
                 description="Cortex Clash is the ultimate AI-powered esports tournament and matchmaking platform. Compete, track real-time analytics, and train with AI coaches."
                 keywords="esports, tournament manager, AI matchmaking, gaming leaderboard, player comparison, AI esports coach, gaming analytics"
@@ -32,135 +62,195 @@ const Home = () => {
                 key="home"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="relative pt-16 md:pt-20"
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                className="relative pt-20"
             >
-                    {/* Hero Section */}
-                    <section className="relative min-h-[75vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden py-12 md:py-20">
-                        {/* Background details */}
-                        <div className="absolute inset-0 bg-slate-900">
-                            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-900 z-0"></div>
-                            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/30 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
-                            <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-pink-600/20 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/2"></div>
-                        </div>
-
-                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 1 }}
-                                className="mb-4 md:mb-8 inline-block"
+                {/* ---------- Hero ---------- */}
+                <section className="relative overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 md:pt-24 md:pb-24 grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
+                        <div>
+                            <motion.span
+                                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+                                className="clip-tag inline-flex items-center gap-2 bg-indigo-500 px-4 py-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em]"
                             >
-                                <span className="px-4 py-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs sm:text-sm font-semibold tracking-wider uppercase">
-                                    The Future of Esports
-                                </span>
-                            </motion.div>
+                                <Radio className="h-3.5 w-3.5" /> The arena is live
+                            </motion.span>
 
                             <motion.h1
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8 }}
-                                className="text-4xl sm:text-6xl md:text-8xl font-display font-black tracking-tighter mb-4 md:mb-6 leading-[1.1] md:leading-tight"
+                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }}
+                                className="mt-6 font-display font-bold uppercase leading-[0.95] tracking-tight text-5xl sm:text-7xl xl:text-8xl text-white"
                             >
-                                WIN YOUR <br className="sm:hidden" />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">MIND</span>
+                                Win your<br />
+                                <span className="text-gradient">mind.</span><br />
+                                Own the arena.
                             </motion.h1>
 
                             <motion.p
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8, delay: 0.2 }}
-                                className="text-base md:text-xl text-gray-400 max-w-2xl mx-auto mb-6 md:mb-12 leading-relaxed font-light"
+                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18 }}
+                                className="mt-6 text-base md:text-lg text-gray-400 max-w-xl leading-relaxed"
                             >
-                                Cortex Clash is the intelligent tournament platform.
-                                Smart matchmaking, real-time analytics, and dynamic rankings powered by AI.
+                                Cortex Clash is the intelligent tournament platform — smart matchmaking,
+                                real-time analytics, AI coaching and season rankings across six titles.
                             </motion.p>
 
                             <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8, delay: 0.4 }}
-                                className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center max-w-xs sm:max-w-none mx-auto"
+                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.28 }}
+                                className="mt-9 flex flex-col sm:flex-row gap-3.5"
                             >
-                                <StartCompetingButton />
-                                <Link to="/tournaments" className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl font-bold text-base sm:text-lg tracking-wide border border-white/10 hover:bg-white/5 transition-colors backdrop-blur-sm hover:border-white/20 flex items-center justify-center text-white">
-                                    Explore Tournaments
+                                <Link
+                                    to={user ? '/dashboard' : '/signup'}
+                                    className="btn-primary clip-slant px-8 py-4 font-display font-bold uppercase tracking-wide text-base flex items-center justify-center gap-2"
+                                >
+                                    <Zap className="h-5 w-5" /> Start competing
+                                </Link>
+                                <Link
+                                    to="/tournaments"
+                                    className="clip-slant px-8 py-4 font-display font-bold uppercase tracking-wide text-base border border-slate-700 text-white hover:border-indigo-500/60 hover:bg-slate-800/60 transition-colors flex items-center justify-center gap-1"
+                                >
+                                    Explore tournaments <ChevronRight className="h-5 w-5 text-indigo-400" />
                                 </Link>
                             </motion.div>
+
+                            <dl className="mt-12 grid grid-cols-3 max-w-md divide-x divide-slate-800">
+                                {[
+                                    ['6', 'Game titles'],
+                                    ['3', 'Bracket formats'],
+                                    ['24/7', 'Match rooms'],
+                                ].map(([value, label]) => (
+                                    <div key={label} className="px-4 first:pl-0">
+                                        <dt className="sr-only">{label}</dt>
+                                        <dd className="font-display text-2xl md:text-3xl font-bold text-white">{value}</dd>
+                                        <dd className="text-[11px] uppercase tracking-widest text-slate-500 mt-1">{label}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </div>
-                    </section>
 
-                    {/* Features Section */}
-                    <section className="py-24 relative z-10">
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className="text-center mb-16">
-                                <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">Engineered for Excellence</h2>
-                                <p className="text-gray-400 max-w-2xl mx-auto">Build your legacy with tools designed for professional competitor management.</p>
-                            </div>
-
-                            <motion.div
-                                initial={{ opacity: 0, y: 40 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-100px" }}
-                                transition={{ duration: 0.8 }}
-                                className="grid md:grid-cols-3 gap-8"
-                            >
-                                <FeatureCard
-                                    icon={<Zap className="w-8 h-8 text-yellow-400" />}
-                                    title="Real-Time Analytics"
-                                    description="Track every click, every move. Our AI processes match data instantly to give you actionable insights."
-                                />
-                                <FeatureCard
-                                    icon={<Target className="w-8 h-8 text-red-400" />}
-                                    title="Smart Matchmaking"
-                                    description="Stop stomping noobs or getting crushed. Play against opponents that match your true skill level."
-                                />
-                                <FeatureCard
-                                    icon={<Share2 className="w-8 h-8 text-blue-400" />}
-                                    title="Dynamic Rankings"
-                                    description="ELO is outdated. Our multidimensional ranking system evolves with your playstyle and consistency."
-                                />
-                            </motion.div>
-                        </div>
-                    </section>
-
-                    {import.meta.env.DEV && (
-                        <button 
-                            onClick={() => {
-                                sessionStorage.removeItem('introSeen');
-                                window.location.reload();
-                            }} 
-                            className="fixed bottom-4 left-4 z-40 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-xs font-mono border border-slate-700/50 cursor-pointer shadow-lg shadow-black/40"
+                        {/* Arena panel */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }}
+                            className="glass-card clip-slant !p-0 overflow-hidden"
                         >
-                            Reset Session Intro
-                        </button>
-                    )}
-                </motion.div>
+                            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                                <span className="font-display font-bold uppercase tracking-widest text-sm text-white flex items-center gap-2">
+                                    <Trophy className="h-4 w-4 text-indigo-400" /> Compete in
+                                </span>
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 border border-indigo-500/40 bg-indigo-500/10 px-2 py-1 rounded">
+                                    Season live
+                                </span>
+                            </div>
+                            <ul className="divide-y divide-slate-800/80">
+                                {GAMES.map((game, i) => (
+                                    <li key={game}>
+                                        <Link
+                                            to="/tournaments"
+                                            className="group flex items-center gap-4 px-6 py-4 hover:bg-slate-800/50 transition-colors"
+                                        >
+                                            <span className="font-display text-sm font-bold text-slate-600 w-6">
+                                                {String(i + 1).padStart(2, '0')}
+                                            </span>
+                                            <span className="flex-1 font-display font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                                                {game}
+                                            </span>
+                                            <Target className="h-4 w-4 text-slate-600 group-hover:text-indigo-400 transition-colors" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <Link
+                                to="/rankings"
+                                className="flex items-center justify-center gap-1 px-6 py-4 font-display font-bold uppercase tracking-wide text-sm text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/50 transition-colors"
+                            >
+                                View rankings <ChevronRight className="h-4 w-4" />
+                            </Link>
+                        </motion.div>
+                    </div>
+                </section>
+
+                {/* ---------- Power grid ---------- */}
+                <section id="about" className="py-20 md:py-24 border-t border-slate-800/80">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <motion.div {...fadeUp} className="max-w-2xl">
+                            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-indigo-400">Engineered for excellence</p>
+                            <h2 className="mt-3 font-display text-3xl md:text-5xl font-bold uppercase text-white leading-tight">
+                                One platform.<br />Every weapon you need.
+                            </h2>
+                            <p className="mt-4 text-gray-400 leading-relaxed">
+                                From your first bracket to a season title — tournaments, coaching, analytics,
+                                recruitment and integrity tools, all connected in real time.
+                            </p>
+                        </motion.div>
+
+                        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {POWER.map(({ icon: Icon, title, description, to }, i) => (
+                                <motion.div key={title} {...fadeUp} transition={{ duration: 0.55, delay: (i % 3) * 0.08 }}>
+                                    <Link to={to} className="glass-card group block h-full">
+                                        <div className="mesh-gradient w-14 h-14 rounded-2xl flex items-center justify-center border border-indigo-500/25 group-hover:scale-105 transition-transform">
+                                            <Icon className="h-7 w-7 text-indigo-400" />
+                                        </div>
+                                        <h3 className="mt-5 font-display text-lg font-bold uppercase tracking-wide text-white group-hover:text-indigo-300 transition-colors">
+                                            {title}
+                                        </h3>
+                                        <p className="mt-2.5 text-sm text-gray-400 leading-relaxed">{description}</p>
+                                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-indigo-400">
+                                            Open <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                        </span>
+                                    </Link>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ---------- CTA ---------- */}
+                <section className="pb-24">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <motion.div {...fadeUp} className="glass-card clip-slant !p-8 md:!p-12 flex flex-col md:flex-row md:items-center gap-8">
+                            <div className="flex-1">
+                                <h2 className="font-display text-2xl md:text-4xl font-bold uppercase text-white leading-tight">
+                                    Your next match is<br className="hidden md:block" /> already waiting.
+                                </h2>
+                                <p className="mt-3 text-gray-400 max-w-lg">
+                                    Create your player profile, join a tournament and let the AI coach
+                                    turn every result into your next level.
+                                </p>
+                            </div>
+                            <Link
+                                to={user ? '/tournaments' : '/signup'}
+                                className="btn-primary clip-slant shrink-0 px-8 py-4 font-display font-bold uppercase tracking-wide flex items-center justify-center gap-2"
+                            >
+                                <Zap className="h-5 w-5" /> {user ? 'Find a tournament' : 'Join Cortex Clash'}
+                            </Link>
+                        </motion.div>
+                    </div>
+                </section>
+
+                <footer className="border-t border-slate-800/80 py-10">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <span className="font-display font-bold tracking-wider text-white">
+                            CORTEX<span className="text-indigo-500">CLASH</span>
+                        </span>
+                        <nav className="flex items-center gap-6 text-sm font-semibold text-gray-400">
+                            <Link to="/tournaments" className="hover:text-white transition-colors">Tournaments</Link>
+                            <Link to="/rankings" className="hover:text-white transition-colors">Rankings</Link>
+                            <Link to="/analytics" className="hover:text-white transition-colors">Analytics</Link>
+                            <Link to={user ? '/dashboard' : '/login'} className="hover:text-white transition-colors">
+                                {user ? 'Dashboard' : 'Log in'}
+                            </Link>
+                        </nav>
+                    </div>
+                </footer>
+
+                {import.meta.env.DEV && (
+                    <button
+                        onClick={() => { sessionStorage.removeItem('introSeen'); window.location.reload(); }}
+                        className="fixed bottom-4 left-4 z-40 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-xs font-mono border border-slate-700/50 cursor-pointer shadow-lg shadow-black/40"
+                    >
+                        Reset Session Intro
+                    </button>
+                )}
+            </motion.div>
         </>
-    );
-};
-
-const FeatureCard = ({ icon, title, description }) => (
-    <div className="glass-card hover:bg-slate-800/80 transition-colors group cursor-default">
-        <div className="bg-slate-700/50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 border border-white/5 mesh-gradient">
-            {icon}
-        </div>
-        <h3 className="text-xl font-bold font-display mb-4 text-white group-hover:text-indigo-400 transition-colors">{title}</h3>
-        <p className="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
-            {description}
-        </p>
-    </div>
-);
-
-const StartCompetingButton = () => {
-    const { user } = useAuth();
-    return (
-        <Link
-            to={user ? "/dashboard" : "/signup"}
-            className="btn-primary px-8 py-4 rounded-xl font-bold text-lg tracking-wide shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-transform flex items-center justify-center gap-2"
-        >
-            <Zap className="w-5 h-5" /> Start Competing
-        </Link>
     );
 };
 

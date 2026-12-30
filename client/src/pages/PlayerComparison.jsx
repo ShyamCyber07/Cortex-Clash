@@ -219,7 +219,7 @@ const PlayerComparison = () => {
             <button
               onClick={handleCompare}
               disabled={loading || loadingPlayers}
-              className="w-full py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>
@@ -492,15 +492,15 @@ const PlayerComparison = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0a" vertical={false} />
-                      <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} tickLine={false} />
-                      <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                      <XAxis dataKey="name" stroke="#a3ac99" fontSize={11} tickLine={false} />
+                      <YAxis stroke="#a3ac99" fontSize={11} tickLine={false} />
                       <Tooltip 
-                        contentStyle={{ backgroundColor: '#020617', borderColor: '#ffffff1a', borderRadius: '12px' }}
+                        contentStyle={{ backgroundColor: '#060807', borderColor: '#ffffff1a', borderRadius: '12px' }}
                         itemStyle={{ fontSize: '13px' }}
                       />
                       <Legend verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-                      <Bar dataKey={report.playerA.username} fill="#6366f1" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey={report.playerB.username} fill="#a855f7" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey={report.playerA.username} fill="#9bdc22" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey={report.playerB.username} fill="#86db3a" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

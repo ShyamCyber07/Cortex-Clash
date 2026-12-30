@@ -102,11 +102,11 @@ const Login = () => {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#94a3b8', cursor: 'pointer' }}>
-                  <input type="checkbox" style={{ accentColor: '#6366f1' }} />
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a3ac99', cursor: 'pointer' }}>
+                  <input type="checkbox" style={{ accentColor: '#9bdc22' }} />
                   Remember me
                 </label>
-                <Link to="/forgot-password" style={{ color: '#818cf8', textDecoration: 'none', fontWeight: 600 }}>
+                <Link to="/forgot-password" style={{ color: '#b4ec3a', textDecoration: 'none', fontWeight: 600 }}>
                   Forgot Password?
                 </Link>
               </div>

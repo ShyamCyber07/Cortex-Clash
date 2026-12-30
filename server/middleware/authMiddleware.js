@@ -22,7 +22,8 @@ const protect = async (req, res, next) => {
         const isVerificationRoute = req.originalUrl.includes('/verify-email') || req.originalUrl.includes('/resend-verification');
         const isProfileRoute = req.originalUrl.includes('/profile');
 
-        if (req.user.isVerified === false && !isVerificationRoute) {
+        const isProfileFetch = isProfileRoute && req.method === 'GET';
+        if (req.user.isVerified === false && !isVerificationRoute && !isProfileFetch) {
             return res.status(403).json({ message: 'Please verify your email address.' });
         }
 

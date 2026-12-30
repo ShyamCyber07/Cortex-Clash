@@ -12,16 +12,16 @@ export const AuthWrapper = styled.div`
   align-items: center;
   justify-content: center;
   padding-top: 80px;
-  background: #0f172a;
+  background: #0b0d0a;
   background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(155, 220, 34, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.15) 0px, transparent 50%);
 `;
 
 export const Container = styled.div`
   --form-width: 380px;
-  --box-color: #1e293b;
-  --input-color: #0f172a;
+  --box-color: #161a14;
+  --input-color: #0b0d0a;
   --border-color: rgba(255, 255, 255, 0.08);
 
   display: flex;
@@ -46,8 +46,8 @@ export const Container = styled.div`
     background: conic-gradient(
       from 45deg,
       transparent 70%,
-      rgba(99, 102, 241, 0.6),
-      rgba(139, 92, 246, 0.6),
+      rgba(155, 220, 34, 0.6),
+      rgba(99, 194, 24, 0.6),
       transparent 100%
     );
     animation: ${spin} 5s linear infinite;
@@ -55,7 +55,7 @@ export const Container = styled.div`
 `;
 
 export const Box = styled.div`
-  background: #1e293b;
+  background: #161a14;
   border-radius: 24px;
   padding: 32px;
   width: 380px;
@@ -64,8 +64,8 @@ export const Box = styled.div`
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   box-shadow:
-    inset 0 40px 60px -8px rgba(99, 102, 241, 0.08),
-    inset 0 0 12px -4px rgba(139, 92, 246, 0.08);
+    inset 0 40px 60px -8px rgba(155, 220, 34, 0.08),
+    inset 0 0 12px -4px rgba(99, 194, 24, 0.08);
 `;
 
 export const Form = styled.form`
@@ -75,7 +75,7 @@ export const Form = styled.form`
 `;
 
 export const Title = styled.h2`
-  font-family: 'Orbitron', system-ui, sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 700;
   color: white;
@@ -94,7 +94,7 @@ export const Subtitle = styled.p`
 export const FieldLabel = styled.label`
   font-size: 13px;
   font-weight: 500;
-  color: #cbd5e1;
+  color: #cbd2c2;
   margin-bottom: 4px;
   display: block;
 `;
@@ -107,7 +107,7 @@ export const InputWrapper = styled.div`
   svg {
     position: absolute;
     left: 12px;
-    color: #64748b;
+    color: #626b5a;
     width: 18px;
     height: 18px;
     pointer-events: none;
@@ -119,7 +119,7 @@ export const Input = styled.input`
   padding: 11px 14px 11px 40px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: #0f172a80;
+  background: #0b0d0a80;
   color: white;
   outline: none;
   font-size: 14px;
@@ -127,12 +127,12 @@ export const Input = styled.input`
   box-sizing: border-box;
 
   &::placeholder {
-    color: #475569;
+    color: #4a5244;
   }
 
   &:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    border-color: #9bdc22;
+    box-shadow: 0 0 0 3px rgba(155, 220, 34, 0.15);
   }
 `;
 
@@ -148,16 +148,16 @@ export const PrimaryButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(to right, #6366f1, #8b5cf6);
-  color: white;
+  background: #9bdc22;
+  color: #16220a;
   transition: all 0.3s ease;
   margin-top: 4px;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 12px rgba(155, 220, 34, 0.25);
 
   &:hover {
     filter: brightness(1.1);
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 6px 20px rgba(155, 220, 34, 0.4);
   }
 `;
 
@@ -165,7 +165,7 @@ export const Divider = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #475569;
+  color: #4a5244;
   font-size: 13px;
 
   &::before,
@@ -190,7 +190,7 @@ export const GoogleButton = styled.button`
   justify-content: center;
   gap: 10px;
   background: white;
-  color: #1e293b;
+  color: #161a14;
   transition: all 0.3s ease;
 
   svg {
@@ -213,13 +213,13 @@ export const Footer = styled.p`
   margin-top: 8px;
 
   a {
-    color: #818cf8;
+    color: #b4ec3a;
     font-weight: 600;
     text-decoration: none;
     transition: color 0.2s;
 
     &:hover {
-      color: #a5b4fc;
+      color: #c8f169;
     }
   }
 `;
@@ -244,7 +244,7 @@ const PasswordWrapper = styled.div`
 const PasswordIcon = styled.span`
   position: absolute;
   left: 12px;
-  color: #64748b;
+  color: #626b5a;
   width: 18px;
   height: 18px;
   display: flex;
@@ -258,18 +258,18 @@ const PasswordInputField = styled.input`
   padding: 11px 44px 11px 40px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: #0f172a80;
+  background: #0b0d0a80;
   color: white;
   outline: none;
   font-size: 14px;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 
-  &::placeholder { color: #475569; }
+  &::placeholder { color: #4a5244; }
 
   &:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    border-color: #9bdc22;
+    box-shadow: 0 0 0 3px rgba(155, 220, 34, 0.15);
   }
 `;
 
@@ -279,7 +279,7 @@ const EyeButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  color: #64748b;
+  color: #626b5a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -289,8 +289,8 @@ const EyeButton = styled.button`
   z-index: 2;
 
   &:hover {
-    color: #a5b4fc;
-    background: rgba(99, 102, 241, 0.1);
+    color: #c8f169;
+    background: rgba(155, 220, 34, 0.1);
   }
 
   svg {

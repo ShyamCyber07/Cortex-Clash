@@ -7,7 +7,7 @@ async function verifyLogin() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: 'cortexclashservice@gmail.com',
-                password: 'password123'
+                password: process.env.ADMIN_PASSWORD || ''
             })
         });
 

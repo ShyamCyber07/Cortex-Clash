@@ -459,7 +459,7 @@ const BracketView = ({ tournament }) => {
                     ref={viewportRef}
                     className="relative w-full h-[450px] sm:h-[580px] rounded-xl bg-slate-950/90 border border-slate-850 overflow-hidden cursor-grab active:cursor-grabbing select-none"
                     style={{
-                        backgroundImage: 'radial-gradient(rgba(99, 102, 241, 0.1) 1.5px, transparent 1.5px)',
+                        backgroundImage: 'radial-gradient(rgba(155, 220, 34, 0.1) 1.5px, transparent 1.5px)',
                         backgroundSize: '28px 28px'
                     }}
                 >
@@ -510,7 +510,7 @@ const BracketView = ({ tournament }) => {
                                 <defs>
                                     <linearGradient id="live-line-glow" x1="0%" y1="0%" x2="100%" y2="0%">
                                         <stop offset="0%" stopColor="#10b981" />
-                                        <stop offset="100%" stopColor="#6366f1" />
+                                        <stop offset="100%" stopColor="#9bdc22" />
                                     </linearGradient>
                                 </defs>
                                 {activeRoundKeys.map((roundKey) => {
@@ -538,7 +538,7 @@ const BracketView = ({ tournament }) => {
                                                 <motion.path
                                                     d={pathData}
                                                     fill="none"
-                                                    stroke={isCompleted ? 'url(#live-line-glow)' : '#334155'}
+                                                    stroke={isCompleted ? 'url(#live-line-glow)' : '#282e24'}
                                                     strokeWidth={isCompleted ? 3 : 2}
                                                     strokeOpacity={isCompleted ? 0.75 : 0.4}
                                                     initial={shouldReduceMotion ? {} : { pathLength: 0 }}

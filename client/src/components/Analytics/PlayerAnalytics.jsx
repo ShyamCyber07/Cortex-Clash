@@ -83,18 +83,18 @@ const PlayerAnalytics = () => {
                         <AreaChart data={data?.eloHistory || []}>
                             <defs>
                                 <linearGradient id="colorElo" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8} />
-                                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                    <stop offset="5%" stopColor="#9bdc22" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="#9bdc22" stopOpacity={0} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                            <XAxis dataKey="date" stroke="#94a3b8" />
-                            <YAxis stroke="#94a3b8" domain={['dataMin - 50', 'dataMax + 50']} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#282e24" />
+                            <XAxis dataKey="date" stroke="#a3ac99" />
+                            <YAxis stroke="#a3ac99" domain={['dataMin - 50', 'dataMax + 50']} />
                             <Tooltip
-                                contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff' }}
+                                contentStyle={{ backgroundColor: '#161a14', borderColor: '#282e24', color: '#fff' }}
                                 itemStyle={{ color: '#fff' }}
                             />
-                            <Area type="monotone" dataKey="rating" stroke="#6366f1" fillOpacity={1} fill="url(#colorElo)" />
+                            <Area type="monotone" dataKey="rating" stroke="#9bdc22" fillOpacity={1} fill="url(#colorElo)" />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>

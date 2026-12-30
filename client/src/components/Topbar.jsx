@@ -7,6 +7,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import NotificationDropdown from './NotificationDropdown';
+import ThemeSwitcher from './ThemeSwitcher';
 
 export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCommandPalette }) {
   const { user, logout } = useAuth();
@@ -82,6 +83,7 @@ export default function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenC
 
       {/* Right Actions */}
       <div className="flex items-center gap-2.5 sm:gap-3 z-10 lg:w-1/4 lg:justify-end">
+          <ThemeSwitcher />
         {/* Mobile Search Icon Button */}
         <button
           onClick={onOpenCommandPalette}

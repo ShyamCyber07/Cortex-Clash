@@ -128,7 +128,7 @@ const AchievementsList = () => {
                   className="stat-bar-fill" 
                   style={{ 
                     width: `${completionPercentage}%`, 
-                    background: 'linear-gradient(to right, #6366f1, #a855f7)' 
+                    background: 'linear-gradient(to right, #9bdc22, #86db3a)' 
                   }} 
                 />
               </div>
@@ -171,10 +171,10 @@ const AchievementsList = () => {
             <motion.div
               key={ach._id}
               variants={itemVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -4, scale: 1.02, boxShadow: "0px 10px 30px rgba(99, 102, 241, 0.15)" }}
+              whileHover={shouldReduceMotion ? {} : { y: -4, scale: 1.02, boxShadow: "0px 10px 30px rgba(155, 220, 34, 0.15)" }}
               className={`glass-card relative flex items-start gap-4 p-5 rounded-2xl transition-all duration-300 ${
                 isUnlocked
-                  ? 'border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.08)] bg-slate-800/40'
+                  ? 'border-indigo-500/30 shadow-[0_0_20px_rgba(155, 220, 34,0.08)] bg-slate-800/40'
                   : 'opacity-60 bg-slate-900/40 border-slate-850 hover:opacity-80'
               }`}
             >

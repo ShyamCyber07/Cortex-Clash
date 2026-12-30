@@ -127,11 +127,11 @@ const IntegrityDashboard = () => {
                                         <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#282e24" vertical={false} />
+                                <XAxis dataKey="name" stroke="#a3ac99" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#a3ac99" fontSize={12} tickLine={false} axisLine={false} />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }}
+                                    contentStyle={{ backgroundColor: '#161a14', border: 'none', borderRadius: '8px' }}
                                     itemStyle={{ color: '#fff' }}
                                 />
                                 <Area type="monotone" dataKey="score" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />

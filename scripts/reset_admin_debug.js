@@ -17,7 +17,7 @@ const resetAdmin = async () => {
 
         if (admin) {
             console.log('Admin user found. Updating password...');
-            admin.password = 'password123';
+            admin.password = process.env.ADMIN_PASSWORD || '';
             admin.role = 'admin'; 
             await admin.save();
             console.log('Admin updated: password reset and role confirmed.');
@@ -26,7 +26,7 @@ const resetAdmin = async () => {
             admin = await User.create({
                 username: 'SystemAdmin',
                 email: adminEmail,
-                password: 'password123',
+                password: process.env.ADMIN_PASSWORD || '',
                 role: 'admin',
                 bio: 'System Administrator'
             });
@@ -35,7 +35,7 @@ const resetAdmin = async () => {
 
         console.log('Verifying password hash...');
         const verifyAdmin = await User.findOne({ email: adminEmail });
-        const matches = await verifyAdmin.matchPassword('password123');
+        const matches = await verifyAdmin.matchPassword(process.env.ADMIN_PASSWORD || '');
         console.log(`Password verification result: ${matches}`);
 
         await mongoose.disconnect();

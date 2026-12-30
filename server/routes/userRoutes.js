@@ -6,18 +6,26 @@ const jwt = require('jsonwebtoken');
 
 
 router.post('/register', async (req, res, next) => {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body || {};
+    if (!username || !email || !password) {
+        return res.status(400).json({ message: 'Username, email and password are required' });
+    }
+    if (typeof password !== 'string' || password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
     try {
         const emailLower = email.toLowerCase();
         const userExists = await User.findOne({ email: emailLower });
         if (userExists) return res.status(400).json({ message: 'User already exists' });
 
-        // Explicitly set isVerified: false, isProfileComplete: false for standard signup
-        const user = await User.create({ 
-            username, 
-            email: emailLower, 
+        // In development without SMTP configured, auto-verify so the app
+        // is usable locally; production keeps the email OTP flow.
+        const devAutoVerify = process.env.NODE_ENV !== 'production' && !process.env.SMTP_HOST && !process.env.RESEND_API_KEY;
+        const user = await User.create({
+            username,
+            email: emailLower,
             password,
-            isVerified: false,
+            isVerified: devAutoVerify,
             isProfileComplete: false
         });
 
@@ -33,12 +41,12 @@ router.post('/register', async (req, res, next) => {
                 subject: 'CortexClash — Email Verification OTP',
                 message: `Welcome to CortexClash! Your email verification OTP is: ${otp}\n\nIt expires in 1 hour.`,
                 html: `
-                    <div style="font-family:sans-serif;padding:24px;background:#0f172a;color:#fff;border-radius:12px;max-width:600px;margin:0 auto;border:1px solid #334155;">
-                        <h2 style="color:#818cf8;margin-bottom:8px;">CortexClash</h2>
+                    <div style="font-family:sans-serif;padding:24px;background:#0b0d0a;color:#fff;border-radius:12px;max-width:600px;margin:0 auto;border:1px solid #282e24;">
+                        <h2 style="color:#b4ec3a;margin-bottom:8px;">CortexClash</h2>
                         <h3 style="margin-bottom:16px;">Email Verification OTP</h3>
-                        <p style="color:#94a3b8;margin-bottom:24px;">Thank you for signing up for CortexClash. Use the following 6-digit OTP to verify your email address. It expires in <strong>1 hour</strong>.</p>
-                        <div style="display:inline-block;background:#1e293b;border:2px dashed #6366f1;color:#fff;padding:16px 32px;border-radius:8px;font-size:24px;letter-spacing:4px;font-weight:700;margin-bottom:24px;">${otp}</div>
-                        <p style="color:#64748b;font-size:12px;">If you did not create an account, you can safely ignore this email.</p>
+                        <p style="color:#a3ac99;margin-bottom:24px;">Thank you for signing up for CortexClash. Use the following 6-digit OTP to verify your email address. It expires in <strong>1 hour</strong>.</p>
+                        <div style="display:inline-block;background:#161a14;border:2px dashed #9bdc22;color:#fff;padding:16px 32px;border-radius:8px;font-size:24px;letter-spacing:4px;font-weight:700;margin-bottom:24px;">${otp}</div>
+                        <p style="color:#626b5a;font-size:12px;">If you did not create an account, you can safely ignore this email.</p>
                     </div>
                 `
             });
@@ -65,7 +73,10 @@ router.post('/register', async (req, res, next) => {
 
 
 router.post('/login', async (req, res, next) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+    }
     try {
         const emailLower = email.toLowerCase();
         console.log(`[LOGIN ATTEMPT] Email: ${emailLower}`);
@@ -77,7 +88,6 @@ router.post('/login', async (req, res, next) => {
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
-        console.log(`[LOGIN FOUND] User: ${user.email}, Role: ${user.role}, Hash: ${user.password}`);
 
         const isMatch = await user.matchPassword(password);
         console.log(`[LOGIN CHECK] Password match for ${emailLower}: ${isMatch}`);
@@ -218,11 +228,11 @@ router.post('/resend-verification', protect, async (req, res, next) => {
                 subject: 'CortexClash — Email Verification OTP',
                 message: `Your email verification OTP is: ${otp}\n\nIt expires in 1 hour.`,
                 html: `
-                    <div style="font-family:sans-serif;padding:24px;background:#0f172a;color:#fff;border-radius:12px;max-width:600px;margin:0 auto;border:1px solid #334155;">
-                        <h2 style="color:#818cf8;margin-bottom:8px;">CortexClash</h2>
+                    <div style="font-family:sans-serif;padding:24px;background:#0b0d0a;color:#fff;border-radius:12px;max-width:600px;margin:0 auto;border:1px solid #282e24;">
+                        <h2 style="color:#b4ec3a;margin-bottom:8px;">CortexClash</h2>
                         <h3 style="margin-bottom:16px;">Email Verification OTP</h3>
-                        <p style="color:#94a3b8;margin-bottom:24px;">Use the following 6-digit OTP to verify your email address. It expires in <strong>1 hour</strong>.</p>
-                        <div style="display:inline-block;background:#1e293b;border:2px dashed #6366f1;color:#fff;padding:16px 32px;border-radius:8px;font-size:24px;letter-spacing:4px;font-weight:700;margin-bottom:24px;">${otp}</div>
+                        <p style="color:#a3ac99;margin-bottom:24px;">Use the following 6-digit OTP to verify your email address. It expires in <strong>1 hour</strong>.</p>
+                        <div style="display:inline-block;background:#161a14;border:2px dashed #9bdc22;color:#fff;padding:16px 32px;border-radius:8px;font-size:24px;letter-spacing:4px;font-weight:700;margin-bottom:24px;">${otp}</div>
                     </div>
                 `
             });
@@ -237,6 +247,22 @@ router.post('/resend-verification', protect, async (req, res, next) => {
 });
 
 // PUT /api/v1/users/profile
+router.get('/profile', protect, async (req, res) => {
+    const u = req.user;
+    res.json({
+        _id: u._id,
+        username: u.username,
+        email: u.email,
+        role: u.role,
+        isVerified: u.isVerified,
+        isProfileComplete: u.isProfileComplete,
+        fullName: u.fullName,
+        phoneNumber: u.phoneNumber,
+        avatar: u.avatar,
+        stats: u.stats,
+    });
+});
+
 router.put('/profile', protect, async (req, res, next) => {
     try {
         const { fullName, phoneNumber, bio, avatar } = req.body;

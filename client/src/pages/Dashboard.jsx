@@ -62,18 +62,18 @@ const AnimatedCounter = ({ value }) => {
 // Rank tier based on ELO
 const getRank = (elo) => {
   if (elo >= 2400) return { label: 'Grandmaster', color: '#f59e0b', icon: '👑' };
-  if (elo >= 2000) return { label: 'Master',      color: '#a78bfa', icon: '💎' };
-  if (elo >= 1600) return { label: 'Diamond',     color: '#60a5fa', icon: '🔷' };
+  if (elo >= 2000) return { label: 'Master',      color: '#a5e669', icon: '💎' };
+  if (elo >= 1600) return { label: 'Diamond',     color: '#2dd4bf', icon: '🔷' };
   if (elo >= 1300) return { label: 'Platinum',    color: '#34d399', icon: '🟢' };
   if (elo >= 1100) return { label: 'Gold',        color: '#fbbf24', icon: '🥇' };
-  if (elo >= 900)  return { label: 'Silver',      color: '#94a3b8', icon: '🥈' };
+  if (elo >= 900)  return { label: 'Silver',      color: '#a3ac99', icon: '🥈' };
   return               { label: 'Bronze',         color: '#b45309', icon: '🥉' };
 };
 
 const StatCard = ({ icon: Icon, label, value, sub, color, bar, variants }) => (
   <motion.div 
     variants={variants}
-    whileHover={{ y: -2, scale: 1.01, boxShadow: '0px 10px 30px rgba(99, 102, 241, 0.06)' }} 
+    whileHover={{ y: -2, scale: 1.01, boxShadow: '0px 10px 30px rgba(155, 220, 34, 0.06)' }} 
     className="glass-card flex flex-col gap-3"
   >
     <div className="flex items-center justify-between">
@@ -294,9 +294,9 @@ const Dashboard = () => {
         animate="show"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
       >
-        <StatCard variants={itemVariants} icon={Star}      label="Rank Rating"  value={stats.rankPoints ?? 0}    sub={`${rank.label} tier`}           color="#818cf8" bar={Math.min((stats.rankPoints || 0) / 30, 100)} />
+        <StatCard variants={itemVariants} icon={Star}      label="Rank Rating"  value={stats.rankPoints ?? 0}    sub={`${rank.label} tier`}           color="#b4ec3a" bar={Math.min((stats.rankPoints || 0) / 30, 100)} />
         <StatCard variants={itemVariants} icon={TrendingUp} label="Win Rate"    value={`${winRate}%`}             sub={`${stats.wins ?? 0}W / ${stats.losses ?? 0}L`} color="#34d399" bar={winRate} />
-        <StatCard variants={itemVariants} icon={Swords}    label="Matches"      value={stats.matchesPlayed ?? 0}  sub="total played"                   color="#60a5fa" />
+        <StatCard variants={itemVariants} icon={Swords}    label="Matches"      value={stats.matchesPlayed ?? 0}  sub="total played"                   color="#2dd4bf" />
         <StatCard variants={itemVariants} icon={Zap}       label="Consistency"  value={stats.consistency ?? 0}    sub="performance index"              color="#f59e0b" bar={Math.min(stats.consistency || 0, 100)} />
       </motion.div>
 
@@ -335,15 +335,15 @@ const Dashboard = () => {
                   <AreaChart data={eloData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="eloGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.5} />
-                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                        <stop offset="5%"  stopColor="#9bdc22" stopOpacity={0.5} />
+                        <stop offset="95%" stopColor="#9bdc22" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="date" stroke="#475569" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#475569" tick={{ fontSize: 11 }} domain={['dataMin - 50', 'dataMax + 50']} />
-                    <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 10, color: '#fff', fontSize: 12 }} />
-                    <Area type="monotone" dataKey="rating" stroke="#6366f1" strokeWidth={2} fill="url(#eloGrad)" dot={false} activeDot={{ r: 5, fill: '#818cf8' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                    <XAxis dataKey="date" stroke="#4a5244" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#4a5244" tick={{ fontSize: 11 }} domain={['dataMin - 50', 'dataMax + 50']} />
+                    <Tooltip contentStyle={{ background: '#0b0d0a', border: '1px solid #282e24', borderRadius: 10, color: '#fff', fontSize: 12 }} />
+                    <Area type="monotone" dataKey="rating" stroke="#9bdc22" strokeWidth={2} fill="url(#eloGrad)" dot={false} activeDot={{ r: 5, fill: '#b4ec3a' }} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -363,9 +363,9 @@ const Dashboard = () => {
                 <div className="relative h-28 w-28">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadialBarChart cx="50%" cy="50%" innerRadius="65%" outerRadius="100%"
-                      data={[{ name: 'Win Rate', value: winRate, fill: '#6366f1' }]}
+                      data={[{ name: 'Win Rate', value: winRate, fill: '#9bdc22' }]}
                       startAngle={90} endAngle={-270}>
-                      <RadialBar dataKey="value" cornerRadius={6} background={{ fill: '#1e293b' }} />
+                      <RadialBar dataKey="value" cornerRadius={6} background={{ fill: '#161a14' }} />
                     </RadialBarChart>
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -385,7 +385,7 @@ const Dashboard = () => {
             <div className="glass-card flex flex-col gap-3 md:col-span-2">
               <h4 className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-1">Quick Actions</h4>
               {[
-                { to: '/tournaments',       icon: Trophy,   label: 'Browse Tournaments', sub: 'Find and join active tournaments',  color: '#818cf8' },
+                { to: '/tournaments',       icon: Trophy,   label: 'Browse Tournaments', sub: 'Find and join active tournaments',  color: '#b4ec3a' },
                 { to: '/tournaments/create',icon: Target,   label: 'Create Tournament',  sub: 'Organise your own competition',     color: '#34d399' },
                 { to: '/rankings',          icon: Crown,    label: 'Leaderboard',        sub: 'See where you rank globally',       color: '#f59e0b' },
               ].map(({ to, icon: Icon, label, sub, color }) => (
@@ -531,7 +531,7 @@ const Dashboard = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {team.members?.map((member, i) => (
                       <div key={member._id || i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-800/40 border border-slate-700/40">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm font-bold text-slate-950 flex-shrink-0">
                           {(member.username || '?')[0].toUpperCase()}
                         </div>
                         <div>

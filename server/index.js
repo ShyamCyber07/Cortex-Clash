@@ -137,8 +137,8 @@ const authLimiter = rateLimit({
     skip: () => redisClient.isReady === false,
     store: makeStore(),
 });
-app.use('/api/users/login', authLimiter);
-app.use('/api/users/register', authLimiter);
+app.use('/api/v1/users/login', authLimiter);
+app.use('/api/v1/users/register', authLimiter);
 
 
 const io = socket.init(server);
@@ -190,7 +190,13 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
     console.error(err);
-    res.status(500).json({ message: err.message });
+    // Respect status codes set by middleware (e.g. 401 from auth);
+    // only unexpected errors become 500, without leaking internals in prod.
+    const status = err.status || err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
+    const message = status >= 500 && process.env.NODE_ENV === 'production'
+        ? 'Internal server error'
+        : err.message;
+    res.status(status).json({ message });
 });
 
 

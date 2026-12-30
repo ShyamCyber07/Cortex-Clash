@@ -72,6 +72,27 @@ function HashRedirector() {
   return null;
 }
 
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [pathname]);
+  return null;
+}
+
+function NotFound() {
+  return (
+    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 pt-24">
+      <p className="font-display text-7xl md:text-8xl font-bold text-indigo-400">404</p>
+      <h1 className="mt-4 font-display text-2xl md:text-3xl font-bold uppercase text-white">This arena doesn't exist</h1>
+      <p className="mt-3 text-gray-400 max-w-md">The page you're looking for was moved, renamed, or never spawned.</p>
+      <div className="mt-8 flex flex-col sm:flex-row gap-3">
+        <a href="/" className="btn-primary clip-slant px-7 py-3.5 font-display font-bold uppercase tracking-wide">Back to home</a>
+        <a href="/tournaments" className="clip-slant px-7 py-3.5 font-display font-bold uppercase tracking-wide border border-slate-700 text-white hover:border-indigo-500/60 transition-colors">Tournaments</a>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [introFinished, setIntroFinished] = useState(() => {
     return sessionStorage.getItem('introSeen') === 'true';
@@ -92,6 +113,7 @@ function App() {
         <SocketProvider>
           <Router>
             <HashRedirector />
+            <ScrollToTop />
             <div className="min-h-screen bg-slate-900 text-white font-sans selection:bg-indigo-500 selection:text-white">
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-indigo-400 font-bold">Loading...</div>}>
                 <Routes>
@@ -153,6 +175,7 @@ function App() {
                     <Route path="/assistant" element={<Navigate to="/ai-assistant" replace />} />
                     <Route path="/compare" element={<Navigate to="/compare-players" replace />} />
                     <Route path="/recruitment" element={<Navigate to="/recruitment-hub" replace />} />
+                    <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>
               </Suspense>
@@ -210,7 +233,7 @@ function PWAInstallBanner() {
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 50 }}
-      className="fixed bottom-6 right-6 z-50 max-w-sm glass border border-indigo-500/30 p-4 shadow-[0_10px_30px_rgba(99,102,241,0.15)] flex flex-col gap-3 rounded-2xl"
+      className="fixed bottom-6 right-6 z-50 max-w-sm glass border border-indigo-500/30 p-4 shadow-[0_10px_30px_rgba(155, 220, 34,0.15)] flex flex-col gap-3 rounded-2xl"
     >
       <div className="flex justify-between items-start gap-4">
         <div>

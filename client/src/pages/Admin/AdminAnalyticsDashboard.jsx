@@ -141,7 +141,7 @@ const AdminAnalyticsDashboard = () => {
     }
   };
 
-  const CHART_COLORS = ['#6366f1', '#a855f7', '#ec4899', '#3b82f6', '#10b981', '#f59e0b'];
+  const CHART_COLORS = ['#9bdc22', '#86db3a', '#f59e0b', '#14b8a6', '#10b981', '#f59e0b'];
 
   const getTournamentsPieData = () => {
     if (!data?.tournaments?.byGame) return [];
@@ -239,11 +239,11 @@ const AdminAnalyticsDashboard = () => {
 
       {/* ── KPI Grid ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <KPIOverviewCard label="Total Users" value={data?.kpi?.totalUsers} color="#818cf8" icon={Users} loading={loading} />
+        <KPIOverviewCard label="Total Users" value={data?.kpi?.totalUsers} color="#b4ec3a" icon={Users} loading={loading} />
         <KPIOverviewCard label="Active Users" value={data?.kpi?.activeUsers} color="#34d399" icon={CheckCircle} loading={loading} />
-        <KPIOverviewCard label="Tournaments" value={data?.kpi?.totalTournaments} color="#a78bfa" icon={Trophy} loading={loading} />
-        <KPIOverviewCard label="Matches Tracked" value={data?.kpi?.totalMatches} color="#3b82f6" icon={Swords} loading={loading} />
-        <KPIOverviewCard label="AI System Hits" value={data?.kpi?.totalAIQueries} color="#ec4899" icon={Brain} loading={loading} />
+        <KPIOverviewCard label="Tournaments" value={data?.kpi?.totalTournaments} color="#a5e669" icon={Trophy} loading={loading} />
+        <KPIOverviewCard label="Matches Tracked" value={data?.kpi?.totalMatches} color="#14b8a6" icon={Swords} loading={loading} />
+        <KPIOverviewCard label="AI System Hits" value={data?.kpi?.totalAIQueries} color="#f59e0b" icon={Brain} loading={loading} />
       </div>
 
       {/* ── Main Dashboard Grids ── */}
@@ -270,30 +270,30 @@ const AdminAnalyticsDashboard = () => {
                   <AreaChart data={data.timeline} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorReg" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#818cf8" stopOpacity={0.2}/>
-                        <stop offset="95%" stopColor="#818cf8" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#b4ec3a" stopOpacity={0.2}/>
+                        <stop offset="95%" stopColor="#b4ec3a" stopOpacity={0}/>
                       </linearGradient>
                       <linearGradient id="colorChat" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ec4899" stopOpacity={0.2}/>
-                        <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.2}/>
+                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="date" stroke="#475569" tick={{ fontSize: 10, fontWeight: 600 }} />
-                    <YAxis stroke="#475569" tick={{ fontSize: 10 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                    <XAxis dataKey="date" stroke="#4a5244" tick={{ fontSize: 10, fontWeight: 600 }} />
+                    <YAxis stroke="#4a5244" tick={{ fontSize: 10 }} />
                     <Tooltip 
                       contentStyle={{ 
-                        background: '#0f172a', 
-                        border: '1px solid #334155', 
+                        background: '#0b0d0a', 
+                        border: '1px solid #282e24', 
                         borderRadius: 12, 
                         color: '#fff', 
                         fontSize: 12 
                       }} 
                     />
                     <Legend wrapperStyle={{ fontSize: 11, fontWeight: 500, pt: 10 }} />
-                    <Area type="monotone" name="Registrations" dataKey="registrations" stroke="#818cf8" strokeWidth={2} fillOpacity={1} fill="url(#colorReg)" />
-                    <Area type="monotone" name="Chatbot Activity" dataKey="chatbot" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorChat)" />
-                    <Area type="monotone" name="AI Predictions" dataKey="predictions" stroke="#3b82f6" strokeWidth={2} fillOpacity={0} />
+                    <Area type="monotone" name="Registrations" dataKey="registrations" stroke="#b4ec3a" strokeWidth={2} fillOpacity={1} fill="url(#colorReg)" />
+                    <Area type="monotone" name="Chatbot Activity" dataKey="chatbot" stroke="#f59e0b" strokeWidth={2} fillOpacity={1} fill="url(#colorChat)" />
+                    <Area type="monotone" name="AI Predictions" dataKey="predictions" stroke="#14b8a6" strokeWidth={2} fillOpacity={0} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -355,16 +355,16 @@ const AdminAnalyticsDashboard = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={[
                       { name: 'Pending', count: data.matches.byStatus.pending || 0, fill: '#f59e0b' },
-                      { name: 'Ongoing', count: data.matches.byStatus.ongoing || 0, fill: '#3b82f6' },
+                      { name: 'Ongoing', count: data.matches.byStatus.ongoing || 0, fill: '#14b8a6' },
                       { name: 'Completed', count: data.matches.byStatus.completed || 0, fill: '#10b981' }
                     ]} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="name" stroke="#475569" tick={{ fontSize: 10, fontWeight: 600 }} />
-                      <YAxis stroke="#475569" tick={{ fontSize: 10 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                      <XAxis dataKey="name" stroke="#4a5244" tick={{ fontSize: 10, fontWeight: 600 }} />
+                      <YAxis stroke="#4a5244" tick={{ fontSize: 10 }} />
                       <Tooltip 
                         contentStyle={{ 
-                          background: '#0f172a', 
-                          border: '1px solid #334155', 
+                          background: '#0b0d0a', 
+                          border: '1px solid #282e24', 
                           borderRadius: 12, 
                           color: '#fff', 
                           fontSize: 12 
@@ -372,7 +372,7 @@ const AdminAnalyticsDashboard = () => {
                       />
                       <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                         <Cell fill="#f59e0b" />
-                        <Cell fill="#3b82f6" />
+                        <Cell fill="#14b8a6" />
                         <Cell fill="#10b981" />
                       </Bar>
                     </BarChart>
@@ -512,8 +512,8 @@ const AdminAnalyticsDashboard = () => {
                       </Pie>
                       <Tooltip 
                         contentStyle={{ 
-                          background: '#0f172a', 
-                          border: '1px solid #334155', 
+                          background: '#0b0d0a', 
+                          border: '1px solid #282e24', 
                           borderRadius: 12, 
                           color: '#fff', 
                           fontSize: 11 

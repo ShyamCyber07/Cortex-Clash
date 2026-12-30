@@ -18,7 +18,7 @@ const resetAdmin = async () => {
         console.log('MongoDB Connected Successfully');
 
         const adminEmail = 'cortexclashservice@gmail.com';
-        const newPassword = 'password123';
+        const newPassword = process.env.ADMIN_PASSWORD || '';
 
         
         let admin = await User.findOne({ email: adminEmail });

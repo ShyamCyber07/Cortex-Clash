@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Trophy, Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import ThemeSwitcher from './ThemeSwitcher';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -102,6 +103,7 @@ const Navbar = () => {
 
                     {/* Desktop right side (Guest) */}
                     <div className="hidden md:flex items-center gap-4">
+                        <ThemeSwitcher />
                         <Link to="/login" className="text-gray-300 hover:text-white font-semibold text-sm transition-colors">
                             Log In
                         </Link>
@@ -111,7 +113,8 @@ const Navbar = () => {
                     </div>
 
                     {/* Mobile menu trigger */}
-                    <div className="-mr-2 flex md:hidden">
+                    <div className="-mr-2 flex md:hidden items-center">
+                        <ThemeSwitcher />
                         <button onClick={() => setIsOpen(!isOpen)} className="text-gray-300 hover:text-white p-2">
                             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                         </button>

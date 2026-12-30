@@ -23,7 +23,7 @@ const PredictionDashboard = () => {
   const [isLimitModalOpen, setIsLimitModalOpen] = useState(false);
 
   // Harmonious gradients for power ranking bars
-  const COLORS = ['#6366f1', '#a855f7', '#ec4899', '#f43f5e', '#3b82f6', '#10b981', '#f59e0b'];
+  const COLORS = ['#9bdc22', '#86db3a', '#f59e0b', '#f43f5e', '#14b8a6', '#10b981', '#f59e0b'];
 
   useEffect(() => {
     const fetchTournaments = async () => {
@@ -270,13 +270,13 @@ const PredictionDashboard = () => {
                       data={tournamentPrediction.powerRankings} 
                       margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="teamName" stroke="#475569" tick={{ fontSize: 10, fontWeight: 600 }} />
-                      <YAxis stroke="#475569" unit="%" tick={{ fontSize: 10 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#161a14" />
+                      <XAxis dataKey="teamName" stroke="#4a5244" tick={{ fontSize: 10, fontWeight: 600 }} />
+                      <YAxis stroke="#4a5244" unit="%" tick={{ fontSize: 10 }} />
                       <Tooltip 
                         contentStyle={{ 
-                          background: '#0f172a', 
-                          border: '1px solid #334155', 
+                          background: '#0b0d0a', 
+                          border: '1px solid #282e24', 
                           borderRadius: 12, 
                           color: '#fff', 
                           fontSize: 12 
@@ -327,9 +327,9 @@ const PredictionDashboard = () => {
                         <div 
                           className="w-7 h-7 rounded-full flex items-center justify-center font-display font-bold text-xs"
                           style={{ 
-                            background: idx === 0 ? '#fbbf2422' : idx === 1 ? '#94a3b822' : '#b4530922', 
-                            color: idx === 0 ? '#fbbf24' : idx === 1 ? '#94a3b8' : '#b45309',
-                            border: `1px solid ${idx === 0 ? '#fbbf2444' : idx === 1 ? '#94a3b844' : '#b4530944'}` 
+                            background: idx === 0 ? '#fbbf2422' : idx === 1 ? '#a3ac9922' : '#b4530922', 
+                            color: idx === 0 ? '#fbbf24' : idx === 1 ? '#a3ac99' : '#b45309',
+                            border: `1px solid ${idx === 0 ? '#fbbf2444' : idx === 1 ? '#a3ac9944' : '#b4530944'}` 
                           }}
                         >
                           #{idx + 1}

@@ -29,6 +29,17 @@ Cortex Clash is a production-grade, full-stack esports tournament management pla
 - **Real-time**: Socket.io for live match updates.
 - **Security**: JWT Authentication, Helmet, Rate Limiting, Input Sanitization.
 
+## Volt Arena Redesign (v2)
+
+- **New theme:** matte obsidian background with volt-lime primary (was indigo/purple/pink glass), Space Grotesk display type, solid panels, angular esports cuts.
+- **Theme switcher:** palette icon in the navbar/topbar — Volt Arena, Crimson Arena or Imperial Gold. The choice is remembered and recolours every page instantly.
+- **One-command local run** (backend uses an in-memory MongoDB, no setup):
+  ```bash
+  npm run install:all   # first time only
+  npm run dev           # frontend http://localhost:5173, backend http://localhost:5000
+  ```
+  Local dev admin: `admin@cortexclash.local` / `admin12345` (in-memory DB only). Games and sample tournaments are seeded automatically in development; new users are auto-verified locally when no SMTP is configured.
+
 ## Getting Started
 
 ### Prerequisites
@@ -82,8 +93,7 @@ Cortex Clash is a production-grade, full-stack esports tournament management pla
     ```
 
     **Default Admin Credentials:**
-    - Email: `cortexclashservice@gmail.com`
-    - Password: `password123`
+    - Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `server/.env` (see `server/.env.example`). Rotate any previously shared default password.
 
 2.  **Start Backend**:
     ```bash

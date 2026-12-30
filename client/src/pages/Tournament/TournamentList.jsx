@@ -15,7 +15,8 @@ const TournamentCard = ({ tournament, isAdmin, onDelete }) => {
     const status = statusConfig[tournament.status] || statusConfig.upcoming;
     const gameIcon = tournament.game?.icon;
     const gameName = tournament.game?.name || 'Unknown Game';
-    const prizePool = tournament.prizePool ? `$${Number(tournament.prizePool).toLocaleString()}` : 'Free';
+    const prizeValue = tournament.basePrizePool ?? tournament.prizePool;
+    const prizePool = prizeValue ? `₹${Number(prizeValue).toLocaleString('en-IN')}` : 'Free';
     const startDate = new Date(tournament.startDate);
     const endDate = tournament.endDate ? new Date(tournament.endDate) : null;
 
